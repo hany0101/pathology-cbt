@@ -29,7 +29,7 @@
     background: #be123c; color: #fff; padding: 10px 16px; font-size: 12.5px; font-weight: 800;
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
   }
-  /* Access Gate (Static First-Paint) */
+  /* Static First-Paint Access Gate */
   .gate-screen {
     min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
     background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
@@ -184,19 +184,24 @@
     padding: 10px 14px; border-radius: 10px; background: var(--ok-bg);
     border: 1.5px solid var(--ok-bd); border-left: 5px solid var(--ok); color: #064e3b; font-weight: 900;
   }
+  .reveal-toggle-btn {
+    width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 11px;
+    border: 1.5px dashed #818cf8; background: #eef2ff; color: #3730a3;
+    font-weight: 900; font-size: 13.4px; text-align: center;
+  }
   .exp-wrap { margin-top: 14px; border-radius: 12px; border: 1.5px solid var(--line-s); overflow: hidden; background: #fff; }
   .exp-top { padding: 9px 14px; color: #fff; font-weight: 800; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
   .exp-top.ok { background: var(--ok); }
   .exp-top.ng { background: var(--err); }
   .concept-box { padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--line); font-size: 12.8px; }
   .plate-card { border: 1.5px solid #c7d2fe; background: #f8faff; border-radius: 11px; overflow: hidden; margin-top: 8px; }
-  .plate-hd { padding: 7px 12px; background: #e0e7ff; color: #1e1b4b; font-size: 11.8px; font-weight: 800; display: flex; justify-content: space-between; }
+  .plate-hd { padding: 7px 12px; background: #e0e7ff; color: #1e1b4b; font-size: 11.8px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .plate-body { padding: 10px; background: #fff; text-align: center; }
-  .plate-img { max-width: 100%; height: auto; max-height: 540px; border-radius: 8px; border: 1px solid var(--line); }
+  .plate-img { max-width: 100%; height: auto; max-height: 540px; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; }
   details.raw-box { border: 1px solid var(--line); border-radius: 9px; background: #f8fafc; font-size: 12.2px; }
   details.raw-box summary { padding: 8px 11px; cursor: pointer; font-weight: 800; color: var(--sub); }
   details.raw-box div { padding: 9px 11px; border-top: 1px solid var(--line); background: #fff; white-space: pre-wrap; }
-  /* Inputs, Modals, Admin Editor, Toast */
+  /* Inputs, Modals, Admin Editor, Lightbox, Toast */
   .txt-in, .sel-in, .area-in {
     width: 100%; padding: 8.5px 10px; border-radius: 8px; border: 1.5px solid var(--line-s);
     background: #fff; font-size: 13px; outline: none;
@@ -212,20 +217,36 @@
     background: #fff; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
     border-radius: 15px; border: 1px solid var(--line); box-shadow: 0 20px 44px rgba(15,23,42,0.3);
   }
-  .modal-box.wide { max-width: 880px; }
+  .modal-box.wide { max-width: 960px; }
   .ed-sec { padding: 12px; border-radius: 11px; border: 1.5px solid var(--line); background: #f8fafc; }
   .ed-lbl { display: block; font-size: 11.5px; font-weight: 800; color: var(--sub); margin-bottom: 4px; }
   .ed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
+  .ed-dual-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  @media (max-width: 780px) { .ed-dual-imgs { grid-template-columns: 1fr; } }
   .ed-opt {
     display: flex; align-items: center; gap: 6px; padding: 7px 8px;
     border-radius: 9px; border: 1.5px solid var(--line); background: #fff;
   }
   .ed-opt.ans { background: var(--ok-bg); border-color: var(--ok); }
-  .img-adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px; margin-top: 8px; }
+  .img-adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 9px; margin-top: 8px; }
   .img-adm-card { border: 1px solid var(--line-s); border-radius: 10px; background: #fff; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-  .img-adm-thumb { width: 100%; height: 120px; object-fit: contain; background: #f1f5f9; border-radius: 6px; }
+  .img-adm-thumb { width: 100%; height: 118px; object-fit: contain; background: #f1f5f9; border-radius: 6px; cursor: zoom-in; }
   .prog-track { width: 100%; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
   .prog-bar { height: 100%; background: var(--pri); }
+  /* Image Lightbox */
+  .lb-bg {
+    position: fixed; inset: 0; z-index: 150; background: rgba(2,6,23,0.88);
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+  }
+  .lb-bg.show { display: flex; }
+  .lb-bar {
+    width: 100%; max-width: 1100px; display: flex; align-items: center; justify-content: space-between;
+    color: #fff; margin-bottom: 10px; gap: 10px; font-weight: 800; font-size: 13px;
+  }
+  .lb-img {
+    max-width: 96vw; max-height: 84vh; object-fit: contain; border-radius: 10px;
+    background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+  }
   #toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 200;
     background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
@@ -251,7 +272,7 @@
       </div>
       <label class="gate-keep">
         <input type="checkbox" id="gateKeepChk" checked>
-        <span>이 기기에서 인증 유지</span>
+        <span>이 기기에서 엑세스 인증 유지</span>
       </label>
       <div id="gateErr" class="gate-err">액세스 코드가 올바르지 않습니다.</div>
       <button type="submit" class="gate-btn">입장하기 →</button>
@@ -277,10 +298,23 @@
   <main id="viewRoot" class="wrap"></main>
 </div>
 
-<!-- Universal Modal Container & Toast -->
+<!-- Universal Modal Container -->
 <div id="modalBg" class="modal-bg" onclick="if(event.target===this)app.closeModal()">
   <div id="modalBox" class="modal-box"></div>
 </div>
+
+<!-- Click-to-Zoom Lightbox Modal -->
+<div id="lbBg" class="lb-bg" onclick="if(event.target===this)app.closeLightbox()">
+  <div class="lb-bar">
+    <span id="lbTitle">도판 확대 보기</span>
+    <div class="row">
+      <a id="lbOpenLink" href="#" target="_blank" rel="noopener" class="sbtn">Drive 원본 열기 ↗</a>
+      <button type="button" class="sbtn err" onclick="app.closeLightbox()">✕ 닫기</button>
+    </div>
+  </div>
+  <img id="lbImg" class="lb-img" referrerpolicy="no-referrer" src="" alt="zoom" onerror="window.handleDriveImgErr(this)">
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -303,6 +337,45 @@ window.onerror = function(msg, src, line, col) {
   var SHEET_ID = '1QxlNO5LGvmbqfMS1FMq95n96iLxpvUwy95TRI8j9ccw';
   var SYNC_URL = 'https://script.google.com/macros/s/AKfycbwNKayb235SHJq4pRzb-qi04O4sEkY2N9JrCLrB1Wl383X3lOuetvx5HR883mN2ynnPwQ/exec';
   var DEFAULT_ADMIN_QB_API_URL = 'https://script.google.com/macros/s/AKfycbxgTtvMo4ev3qMr1WDQrZZfB2lmG4rV3SeH6b7nr1vOkuG5vO0rLyzFpw2I3z0Z3K3M/exec';
+
+  /* ===== EMBEDDED OFFLINE FALLBACK SEED (Ch 01 Core Sample) ===== */
+  var FALLBACK_QUESTIONS = [
+    {
+      kind: 'Q', id: 'Q0001', vol: 1, chId: 'ch01', years: '2022', latestYear: 2022,
+      isRType: false, requiredCount: 1, isOutOfDate: false, dupGroup: '', relGroup: 'Genome',
+      stem: '인간 유전체(human genome)에서 단백질을 암호화하는 엑손(protein-coding exon)이 차지하는 비율에 가장 가까운 것은?',
+      options: [{t:'약 1.5%',r:false},{t:'약 10%',r:false},{t:'약 25%',r:false},{t:'약 50%',r:false},{t:'약 80%',r:false}],
+      answers: [1],
+      explanation: '인간 유전체 약 32억 염기쌍 중 약 20,000개의 단백질 암호화 유전자 엑손(protein-coding exon)이 차지하는 비율은 약 1.5%에 불과하며, 나머지 약 80%는 유전자 발현 조절에 관여하는 비암호화 영역(enhancer, promoter, ncRNA 등)이다.',
+      conceptsHtml: '<b>Human Genome 구성 핵심</b><br>• 단백질 암호화 영역(Exon): <b>~1.5%</b><br>• 주요 비암호화 조절 RNA: <b>miRNA</b>(번역 억제/mRNA 분해), <b>lncRNA</b>(예: <i>XIST</i>에 의한 X염색체 불활성화)',
+      qImgs: [], expImgs: [], rawText: 'Ch 01 오프라인 폴백 샘플 문항 (실시간 시트 연결 시 전체 문항으로 자동 교체됨)'
+    },
+    {
+      kind: 'Q', id: 'Q0010', vol: 1, chId: 'ch01', years: '2020', latestYear: 2020,
+      isRType: false, requiredCount: 1, isOutOfDate: false, dupGroup: '', relGroup: 'Collagen',
+      stem: '기저막(basement membrane)을 구성하는 주된 비섬유성(non-fibrillar) 아교질(collagen) 유형은?',
+      options: [{t:'Type I collagen',r:false},{t:'Type II collagen',r:false},{t:'Type III collagen',r:false},{t:'Type IV collagen',r:false},{t:'Type V collagen',r:false}],
+      answers: [4],
+      explanation: 'Type I(뼈·피부·힘줄), Type II(유리연골·유리체), Type III(세망섬유·혈관·자궁)는 섬유성(fibrillar) 아교질인 반면, Type IV collagen은 비섬유성 그물망을 형성하여 laminin과 함께 기저막(basement membrane)의 기본 골격을 이룬다.',
+      conceptsHtml: '', qImgs: [], expImgs: [], rawText: 'Ch 01 기저막 아교질 유형'
+    }
+  ];
+  var FALLBACK_EXCLUDED = [
+    {
+      kind: 'E', id: 'Q0011', vol: 1, chId: 'ch01', pageRef: '1권 분책 14쪽',
+      stem: '유리연골(hyaline cartilage)과 추간판 수핵을 구성하는 주요 아교질(collagen) 유형',
+      answerText: 'Type II',
+      explanation: '연골 기질(hyaline/elastic cartilage)과 안구 유리체(vitreous humor)의 주된 섬유성 아교질은 Type II collagen이다.',
+      qImgs: [], expImgs: [], rawText: '오프라인 폴백 미복원 샘플 Q0011'
+    },
+    {
+      kind: 'E', id: 'Q0013', vol: 1, chId: 'ch01', pageRef: '1권 분책 14쪽',
+      stem: '기저막(basement membrane)을 구성하는 비섬유성 아교질(non-fibrillar sheet-forming collagen)',
+      answerText: 'Type IV',
+      explanation: '기저막(lamina densa)의 평면 그물망을 이루는 아교질은 Type IV collagen이다.',
+      qImgs: [], expImgs: [], rawText: '오프라인 폴백 미복원 샘플 Q0013'
+    }
+  ];
 
   /* ===== SAFE STORAGE (iPadOS Sandbox Safe) ===== */
   var memStore = {};
@@ -423,7 +496,7 @@ window.onerror = function(msg, src, line, col) {
     }
   }
 
-  /* ===== UTILITIES ===== */
+  /* ===== UTILITIES & DUAL IMAGE SERIALIZATION FOR EXCLUDED ===== */
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -454,6 +527,45 @@ window.onerror = function(msg, src, line, col) {
     }
     return out;
   }
+  /* Split Excluded sheet column 7 JSON into separate { qImgs, expImgs } */
+  function splitExcludedImgsPayload(rawVal) {
+    var parsed = parseJsonSafe(rawVal, []);
+    var qList = [], expList = [];
+    if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
+      qList = normalizeImgs(parsed.qImgs || []);
+      expList = normalizeImgs(parsed.expImgs || []);
+      return { qImgs: qList, expImgs: expList };
+    }
+    if (Array.isArray(parsed)) {
+      for (var i = 0; i < parsed.length; i++) {
+        var it = parsed[i] || {};
+        var id = extractDriveId(it.id || it.url || it.file || '');
+        if (!id) continue;
+        var entry = { id: id, label: String(it.label || (it.role === 'q' || it.isQ ? '문항 제시 자료' : '참조 도판')) };
+        if (it.role === 'q' || it.isQ === true) qList.push(entry);
+        else expList.push(entry);
+      }
+    }
+    return { qImgs: qList, expImgs: expList };
+  }
+  /* Serialize Excluded { qImgs, expImgs } back into 9-column Excluded col[7] JSON array */
+  function serializeExcludedImgsPayload(qImgs, expImgs) {
+    var combined = [];
+    var qNorm = normalizeImgs(qImgs);
+    var eNorm = normalizeImgs(expImgs);
+    for (var i = 0; i < qNorm.length; i++) {
+      combined.push({ id: qNorm[i].id, label: qNorm[i].label || '문항 제시 자료', role: 'q' });
+    }
+    for (var j = 0; j < eNorm.length; j++) {
+      combined.push({ id: eNorm[j].id, label: eNorm[j].label || '참조 도판' });
+    }
+    return JSON.stringify(combined);
+  }
+  function formatSec(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return ('0' + m).slice(-2) + ':' + ('0' + s).slice(-2);
+  }
   function showToast(msg) {
     var t = document.getElementById('toast');
     if (!t) return;
@@ -466,13 +578,13 @@ window.onerror = function(msg, src, line, col) {
     return String(a.id || '').localeCompare(String(b.id || ''));
   }
 
-  /* ===== GOOGLE DRIVE 3-STEP FALLBACK IMAGE RENDERER ===== */
+  /* ===== GOOGLE DRIVE 3-STAGE FALLBACK IMAGE RENDERER & LIGHTBOX ===== */
   window.handleDriveImgErr = function(imgEl) {
     var fid = imgEl.getAttribute('data-fid');
     var step = parseInt(imgEl.getAttribute('data-step') || '0', 10);
     if (step === 0) {
       imgEl.setAttribute('data-step', '1');
-      imgEl.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(fid) + '&sz=w1600';
+      imgEl.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(fid) + '&sz=w2000';
     } else if (step === 1) {
       imgEl.setAttribute('data-step', '2');
       imgEl.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(fid);
@@ -481,6 +593,24 @@ window.onerror = function(msg, src, line, col) {
       if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'block';
     }
   };
+  function openLightbox(fid, label) {
+    var bg = document.getElementById('lbBg');
+    var im = document.getElementById('lbImg');
+    var tt = document.getElementById('lbTitle');
+    var lk = document.getElementById('lbOpenLink');
+    if (!bg || !im) return;
+    tt.textContent = '🔍 ' + (label || '원본 도판 확대');
+    lk.href = 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view';
+    im.style.display = 'block';
+    im.setAttribute('data-fid', fid);
+    im.setAttribute('data-step', '0');
+    im.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w2000';
+    bg.classList.add('show');
+  }
+  function closeLightbox() {
+    var bg = document.getElementById('lbBg');
+    if (bg) bg.classList.remove('show');
+  }
   function renderImgsHtml(imgs, titlePrefix) {
     var list = normalizeImgs(imgs);
     if (!list.length) return '';
@@ -488,13 +618,16 @@ window.onerror = function(msg, src, line, col) {
     for (var i = 0; i < list.length; i++) {
       var fid = list[i].id;
       var lbl = list[i].label || (titlePrefix || '원본 도판');
-      var u1 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w1600';
+      var u1 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w2000';
       var openUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view';
       html += '<div class="plate-card">' +
         '<div class="plate-hd"><span>🖼️ ' + esc(lbl) + '</span>' +
-        '<a href="' + esc(openUrl) + '" target="_blank" rel="noopener" style="color:#4338ca;text-decoration:none;">원본 열기 ↗</a></div>' +
+        '<div class="row">' +
+          '<button type="button" class="sbtn" style="padding:2px 7px;font-size:11px;" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '">🔍 확대</button>' +
+          '<a href="' + esc(openUrl) + '" target="_blank" rel="noopener" style="color:#4338ca;text-decoration:none;">원본 열기 ↗</a>' +
+        '</div></div>' +
         '<div class="plate-body">' +
-        '<img class="plate-img" referrerpolicy="no-referrer" data-fid="' + esc(fid) + '" data-step="0" src="' + esc(u1) + '" alt="' + esc(lbl) + '" onerror="window.handleDriveImgErr(this)">' +
+        '<img class="plate-img" referrerpolicy="no-referrer" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '" data-fid="' + esc(fid) + '" data-step="0" src="' + esc(u1) + '" alt="' + esc(lbl) + '" onerror="window.handleDriveImgErr(this)">' +
         '<div style="display:none;padding:12px;color:#be123c;font-size:12px;font-weight:700;">이미지를 불러오지 못했습니다. 우측 상단 [원본 열기]를 눌러 확인해 주세요.</div>' +
         '</div></div>';
     }
@@ -502,10 +635,11 @@ window.onerror = function(msg, src, line, col) {
   }
 
   /* ===== APPLICATION STATE ===== */
-  var RAW_QUESTIONS = [], RAW_EXCLUDED = [];
-  var QUESTIONS = [], EXCLUDED = [];
+  var RAW_QUESTIONS = FALLBACK_QUESTIONS.slice(), RAW_EXCLUDED = FALLBACK_EXCLUDED.slice();
+  var QUESTIONS = FALLBACK_QUESTIONS.slice(), EXCLUDED = FALLBACK_EXCLUDED.slice();
+  var examTimerId = null;
   var state = {
-    dbStatus: 'loading', // loading | ok | error
+    dbStatus: 'loading',
     dbMsg: '구글 시트 문제은행 불러오는 중...',
     tab: 'quiz',         // quiz | notes | excluded
     notesSub: 'wrong',   // wrong | bm | stats
@@ -513,6 +647,8 @@ window.onerror = function(msg, src, line, col) {
     selChs: { ch01: true, ch02: true },
     mode: 'instant',     // study | instant | exam
     studyView: 'card',   // card | list
+    studyHideAns: false, // false: 정답·해설 항상 펼치기 | true: 정답·해설 가리기(클릭해 확인)
+    studyRevealed: {},   // { [qid]: true } when studyHideAns === true
     srcFilter: 'all',    // all | unsolved | wrong | bm | recent5 | photo
     hideOutdated: true,
     preventDup: true,
@@ -560,7 +696,23 @@ window.onerror = function(msg, src, line, col) {
     }
     return false;
   };
+  function stopExamTimer() {
+    if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
+  }
+  function startExamTimer() {
+    stopExamTimer();
+    examTimerId = setInterval(function() {
+      if (!state.session || state.session.mode !== 'exam' || state.session.submitted) {
+        stopExamTimer();
+        return;
+      }
+      state.session.elapsedSec = (state.session.elapsedSec || 0) + 1;
+      var el = document.getElementById('examTimerVal');
+      if (el) el.textContent = '⏱ ' + formatSec(state.session.elapsedSec);
+    }, 1000);
+  }
   function lockApp() {
+    stopExamTimer();
     safeRemove('path_cbt_gate_v1');
     document.getElementById('mainApp').style.display = 'none';
     document.getElementById('gateScreen').style.display = 'flex';
@@ -591,7 +743,7 @@ window.onerror = function(msg, src, line, col) {
         var timer = setTimeout(function() {
           if (window[handler]) { delete window[handler]; cb(new Error('시트 응답 시간 초과')); }
         }, 12000);
-        window[handler] = function( payload ) {
+        window[handler] = function(payload) {
           clearTimeout(timer);
           delete window[handler];
           if (sc.parentNode) sc.parentNode.removeChild(sc);
@@ -664,6 +816,7 @@ window.onerror = function(msg, src, line, col) {
     var id = String(vals[0] || '').trim();
     if (!id || id.toLowerCase() === 'id') return null;
     var chId = String(vals[2] || 'ch01').trim();
+    var splitImgs = splitExcludedImgsPayload(vals[7]);
     return {
       kind: 'E',
       id: id,
@@ -673,7 +826,8 @@ window.onerror = function(msg, src, line, col) {
       stem: String(vals[4] || ''),
       answerText: String(vals[5] || ''),
       explanation: String(vals[6] || ''),
-      expImgs: normalizeImgs(parseJsonSafe(vals[7], [])),
+      qImgs: splitImgs.qImgs,
+      expImgs: splitImgs.expImgs,
       rawText: String(vals[8] || '')
     };
   }
@@ -695,8 +849,17 @@ window.onerror = function(msg, src, line, col) {
       if (!ov.hasOwnProperty(id)) continue;
       var item = ov[id];
       if (!item || item.deleted) { delete qMap[id]; delete eMap[id]; }
-      else if (item.kind === 'Q') { delete eMap[id]; qMap[id] = item; }
-      else if (item.kind === 'E') { delete qMap[id]; eMap[id] = item; }
+      else if (item.kind === 'Q') {
+        item.qImgs = normalizeImgs(item.qImgs);
+        item.expImgs = normalizeImgs(item.expImgs);
+        delete eMap[id];
+        qMap[id] = item;
+      } else if (item.kind === 'E') {
+        item.qImgs = normalizeImgs(item.qImgs);
+        item.expImgs = normalizeImgs(item.expImgs);
+        delete qMap[id];
+        eMap[id] = item;
+      }
     }
     QUESTIONS = []; EXCLUDED = [];
     for (var qk in qMap) if (qMap.hasOwnProperty(qk)) QUESTIONS.push(qMap[qk]);
@@ -711,32 +874,36 @@ window.onerror = function(msg, src, line, col) {
     renderHeader();
     fetchGvizSheet('Questions', function(err1, data1) {
       if (err1 || !data1 || !data1.table) {
+        RAW_QUESTIONS = FALLBACK_QUESTIONS.slice();
+        RAW_EXCLUDED = FALLBACK_EXCLUDED.slice();
+        rebuildWithOverrides();
         state.dbStatus = 'error';
-        state.dbMsg = '문제은행 시트 로드 실패: ' + (err1 ? err1.message : '응답 오류');
+        state.dbMsg = '오프라인 폴백 표시 중 (' + (err1 ? err1.message : '시트 응답 오류') + ')';
         renderAll();
         return;
       }
       fetchGvizSheet('Excluded', function(err2, data2) {
         var qRows = (data1.table && data1.table.rows) ? data1.table.rows : [];
         var eRows = (data2 && data2.table && data2.table.rows) ? data2.table.rows : [];
-        RAW_QUESTIONS = [];
+        var loadedQ = [];
         for (var i = 0; i < qRows.length; i++) {
           var c = qRows[i].c || [];
           var vals = [];
           for (var k = 0; k < 18; k++) vals.push(cellVal(c[k]));
           var qObj = parseQuestionRow(vals);
-          if (qObj) RAW_QUESTIONS.push(qObj);
+          if (qObj) loadedQ.push(qObj);
         }
-        RAW_EXCLUDED = [];
+        var loadedE = [];
         for (var j = 0; j < eRows.length; j++) {
           var c2 = eRows[j].c || [];
           var vals2 = [];
           for (var k2 = 0; k2 < 9; k2++) vals2.push(cellVal(c2[k2]));
           var eObj = parseExcludedRow(vals2);
-          if (eObj) RAW_EXCLUDED.push(eObj);
+          if (eObj) loadedE.push(eObj);
         }
+        RAW_QUESTIONS = loadedQ.length ? loadedQ : FALLBACK_QUESTIONS.slice();
+        RAW_EXCLUDED = loadedE;
         rebuildWithOverrides();
-        /* Auto-select chapters that actually have questions if current selection is empty */
         var hasAny = false;
         for (var ch in state.selChs) if (state.selChs[ch]) hasAny = true;
         if (!hasAny) {
@@ -787,6 +954,7 @@ window.onerror = function(msg, src, line, col) {
     state.adminToken = u.adminToken || '';
     var cached = parseJsonSafe(safeGet('path_cbt_udata_' + u.id), null);
     state.uData = normalizeUserData(cached);
+    rebuildWithOverrides();
     state.syncState = '☁️ 클라우드 계정 연결 중...';
     callSyncServer({ action: 'login', userId: u.id, pwHash: u.pwHash }, function(res) {
       if (res && res.ok) {
@@ -811,7 +979,6 @@ window.onerror = function(msg, src, line, col) {
     .then(function(r) { return r.json(); })
     .then(function(res) { cb(res); })
     .catch(function() {
-      /* GET query fallback */
       var qs = 'action=' + encodeURIComponent(payload.action || '') +
         '&userId=' + encodeURIComponent(payload.userId || '') +
         '&pwHash=' + encodeURIComponent(payload.pwHash || '') +
@@ -873,7 +1040,7 @@ window.onerror = function(msg, src, line, col) {
         if (!state.selChs[ex.chId]) continue;
         if (state.srcFilter === 'wrong' || state.srcFilter === 'recent5') continue;
         if (state.srcFilter === 'bm' && state.uData.bookmarks.indexOf(ex.id) === -1) continue;
-        if (state.srcFilter === 'photo' && (!ex.expImgs || !ex.expImgs.length)) continue;
+        if (state.srcFilter === 'photo' && (!ex.qImgs || !ex.qImgs.length) && (!ex.expImgs || !ex.expImgs.length)) continue;
         pool.push(ex);
       }
       pool.sort(sortById);
@@ -887,7 +1054,6 @@ window.onerror = function(msg, src, line, col) {
     } else {
       pool.sort(sortById);
     }
-    /* Spread identical dupGroup items so they don't appear back-to-back */
     if (state.preventDup && pool.length > 2) {
       for (var p = 1; p < pool.length; p++) {
         if (pool[p].dupGroup && pool[p].dupGroup === pool[p - 1].dupGroup) {
@@ -913,6 +1079,7 @@ window.onerror = function(msg, src, line, col) {
       showToast('선택한 조건에 해당하는 문항이 없습니다.');
       return;
     }
+    state.studyRevealed = {};
     var items = [];
     for (var i = 0; i < rawList.length; i++) {
       var it = rawList[i];
@@ -932,9 +1099,11 @@ window.onerror = function(msg, src, line, col) {
       mode: useMode,
       idx: 0,
       submitted: false,
+      elapsedSec: 0,
       reviewFilter: 'all',
       items: items
     };
+    if (useMode === 'exam') startExamTimer(); else stopExamTimer();
     window.scrollTo(0, 0);
     renderMain();
   }
@@ -972,7 +1141,6 @@ window.onerror = function(msg, src, line, col) {
         addedAt: prev ? prev.addedAt : Date.now()
       };
     }
-    /* Note: Even if answered right later, wrongNotes entry is NEVER auto-removed! */
   }
 
   /* ===== RENDERING: HEADER & STATUS BAR ===== */
@@ -985,9 +1153,9 @@ window.onerror = function(msg, src, line, col) {
     var bCnt = (state.uData.bookmarks || []).length;
 
     nav.innerHTML =
-      '<button type="button" class="tab-btn ' + (state.tab === 'quiz' ? 'on' : '') + '" onclick="app.setTab(\'quiz\')">📝 문제 풀기 · 학습</button>' +
-      '<button type="button" class="tab-btn ' + (state.tab === 'notes' ? 'on' : '') + '" onclick="app.setTab(\'notes\')">📕 오답·관심 (' + wCnt + '/' + bCnt + ')</button>' +
-      '<button type="button" class="tab-btn ' + (state.tab === 'excluded' ? 'on' : '') + '" onclick="app.setTab(\'excluded\')">🗂️ 미복원·미확정 (' + EXCLUDED.length + ')</button>';
+      '<button type="button" class="tab-btn ' + (state.tab === 'quiz' ? 'on' : '') + '" onclick="app.setTab(\'quiz\')">단원 선택 &amp; 문제풀이</button>' +
+      '<button type="button" class="tab-btn ' + (state.tab === 'notes' ? 'on' : '') + '" onclick="app.setTab(\'notes\')">오답노트 &amp; 관심문항 (' + wCnt + '/' + bCnt + ')</button>' +
+      '<button type="button" class="tab-btn ' + (state.tab === 'excluded' ? 'on' : '') + '" onclick="app.setTab(\'excluded\')">미복원·미확정 문항 (' + EXCLUDED.length + ')</button>';
 
     var admHtml = '';
     if (isAdmin()) {
@@ -1010,7 +1178,7 @@ window.onerror = function(msg, src, line, col) {
       '<div style="color:#64748b;font-weight:700;">' + esc(state.syncState) + '</div>';
   }
 
-  /* ===== RENDERING: QUESTION EXPLANATION / EXCLUDED CARD ===== */
+  /* ===== RENDERING: QUESTION & EXCLUDED CARDS (Both Support qImgs + expImgs) ===== */
   function renderAdminEditBtn(id, kind) {
     if (!isAdmin()) return '';
     return '<button type="button" class="sbtn adm" onclick="app.openEditor(\'' + esc(id) + '\',\'' + esc(kind) + '\')">✏️ 편집</button>';
@@ -1029,27 +1197,45 @@ window.onerror = function(msg, src, line, col) {
       '<button type="button" class="sbtn ok" onclick="app.releaseWrong(\'' + esc(id) + '\')">✓ 오답노트에서 해제</button></div>';
   }
 
-  function renderExcludedCard(ex, idxLabel) {
+  /* Excluded card: qImgs ABOVE green answer box, expImgs BELOW explanation; respects studyHideAns */
+  function renderExcludedCard(ex, idxLabel, allowStudyHide, navFooterHtml) {
+    var isHidden = !!(allowStudyHide && state.studyHideAns && !state.studyRevealed[ex.id]);
+    var answerAndExpHtml = '';
+    if (isHidden) {
+      answerAndExpHtml =
+        '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">👁️ 정답 · 해설 및 참조 도판 확인하기 (클릭)</button>';
+    } else {
+      var hideAgainBtn = (allowStudyHide && state.studyHideAns)
+        ? '<div class="row" style="justify-content:flex-end;"><button type="button" class="sbtn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">🙈 정답·해설 다시 가리기</button></div>'
+        : '';
+      answerAndExpHtml =
+        hideAgainBtn +
+        '<div class="ans-banner">✓ 답: ' + esc(ex.answerText || '미상') + '</div>' +
+        (ex.explanation ? '<div style="font-size:13.6px;line-height:1.65;white-space:pre-wrap;">' + esc(ex.explanation) + '</div>' : '') +
+        renderImgsHtml(ex.expImgs, '해설·참조 도판') +
+        (ex.rawText ? '<details class="raw-box"><summary>기출 복원 원문 보기</summary><div>' + esc(ex.rawText) + '</div></details>' : '');
+    }
+
     return '<div class="card pad stack" style="border:1.5px solid #fdba74;background:#fffdf9;">' +
       '<div class="row" style="justify-content:space-between;">' +
         '<div class="row">' +
           (idxLabel ? '<span class="bdg b-pri">' + esc(idxLabel) + '</span>' : '') +
-          '<span class="bdg b-warn">' + esc(ex.id) + ' · 미복원/약식</span>' +
+          '<span class="bdg b-warn">' + esc(ex.id) + ' · 미복원</span>' +
           '<span class="bdg b-mut">' + esc(CH_MAP[ex.chId] || ex.chId) + '</span>' +
           (ex.pageRef ? '<span class="bdg b-mut">' + esc(ex.pageRef) + '</span>' : '') +
         '</div>' +
         '<div class="row">' + renderBookmarkBtn(ex.id) + renderAdminEditBtn(ex.id, 'E') + '</div>' +
       '</div>' +
       '<div class="q-stem">' + esc(ex.stem) + '</div>' +
-      '<div class="ans-banner">✓ 답: ' + esc(ex.answerText || '미상') + '</div>' +
-      (ex.explanation ? '<div style="font-size:13.5px;line-height:1.6;">' + esc(ex.explanation) + '</div>' : '') +
-      renderImgsHtml(ex.expImgs, '참조 도판') +
-      (ex.rawText ? '<details class="raw-box"><summary>원문 복원 기록 보기</summary><div>' + esc(ex.rawText) + '</div></details>' : '') +
+      renderImgsHtml(ex.qImgs, '문항 제시 자료') +
+      answerAndExpHtml +
+      (navFooterHtml || '') +
     '</div>';
   }
 
-  function renderQuestionCard(q, sItem, qIdx, totalCnt, mode, isSubmitted) {
-    var reveal = (mode === 'study') || (mode === 'instant' && sItem.graded) || (mode === 'exam' && isSubmitted);
+  function renderQuestionCard(q, sItem, qIdx, totalCnt, mode, isSubmitted, allowStudyHide) {
+    var studyHidden = !!(mode === 'study' && allowStudyHide && state.studyHideAns && !state.studyRevealed[q.id]);
+    var reveal = (mode === 'study' && !studyHidden) || (mode === 'instant' && sItem.graded) || (mode === 'exam' && isSubmitted);
     var order = (sItem && sItem.optOrder && sItem.optOrder.length === q.options.length) ? sItem.optOrder : q.options.map(function(_, i) { return i + 1; });
     var picked = sItem ? sItem.picked : [];
 
@@ -1079,7 +1265,8 @@ window.onerror = function(msg, src, line, col) {
       } else if (isSel) {
         cls += ' sel';
       }
-      var clickAttr = (!reveal) ? ' onclick="app.pickOption(' + qIdx + ',' + origNum + ')"' : '';
+      var canPick = (!reveal && mode !== 'study') || studyHidden;
+      var clickAttr = canPick ? ' onclick="app.pickOption(' + qIdx + ',' + origNum + ')"' : '';
       var rightTag = '';
       if (reveal) {
         if (optObj.r) rightTag += '<span class="bdg b-mut">[복원 보완]</span> ';
@@ -1097,7 +1284,9 @@ window.onerror = function(msg, src, line, col) {
     optsHtml += '</div>';
 
     var expHtml = '';
-    if (reveal) {
+    if (studyHidden) {
+      expHtml = '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">👁️ 정답 · 해설 및 도판 확인하기 (클릭)</button>';
+    } else if (reveal) {
       var dispAnsNums = [];
       for (var a = 0; a < q.answers.length; a++) {
         var pos = order.indexOf(q.answers[a]);
@@ -1106,11 +1295,14 @@ window.onerror = function(msg, src, line, col) {
       dispAnsNums.sort(function(x, y) { return x - y; });
       var bannerCls = (mode === 'study') ? 'ok' : (sItem.isOk ? 'ok' : 'ng');
       var bannerTxt = (mode === 'study')
-        ? ('✓ 정답: ' + dispAnsNums.join(', ') + '번')
-        : (sItem.isOk ? ('🎉 정답입니다! (정답: ' + dispAnsNums.join(', ') + '번)') : ('❌ 오답입니다 (정답: ' + dispAnsNums.join(', ') + '번)'));
+        ? ('✓ 답: ' + dispAnsNums.join(', ') + '번')
+        : (sItem.isOk ? ('🎉 정답입니다! (답: ' + dispAnsNums.join(', ') + '번)') : ('❌ 오답입니다 (답: ' + dispAnsNums.join(', ') + '번)'));
+      var hideBtnHtml = (mode === 'study' && allowStudyHide && state.studyHideAns)
+        ? '<button type="button" class="sbtn" style="padding:2px 8px;font-size:11px;" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">🙈 다시 가리기</button>'
+        : '<span>' + esc(q.id) + '</span>';
 
       expHtml = '<div class="exp-wrap">' +
-        '<div class="exp-top ' + bannerCls + '"><span>' + esc(bannerTxt) + '</span><span>' + esc(q.id) + '</span></div>' +
+        '<div class="exp-top ' + bannerCls + '"><span>' + esc(bannerTxt) + '</span>' + hideBtnHtml + '</div>' +
         renderWrongReleaseBar(q.id) +
         '<div class="pad stack">' +
           (q.explanation ? '<div style="font-size:13.8px;line-height:1.65;white-space:pre-wrap;">' + esc(q.explanation) + '</div>' : '') +
@@ -1121,7 +1313,7 @@ window.onerror = function(msg, src, line, col) {
     }
 
     var actionRow = '';
-    if (mode !== 'study' || state.studyView === 'card') {
+    if (mode !== 'study' || (allowStudyHide && state.studyView === 'card')) {
       var gradeBtn = '';
       if (mode === 'instant' && !sItem.graded) {
         gradeBtn = '<button type="button" class="sbtn on" style="padding:9px 16px;font-size:13px;" onclick="app.gradeInstant(' + qIdx + ')">✓ 정답 확인</button>';
@@ -1184,9 +1376,9 @@ window.onerror = function(msg, src, line, col) {
 
     var availCnt = filterPool().length;
     var modes = [
-      { id: 'study', icon: '📖', title: '학습 모드 (미복원 문항 통합 열람)', desc: '정식 문항과 미복원 문항을 원래 번호순으로 통합하여 정답·해설·원본 도판을 즉시 열람합니다.' },
+      { id: 'study', icon: '📖', title: '학습 모드 (미복원 문항 번호순 통합)', desc: '정식 문항과 미복원 문항을 원래 번호순으로 통합하여 열람하며, 정답·해설 펼치기/가리기 토글을 지원합니다.' },
       { id: 'instant', icon: '⚡', title: '즉시 채점 모드', desc: '한 문제씩 풀고 [정답 확인]을 누르면 즉시 채점 및 해설·도판이 표시됩니다.' },
-      { id: 'exam', icon: '📝', title: '실전 모의고사 모드', desc: '최종 제출 전까지 자유롭게 이동·수정·체크해제하며 우측 번호판과 보류(★) 기능을 지원합니다.' }
+      { id: 'exam', icon: '📝', title: '실전 모의고사 모드', desc: '타이머·우측 번호판·보류(★) 및 제출 전 미완료 문항 확인 모달을 지원합니다.' }
     ];
     var modeHtml = '';
     for (var m = 0; m < modes.length; m++) {
@@ -1247,7 +1439,12 @@ window.onerror = function(msg, src, line, col) {
                 '<button type="button" class="sbtn ' + (state.shuffleOpt ? 'on' : '') + '" onclick="app.togOpt(\'shuffleOpt\')">🔀 선지 순서 섞기</button>' +
               '</div>' +
             '</div>'
-          ) : '') +
+          ) : (
+            '<div class="row" style="margin-top:4px;">' +
+              '<button type="button" class="sbtn ' + (!state.studyHideAns ? 'on' : '') + '" onclick="app.setStudyHideAns(false)">📖 정답·해설 항상 펼치기</button>' +
+              '<button type="button" class="sbtn ' + (state.studyHideAns ? 'on' : '') + '" onclick="app.setStudyHideAns(true)">🙈 정답·해설 가리기(클릭해 확인)</button>' +
+            '</div>'
+          )) +
           '<button type="button" class="cta-btn" onclick="app.start()">시작하기 (가용 ' + availCnt + '문항) →</button>' +
         '</div>' +
       '</div>' +
@@ -1257,30 +1454,36 @@ window.onerror = function(msg, src, line, col) {
   function renderActiveSession() {
     var ses = state.session;
     var items = ses.items;
+    var timerBadge = (ses.mode === 'exam')
+      ? '<span id="examTimerVal" class="bdg b-warn" style="font-size:12px;">⏱ ' + formatSec(ses.elapsedSec || 0) + '</span>'
+      : '';
     var topBar = '<div class="card pad" style="margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
       '<div class="row">' +
         '<button type="button" class="sbtn" onclick="app.exitSession()">← 단원 설정으로</button>' +
         '<span class="bdg b-pri">' + (ses.mode === 'study' ? '📖 학습 모드' : (ses.mode === 'instant' ? '⚡ 즉시 채점 모드' : '📝 실전 모의고사 모드')) + '</span>' +
         '<span class="bdg b-mut">총 ' + items.length + '문항</span>' +
+        timerBadge +
       '</div>' +
       '<div class="row">' +
         (ses.mode === 'study' ? (
+          '<button type="button" class="sbtn ' + (!state.studyHideAns ? 'on' : '') + '" onclick="app.setStudyHideAns(false)">정답·해설 항상 펼치기</button>' +
+          '<button type="button" class="sbtn ' + (state.studyHideAns ? 'on' : '') + '" onclick="app.setStudyHideAns(true)">정답·해설 가리기(클릭해 확인)</button>' +
           '<button type="button" class="sbtn ' + (state.studyView === 'card' ? 'on' : '') + '" onclick="app.setStudyView(\'card\')">1문항씩 보기</button>' +
-          '<button type="button" class="sbtn ' + (state.studyView === 'list' ? 'on' : '') + '" onclick="app.setStudyView(\'list\')">연속 리스트 보기</button>'
+          '<button type="button" class="sbtn ' + (state.studyView === 'list' ? 'on' : '') + '" onclick="app.setStudyView(\'list\')">연속 스크롤 보기</button>'
         ) : '') +
         (ses.mode === 'exam' && !ses.submitted ? '<button type="button" class="sbtn ok" onclick="app.openSubmitConfirm()">🏁 모의고사 최종 제출</button>' : '') +
       '</div>' +
     '</div>';
 
-    /* Continuous Study List View */
+    /* Continuous Study Scroll View */
     if (ses.mode === 'study' && state.studyView === 'list') {
       var listHtml = '';
       for (var i = 0; i < items.length; i++) {
         var obj = findItemById(items[i].refId, items[i].kind);
         if (!obj) continue;
         listHtml += (obj.kind === 'E')
-          ? renderExcludedCard(obj, (i + 1) + ' / ' + items.length)
-          : renderQuestionCard(obj, items[i], i, items.length, 'study', false);
+          ? renderExcludedCard(obj, (i + 1) + ' / ' + items.length, true, '')
+          : renderQuestionCard(obj, items[i], i, items.length, 'study', false, true);
       }
       return topBar + '<div class="stack">' + listHtml + '</div>';
     }
@@ -1292,7 +1495,7 @@ window.onerror = function(msg, src, line, col) {
       for (var k = 0; k < items.length; k++) if (items[k].isOk) okCnt++;
       var pct = Math.round((okCnt / items.length) * 100);
       scoreBanner = '<div class="card pad" style="margin-bottom:14px;background:#eef2ff;border-color:#818cf8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
-        '<div><div style="font-size:16px;font-weight:900;color:#1e1b4b;">📊 모의고사 채점 결과: ' + okCnt + ' / ' + items.length + '점 (' + pct + '%)</div>' +
+        '<div><div style="font-size:16px;font-weight:900;color:#1e1b4b;">📊 모의고사 채점 결과: ' + okCnt + ' / ' + items.length + '점 (' + pct + '%) · 소요시간 ' + formatSec(ses.elapsedSec || 0) + '</div>' +
         '<div style="font-size:12px;color:#4338ca;">틀린 문항은 내 오답노트에 자동 등록되었습니다. 우측 번호판을 눌러 문항별 해설을 확인하세요.</div></div>' +
         '<div class="row">' +
           '<button type="button" class="sbtn ' + (ses.reviewFilter === 'all' ? 'on' : '') + '" onclick="app.setReviewFilter(\'all\')">전체 문항</button>' +
@@ -1302,13 +1505,16 @@ window.onerror = function(msg, src, line, col) {
 
     var curItem = items[ses.idx];
     var curObj = curItem ? findItemById(curItem.refId, curItem.kind) : null;
+    var exNavFooter = '<div class="row" style="justify-content:space-between;margin-top:8px;padding-top:12px;border-top:1px solid #fed7aa;">' +
+      '<button type="button" class="sbtn" style="padding:9px 14px;" ' + (ses.idx === 0 ? 'disabled' : '') + ' onclick="app.moveIdx(' + (ses.idx - 1) + ')">← 이전 문항</button>' +
+      '<button type="button" class="sbtn" style="padding:9px 14px;" ' + (ses.idx >= items.length - 1 ? 'disabled' : '') + ' onclick="app.moveIdx(' + (ses.idx + 1) + ')">다음 문항 →</button>' +
+    '</div>';
     var leftHtml = !curObj
       ? '<div class="card pad">문항이 삭제되었거나 존재하지 않습니다.</div>'
       : (curObj.kind === 'E'
-          ? renderExcludedCard(curObj, (ses.idx + 1) + ' / ' + items.length)
-          : renderQuestionCard(curObj, curItem, ses.idx, items.length, ses.mode, ses.submitted));
+          ? renderExcludedCard(curObj, (ses.idx + 1) + ' / ' + items.length, true, exNavFooter)
+          : renderQuestionCard(curObj, curItem, ses.idx, items.length, ses.mode, ses.submitted, true));
 
-    /* Right Navigation Grid */
     var cells = '';
     for (var g = 0; g < items.length; g++) {
       var gi = items[g];
@@ -1319,7 +1525,7 @@ window.onerror = function(msg, src, line, col) {
       var revealed = (ses.mode === 'instant' && gi.graded) || (ses.mode === 'exam' && ses.submitted);
       if (revealed) cCls += gi.isOk ? ' res-ok' : ' res-ng';
       else if (gi.flagged) cCls += ' hold';
-      else if (gObj && gObj.kind === 'Q' && isSelectionComplete(gi, gObj)) cCls += ' done';
+      else if (gObj && gObj.kind === 'Q' && ses.mode !== 'study' && isSelectionComplete(gi, gObj)) cCls += ' done';
       var hasBm = state.uData.bookmarks.indexOf(gi.refId) !== -1;
       cells += '<button type="button" class="' + cCls + '" onclick="app.moveIdx(' + g + ')">' +
         (g + 1) + (gi.flagged && !revealed ? '★' : '') +
@@ -1331,7 +1537,7 @@ window.onerror = function(msg, src, line, col) {
       '<div style="font-weight:900;font-size:13.5px;display:flex;justify-content:space-between;">' +
         '<span>문항 번호판</span><span style="font-size:11.5px;color:var(--mut);">' + (ses.idx + 1) + ' / ' + items.length + '</span>' +
       '</div>' +
-      '<div style="font-size:11px;color:var(--mut);">파랑: 표기완료 · 노랑(★): 미완료/보류 · 분홍점: 관심문항</div>' +
+      '<div style="font-size:11px;color:var(--mut);">파랑: 표기완료 · 노랑(★): 미완료/보류 · 분홍점: 관심문항 (단축키: 1~8 선택/해제, ←/→ 이동)</div>' +
       '<div class="q-grid">' + cells + '</div>' +
     '</div>';
 
@@ -1344,9 +1550,9 @@ window.onerror = function(msg, src, line, col) {
     var bIds = (state.uData.bookmarks || []).slice().sort();
     var subBar = '<div class="card pad" style="margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
       '<div class="row">' +
-        '<button type="button" class="pill ' + (state.notesSub === 'wrong' ? 'on' : '') + '" onclick="app.setNotesSub(\'wrong\')">📕 내 오답노트 (' + wIds.length + ')</button>' +
-        '<button type="button" class="pill ' + (state.notesSub === 'bm' ? 'on' : '') + '" onclick="app.setNotesSub(\'bm\')">🔖 내 관심문항 (' + bIds.length + ')</button>' +
-        '<button type="button" class="pill ' + (state.notesSub === 'stats' ? 'on' : '') + '" onclick="app.setNotesSub(\'stats\')">📊 단원별 학습통계</button>' +
+        '<button type="button" class="pill ' + (state.notesSub === 'wrong' ? 'on' : '') + '" onclick="app.setNotesSub(\'wrong\')">내 오답노트 (' + wIds.length + ')</button>' +
+        '<button type="button" class="pill ' + (state.notesSub === 'bm' ? 'on' : '') + '" onclick="app.setNotesSub(\'bm\')">내 관심문항 🔖 (' + bIds.length + ')</button>' +
+        '<button type="button" class="pill ' + (state.notesSub === 'stats' ? 'on' : '') + '" onclick="app.setNotesSub(\'stats\')">파트별 학습통계</button>' +
       '</div>' +
       (state.notesSub === 'wrong' && wIds.length ? '<button type="button" class="sbtn err" style="padding:8px 14px;" onclick="app.retryWrongNotes()">🔥 오답만 다시 풀기 (' + wIds.length + '문항)</button>' : '') +
     '</div>';
@@ -1389,10 +1595,10 @@ window.onerror = function(msg, src, line, col) {
       var obj = findItemById(targetIds[t]);
       if (!obj) continue;
       if (obj.kind === 'E') {
-        cards += renderExcludedCard(obj, '');
+        cards += renderExcludedCard(obj, (t + 1) + ' / ' + targetIds.length, false, '');
       } else {
         var dummyItem = { refId: obj.id, kind: 'Q', optOrder: obj.options.map(function(_, idx) { return idx + 1; }), picked: [], graded: true, isOk: true };
-        cards += renderQuestionCard(obj, dummyItem, t, targetIds.length, 'study', false);
+        cards += renderQuestionCard(obj, dummyItem, t, targetIds.length, 'study', false, false);
       }
     }
     return subBar + '<div class="stack">' + cards + '</div>';
@@ -1403,7 +1609,7 @@ window.onerror = function(msg, src, line, col) {
       return '<div class="card pad" style="text-align:center;color:var(--mut);padding:36px;">미복원·미확정 보관함에 문항이 없습니다.</div>';
     }
     var html = '<div class="stack">';
-    for (var i = 0; i < EXCLUDED.length; i++) html += renderExcludedCard(EXCLUDED[i], (i + 1) + ' / ' + EXCLUDED.length);
+    for (var i = 0; i < EXCLUDED.length; i++) html += renderExcludedCard(EXCLUDED[i], (i + 1) + ' / ' + EXCLUDED.length, false, '');
     html += '</div>';
     return html;
   }
@@ -1417,7 +1623,7 @@ window.onerror = function(msg, src, line, col) {
   }
   function renderAll() { renderHeader(); renderMain(); }
 
-  /* ===== MODALS: AUTH, SUBMIT CONFIRM, ADMIN SERVER, ADMIN QUESTION EDITOR ===== */
+  /* ===== MODALS: AUTH, SUBMIT CONFIRM, ADMIN SERVER, ADMIN DUAL-POOL EDITOR ===== */
   function openModal(html, isWide) {
     var bg = document.getElementById('modalBg');
     var box = document.getElementById('modalBox');
@@ -1437,6 +1643,8 @@ window.onerror = function(msg, src, line, col) {
         '<div style="font-weight:900;">현재 로그인: 👤 ' + esc(state.user.nickname) + ' (@' + esc(state.user.id) + ') ' + (isAdmin() ? '<span class="bdg b-adm">ADMIN</span>' : '') + '</div>' +
         '<div style="font-size:12px;color:var(--mut);">오답노트 ' + Object.keys(state.uData.wrongNotes).length + '문항 · 관심문항 ' + state.uData.bookmarks.length + '문항 · 풀이완료 ' + Object.keys(state.uData.solved).length + '문항</div>' +
         '<div class="row">' +
+          '<button type="button" class="sbtn" onclick="app.exportStudyJson()">📥 학습기록 JSON 내보내기</button>' +
+          '<label class="sbtn" style="cursor:pointer;">📤 JSON 불러오기<input type="file" accept=".json,application/json" style="display:none;" onchange="app.importStudyJson(this)"></label>' +
           '<button type="button" class="sbtn err" onclick="app.logout()">로그아웃</button>' +
         '</div></div>';
     }
@@ -1449,7 +1657,7 @@ window.onerror = function(msg, src, line, col) {
           '<button type="button" class="pill ' + (m === 'login' ? 'on' : '') + '" onclick="app.openAuthModal(\'login\')">로그인</button>' +
           '<button type="button" class="pill ' + (m === 'register' ? 'on' : '') + '" onclick="app.openAuthModal(\'register\')">새 계정 회원가입</button>' +
         '</div>' +
-        '<div><label class="ed-lbl">아이디</label><input id="auId" class="txt-in" autocapitalize="off" autocorrect="off" placeholder="영문/숫자 아이디"></div>' +
+        '<div><label class="ed-lbl">아이디</label><input id="auId" class="txt-in" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="영문/숫자 아이디"></div>' +
         '<div><label class="ed-lbl">비밀번호</label><input id="auPw" type="password" class="txt-in" placeholder="비밀번호 입력"></div>' +
         (m === 'register' ? '<div><label class="ed-lbl">닉네임</label><input id="auNick" class="txt-in" placeholder="표시할 이름"></div>' : '') +
         '<div id="auMsg" style="font-size:12px;color:#be123c;font-weight:800;"></div>' +
@@ -1467,7 +1675,6 @@ window.onerror = function(msg, src, line, col) {
     msg.style.color = '#be123c';
     if (uid.length < 2 || !pw) { msg.textContent = '아이디(2자 이상)와 비밀번호를 입력해 주세요.'; return; }
 
-    /* Reserved admin rule: works seamlessly on BOTH Login & Signup tabs with auto-registration */
     if (uid.toLowerCase() === 'admin') {
       var inputHash = sha256(pw);
       if (inputHash !== ADMIN_PW_HASH) {
@@ -1487,7 +1694,6 @@ window.onerror = function(msg, src, line, col) {
           finalizeLogin('admin', admNick, inputHash, derivedToken, res.data || initAdminData);
           return;
         }
-        /* First-time admin login: auto-create row in Users sheet without showing NOT_FOUND error */
         callSyncServer({
           action: 'register',
           userId: 'admin',
@@ -1499,7 +1705,6 @@ window.onerror = function(msg, src, line, col) {
             var regNick = (regRes.user && regRes.user.nickname) ? regRes.user.nickname : '관리자';
             finalizeLogin('admin', regNick, inputHash, derivedToken, regRes.data || initAdminData);
           } else {
-            /* Fallback to sync or offline local admin session so admin is NEVER blocked */
             callSyncServer({
               action: 'sync',
               userId: 'admin',
@@ -1571,7 +1776,7 @@ window.onerror = function(msg, src, line, col) {
     );
   }
 
-  /* ===== ADMIN SERVER CONFIG & FULL QUESTION / PHOTO EDITOR ===== */
+  /* ===== ADMIN SERVER CONFIG & DUAL-IMAGE QUESTION/EXCLUDED EDITOR ===== */
   function openAdminServerModal() {
     if (!isAdmin()) return;
     var curUrl = getActiveAdminQbUrl();
@@ -1581,8 +1786,7 @@ window.onerror = function(msg, src, line, col) {
       '<button type="button" class="sbtn" onclick="app.closeModal()">✕</button></div>' +
       '<div class="pad stack">' +
         '<div style="font-size:12.4px;color:var(--sub);line-height:1.55;">' +
-          '<b>병리전문의_CBT_문제은행DB</b> 편집 서버 URL이 기본 내장되어 있어 별도 입력 없이 모든 기기에서 자동 연결됩니다. ' +
-          '(연결 상태 테스트 및 다른 웹앱 URL로 변경/초기화 가능)' +
+          '<b>병리전문의_CBT_문제은행DB</b> 편집 서버 URL이 기본 내장되어 있어 별도 입력 없이 모든 기기에서 자동 연결됩니다.' +
         '</div>' +
         '<div><label class="ed-lbl">문제은행 DB Apps Script 웹앱 URL ' + (isDefault ? '<span class="bdg b-ok">기본 서버 내장됨</span>' : '<span class="bdg b-pri">사용자 지정 URL</span>') + '</label>' +
         '<input id="admQbUrlIn" class="txt-in" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(curUrl) + '"></div>' +
@@ -1648,11 +1852,25 @@ window.onerror = function(msg, src, line, col) {
     renderEditorModal();
   }
 
-  function syncEditorDomToDraft() {
+  function syncEditorImgCaptionsOnly() {
     var d = state.ed;
     if (!d) return;
     if (!Array.isArray(d.qImgs)) d.qImgs = [];
     if (!Array.isArray(d.expImgs)) d.expImgs = [];
+    for (var q = 0; q < d.qImgs.length; q++) {
+      var qIn = document.getElementById('edQImgLbl_' + q);
+      if (qIn) d.qImgs[q].label = qIn.value;
+    }
+    for (var e = 0; e < d.expImgs.length; e++) {
+      var eIn = document.getElementById('edEImgLbl_' + e);
+      if (eIn) d.expImgs[e].label = eIn.value;
+    }
+  }
+
+  function syncEditorDomToDraft() {
+    var d = state.ed;
+    if (!d) return;
+    syncEditorImgCaptionsOnly();
     var g = function(id) { return document.getElementById(id); };
     if (g('edId')) d.id = g('edId').value.trim() || d.id;
     if (g('edCh')) d.chId = g('edCh').value;
@@ -1672,107 +1890,128 @@ window.onerror = function(msg, src, line, col) {
       if (g('edPageRef')) d.pageRef = g('edPageRef').value.trim();
       if (g('edAnsTxt')) d.answerText = g('edAnsTxt').value.trim();
     }
-    for (var q = 0; q < d.qImgs.length; q++) {
-      if (g('edQImgLbl_' + q)) d.qImgs[q].label = g('edQImgLbl_' + q).value;
-    }
-    for (var e = 0; e < d.expImgs.length; e++) {
-      if (g('edEImgLbl_' + e)) d.expImgs[e].label = g('edEImgLbl_' + e).value;
-    }
   }
 
-  function moveEditorImage(fromKey, idx, toKey) {
+  /* Builds inner HTML for a single image pool (q or exp) — BOTH Questions and Excluded have BOTH pools! */
+  function buildImgPoolInnerHtml(poolCode) {
     var d = state.ed;
-    if (!d) return;
-    syncEditorDomToDraft();
-    if (!Array.isArray(d[fromKey])) d[fromKey] = [];
-    if (!Array.isArray(d[toKey])) d[toKey] = [];
-    var nIdx = parseInt(idx, 10);
-    if (isNaN(nIdx) || nIdx < 0 || nIdx >= d[fromKey].length) return;
-
-    var switchedToQ = false;
-    if (toKey === 'qImgs' && d.kind === 'E') {
-      d.kind = 'Q';
-      if (!Array.isArray(d.options) || d.options.length < 2) {
-        d.options = [{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false}];
-      }
-      if (!Array.isArray(d.answers) || !d.answers.length) d.answers = [1];
-      switchedToQ = true;
-    }
-
-    var rawMoved = d[fromKey].splice(nIdx, 1)[0];
-    if (!rawMoved) return;
-    var cleanId = String(rawMoved.id || '').trim();
-    var cleanLbl = String(rawMoved.label || '').trim();
-    if (!cleanLbl || (toKey === 'qImgs' && cleanLbl.indexOf('도판') !== -1 && cleanLbl.indexOf('제시') === -1)) {
-      if (!cleanLbl) cleanLbl = (toKey === 'qImgs') ? ('문항 제시 자료 (' + d.id + ')') : ('해설 도판 (' + d.id + ')');
-    }
-
-    var alreadyInTarget = false;
-    for (var k = 0; k < d[toKey].length; k++) {
-      if (String(d[toKey][k].id || '').trim() === cleanId) { alreadyInTarget = true; break; }
-    }
-    if (!alreadyInTarget && cleanId) {
-      d[toKey].push({ id: cleanId, label: cleanLbl });
-    }
-
-    renderEditorModal();
-    var modalBox = document.getElementById('modalBox');
-    var destAnchor = document.getElementById('imgSec_' + toKey);
-    if (modalBox && destAnchor) {
-      try { destAnchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
-    }
-    if (switchedToQ) {
-      showToast('정식 출제 문항으로 전환 후 문제 제시 사진으로 이동되었습니다. [저장]을 눌러 반영하세요.');
-    } else if (toKey === 'qImgs') {
-      showToast('⬆️ 문제 제시 사진으로 이동되었습니다. 하단 [저장]을 누르면 시트에 반영됩니다.');
-    } else {
-      showToast('⬇️ 해설·참조 도판으로 이동되었습니다. 하단 [저장]을 누르면 시트에 반영됩니다.');
-    }
-  }
-
-  function renderImgManagerSection(targetKey, title) {
-    var d = state.ed;
+    var isQPool = (poolCode === 'q');
+    var targetKey = isQPool ? 'qImgs' : 'expImgs';
     if (!Array.isArray(d[targetKey])) d[targetKey] = [];
     var arr = d[targetKey];
-    var isQSec = (targetKey === 'qImgs');
-    var prefix = isQSec ? 'edQImgLbl_' : 'edEImgLbl_';
-    var emptyTxt = isQSec ? '현재 등록된 문제 제시 사진이 없습니다. (아래 해설 도판에서 [⬆️ 문제 그림으로 이동]을 누르거나 새 이미지를 추가할 수 있습니다.)'
-                          : '현재 등록된 해설·참조 도판이 없습니다.';
+    var prefix = isQPool ? 'edQImgLbl_' : 'edEImgLbl_';
+    var title = isQPool
+      ? '📷 문제 제시 사진 (지문 아래 노출 · qImgs)'
+      : '🖼️ 해설·참조 도판 (답/해설 아래 노출 · expImgs)';
+    var emptyTxt = isQPool
+      ? '등록된 문제 제시 사진이 없습니다. 우측/아래 해설 도판에서 [⬆️ 문제 그림으로 이동]을 누르거나 업로드·붙여넣기(Ctrl/Cmd+V)하세요.'
+      : '등록된 해설·참조 도판이 없습니다. 문제 사진에서 [⬇️ 해설 도판으로 이동]을 누르거나 업로드·붙여넣기(Ctrl/Cmd+V)하세요.';
+
     var cards = '';
     for (var i = 0; i < arr.length; i++) {
       var fid = String(arr[i].id || '').trim();
+      var lbl = String(arr[i].label || '');
       var thumb = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(fid) + '&sz=w600';
-      var moveBtn = '';
-      if (isQSec) {
-        moveBtn = '<button type="button" class="sbtn on" onclick="app.edMoveImgToQOrExp(0,' + i + ')">⬇️ 해설 도판으로 이동</button>';
-      } else if (d.kind === 'Q') {
-        moveBtn = '<button type="button" class="sbtn on" onclick="app.edMoveImgToQOrExp(1,' + i + ')">⬆️ 문제 그림으로 이동</button>';
-      } else {
-        moveBtn = '<button type="button" class="sbtn adm" onclick="app.edMoveImgToQOrExp(1,' + i + ')">⬆️ 정식 문항 전환 후 문제 그림으로 이동</button>';
-      }
+      var moveLabel = isQPool ? '⬇️ 해설 도판으로 이동' : '⬆️ 문제 그림으로 이동';
       cards += '<div class="img-adm-card">' +
-        '<img class="img-adm-thumb" referrerpolicy="no-referrer" src="' + esc(thumb) + '" alt="preview">' +
-        '<input id="' + prefix + i + '" class="txt-in" style="font-size:11.8px;padding:5px 7px;" value="' + esc(arr[i].label) + '" placeholder="도판 캡션">' +
+        '<img class="img-adm-thumb" referrerpolicy="no-referrer" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '" src="' + esc(thumb) + '" alt="preview">' +
+        '<input id="' + prefix + i + '" class="txt-in" style="font-size:11.8px;padding:5px 7px;" value="' + esc(lbl) + '" placeholder="도판 캡션">' +
         '<div class="row" style="justify-content:space-between;">' +
-          moveBtn +
-          '<button type="button" class="sbtn err" onclick="app.edDelImgByCode(' + (isQSec ? 0 : 1) + ',' + i + ')">🗑 삭제</button>' +
+          '<button type="button" class="sbtn on" data-img-act="move" data-pool="' + poolCode + '" data-idx="' + i + '">' + moveLabel + '</button>' +
+          '<div class="row" style="gap:4px;">' +
+            (i > 0 ? '<button type="button" class="sbtn" title="앞으로" data-img-act="left" data-pool="' + poolCode + '" data-idx="' + i + '">◀</button>' : '') +
+            (i < arr.length - 1 ? '<button type="button" class="sbtn" title="뒤로" data-img-act="right" data-pool="' + poolCode + '" data-idx="' + i + '">▶</button>' : '') +
+            '<button type="button" class="sbtn err" data-img-act="del" data-pool="' + poolCode + '" data-idx="' + i + '">🗑 삭제</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     }
-    var helperNotice = (d.kind === 'E' && !isQSec)
-      ? '<div style="font-size:11.5px;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;padding:6px 9px;border-radius:7px;">※ 미복원 보관함 문항은 단일 도판 영역으로 표시됩니다. [⬆️ 정식 문항 전환 후 문제 그림으로 이동]을 누르면 정식 문항의 문제 제시 사진으로 즉시 옮겨집니다.</div>'
-      : '';
-    return '<div id="imgSec_' + targetKey + '" class="ed-sec stack" onpaste="app.edHandlePaste(\'' + targetKey + '\',event)">' +
-      '<div style="font-weight:900;font-size:13px;">' + (isQSec ? '📷 ' : '🖼️ ') + esc(title) + ' (' + arr.length + '장)</div>' +
-      helperNotice +
-      (cards ? '<div class="img-adm-grid">' + cards + '</div>' : '<div style="font-size:12px;color:var(--mut);padding:10px;border:1px dashed var(--line-s);border-radius:8px;background:#fff;">' + esc(emptyTxt) + '</div>') +
+
+    return '<div style="font-weight:900;font-size:12.8px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<span>' + esc(title) + '</span><span class="bdg ' + (arr.length ? 'b-pri' : 'b-mut') + '">' + arr.length + '장</span>' +
+      '</div>' +
+      (cards ? '<div class="img-adm-grid">' + cards + '</div>'
+             : '<div style="font-size:11.8px;color:var(--mut);padding:12px;border:1.5px dashed var(--line-s);border-radius:9px;background:#fff;">' + esc(emptyTxt) + '</div>') +
       '<div class="row" style="margin-top:4px;">' +
-        '<input id="addLink_' + targetKey + '" class="txt-in" style="flex:1;min-width:180px;" placeholder="Drive 링크/ID 입력 또는 여기에 캡처 붙여넣기(Ctrl/Cmd+V)">' +
-        '<button type="button" class="sbtn on" onclick="app.edAddDriveId(\'' + targetKey + '\')">+ 링크 추가</button>' +
-        '<label class="sbtn adm" style="cursor:pointer;">📤 이미지 업로드' +
+        '<input id="addLink_' + targetKey + '" class="txt-in" style="flex:1;min-width:140px;font-size:12px;" placeholder="Drive 링크/ID 또는 캡처 붙여넣기(Ctrl/Cmd+V)">' +
+        '<button type="button" class="sbtn on" data-img-act="addlink" data-pool="' + poolCode + '">+ 링크</button>' +
+        '<label class="sbtn adm" style="cursor:pointer;">📷 파일 업로드' +
           '<input type="file" accept="image/*" style="display:none;" onchange="app.edUploadFile(\'' + targetKey + '\',this)">' +
         '</label>' +
-      '</div>' +
+      '</div>';
+  }
+
+  /* Re-renders ONLY the dual image panels in-place so form inputs & modal scroll never reset */
+  function refreshDualImgPanelsInPlace() {
+    var qSec = document.getElementById('imgSec_qImgs');
+    var eSec = document.getElementById('imgSec_expImgs');
+    if (qSec && eSec) {
+      qSec.innerHTML = buildImgPoolInnerHtml('q');
+      eSec.innerHTML = buildImgPoolInnerHtml('exp');
+    } else {
+      renderEditorModal();
+    }
+  }
+
+  /* Mutate image pools (move / del / left / right / addlink) directly without forcing Questions conversion */
+  function handleDelegatedImgAction(act, poolCode, idx) {
+    var d = state.ed;
+    if (!d) return;
+    syncEditorImgCaptionsOnly();
+    var fromKey = (poolCode === 'q') ? 'qImgs' : 'expImgs';
+    var toKey = (poolCode === 'q') ? 'expImgs' : 'qImgs';
+    if (!Array.isArray(d[fromKey])) d[fromKey] = [];
+    if (!Array.isArray(d[toKey])) d[toKey] = [];
+
+    if (act === 'addlink') {
+      var inp = document.getElementById('addLink_' + fromKey);
+      var fid = extractDriveId(inp ? inp.value : '');
+      if (!fid) { showToast('유효한 Google Drive 링크 또는 파일 ID를 입력해 주세요.'); return; }
+      var defLbl = (poolCode === 'q') ? ('문항 제시 자료 (' + d.id + ')') : ('해설 도판 (' + d.id + ')');
+      d[fromKey].push({ id: fid, label: defLbl });
+      refreshDualImgPanelsInPlace();
+      showToast('✓ 도판이 추가되었습니다.');
+      return;
+    }
+
+    var nIdx = parseInt(idx, 10);
+    if (isNaN(nIdx) || nIdx < 0 || nIdx >= d[fromKey].length) return;
+
+    if (act === 'del') {
+      d[fromKey].splice(nIdx, 1);
+      refreshDualImgPanelsInPlace();
+      showToast('🗑 이미지가 목록에서 제거되었습니다. [저장]을 누르면 반영됩니다.');
+    } else if (act === 'left' && nIdx > 0) {
+      var tL = d[fromKey][nIdx - 1]; d[fromKey][nIdx - 1] = d[fromKey][nIdx]; d[fromKey][nIdx] = tL;
+      refreshDualImgPanelsInPlace();
+    } else if (act === 'right' && nIdx < d[fromKey].length - 1) {
+      var tR = d[fromKey][nIdx + 1]; d[fromKey][nIdx + 1] = d[fromKey][nIdx]; d[fromKey][nIdx] = tR;
+      refreshDualImgPanelsInPlace();
+    } else if (act === 'move') {
+      /* Moves cleanly between qImgs <-> expImgs in BOTH Questions AND Excluded without changing d.kind! */
+      var moved = d[fromKey].splice(nIdx, 1)[0];
+      if (!moved) return;
+      var cleanId = String(moved.id || '').trim();
+      var cleanLbl = String(moved.label || '').trim();
+      if (!cleanLbl) {
+        cleanLbl = (toKey === 'qImgs') ? ('문항 제시 자료 (' + d.id + ')') : ('해설 도판 (' + d.id + ')');
+      }
+      var dup = false;
+      for (var k = 0; k < d[toKey].length; k++) {
+        if (String(d[toKey][k].id || '').trim() === cleanId) { dup = true; break; }
+      }
+      if (!dup && cleanId) d[toKey].push({ id: cleanId, label: cleanLbl });
+      refreshDualImgPanelsInPlace();
+      showToast(toKey === 'qImgs'
+        ? '⬆️ 문제 제시 사진(qImgs)으로 이동되었습니다. (현재 문항 분류 유지)'
+        : '⬇️ 해설·참조 도판(expImgs)으로 이동되었습니다.');
+    }
+  }
+
+  function renderDualImgPanelsContainer() {
+    return '<div class="ed-dual-imgs">' +
+      '<div id="imgSec_qImgs" class="ed-sec stack" onpaste="app.edHandlePaste(\'qImgs\',event)">' + buildImgPoolInnerHtml('q') + '</div>' +
+      '<div id="imgSec_expImgs" class="ed-sec stack" onpaste="app.edHandlePaste(\'expImgs\',event)">' + buildImgPoolInnerHtml('exp') + '</div>' +
     '</div>';
   }
 
@@ -1814,23 +2053,22 @@ window.onerror = function(msg, src, line, col) {
         '</div>' +
         '<div class="ed-sec stack">' +
           '<div class="row" style="justify-content:space-between;">' +
-            '<span style="font-weight:900;font-size:13px;">선지 및 정답 설정 (초록색 버튼을 눌러 정답 지정 · 현재 정답: ' + d.answers.join(', ') + '번)</span>' +
+            '<span style="font-weight:900;font-size:13px;">선지 및 정답 설정 (현재 정답: ' + d.answers.join(', ') + '번)</span>' +
             '<button type="button" class="sbtn on" onclick="app.edAddOpt()">+ 선지 추가</button>' +
           '</div>' +
           optRows +
         '</div>' +
-        renderImgManagerSection('qImgs', '문제 제시 사진 (풀이 화면 노출 · qImgs)') +
-        renderImgManagerSection('expImgs', '해설·참조 도판 (채점 후 / 학습 모드 노출 · expImgs)') +
+        renderDualImgPanelsContainer() +
         '<div><label class="ed-lbl">해설 (Explanation)</label><textarea id="edExp" rows="4" class="area-in">' + esc(d.explanation) + '</textarea></div>' +
         '<div><label class="ed-lbl">관련 핵심 개념 (HTML 지원)</label><textarea id="edConcepts" rows="3" class="area-in">' + esc(d.conceptsHtml) + '</textarea></div>';
     } else {
       qFields =
         '<div class="ed-grid">' +
           '<div><label class="ed-lbl">분책 쪽수 참조 (pageRef)</label><input id="edPageRef" class="txt-in" value="' + esc(d.pageRef) + '"></div>' +
-          '<div><label class="ed-lbl">약식 정답 텍스트 (answerText)</label><input id="edAnsTxt" class="txt-in" value="' + esc(d.answerText) + '"></div>' +
+          '<div><label class="ed-lbl">약식 정답 텍스트 (✓ 답: ... 에 표시)</label><input id="edAnsTxt" class="txt-in" value="' + esc(d.answerText) + '"></div>' +
         '</div>' +
-        '<div><label class="ed-lbl">해설 (Explanation)</label><textarea id="edExp" rows="3" class="area-in">' + esc(d.explanation) + '</textarea></div>' +
-        renderImgManagerSection('expImgs', '해설·참조 도판 (expImgs)');
+        renderDualImgPanelsContainer() +
+        '<div><label class="ed-lbl">해설 (Explanation)</label><textarea id="edExp" rows="3" class="area-in">' + esc(d.explanation) + '</textarea></div>';
     }
 
     var delArea = '';
@@ -1850,8 +2088,8 @@ window.onerror = function(msg, src, line, col) {
       '<div class="pad stack">' +
         '<div class="row" style="justify-content:space-between;">' +
           '<div class="row">' +
-            '<button type="button" class="pill ' + (d.kind === 'Q' ? 'on' : '') + '" onclick="app.edSwitchKind(\'Q\')">정식 출제 문항 [Questions]</button>' +
-            '<button type="button" class="pill ' + (d.kind === 'E' ? 'on' : '') + '" onclick="app.edSwitchKind(\'E\')">미복원·미확정 보관함 [Excluded]</button>' +
+            '<button type="button" class="pill ' + (d.kind === 'Q' ? 'on' : '') + '" onclick="app.edSwitchKind(\'Q\')">정식 출제 문항 (Questions)</button>' +
+            '<button type="button" class="pill ' + (d.kind === 'E' ? 'on' : '') + '" onclick="app.edSwitchKind(\'E\')">미복원·미확정 보관함 (Excluded)</button>' +
           '</div>' +
           delArea +
         '</div>' +
@@ -1883,9 +2121,12 @@ window.onerror = function(msg, src, line, col) {
         JSON.stringify(item.qImgs), JSON.stringify(item.expImgs), item.rawText
       ];
     }
+    /* Excluded 9-column row: col[7] packs qImgs (role:"q") + expImgs seamlessly! */
     return [
       item.id, vol, item.chId, item.pageRef || '', item.stem,
-      item.answerText || '', item.explanation, JSON.stringify(item.expImgs), item.rawText
+      item.answerText || '', item.explanation,
+      serializeExcludedImgsPayload(item.qImgs, item.expImgs),
+      item.rawText
     ];
   }
 
@@ -1902,7 +2143,7 @@ window.onerror = function(msg, src, line, col) {
         var cv = document.createElement('canvas');
         cv.width = w; cv.height = h;
         cv.getContext('2d').drawImage(img, 0, 0, w, h);
-        var dataUrl = cv.toDataURL('image/jpeg', 0.86);
+        var dataUrl = cv.toDataURL('image/jpeg', 0.88);
         cb(null, dataUrl.split(',')[1]);
       };
       img.onerror = function() { cb(new Error('이미지 디코딩 실패')); };
@@ -1914,7 +2155,7 @@ window.onerror = function(msg, src, line, col) {
 
   function uploadImageBlobToQb(targetKey, blobFile) {
     if (!isAdmin() || !state.ed || !blobFile) return;
-    syncEditorDomToDraft();
+    syncEditorImgCaptionsOnly();
     var qbUrl = getActiveAdminQbUrl();
     if (!qbUrl) {
       showToast('먼저 상단 [⚙️ 편집서버 설정]에 문제은행 시트 웹앱 URL을 등록해 주세요.');
@@ -1947,8 +2188,10 @@ window.onerror = function(msg, src, line, col) {
       .then(function(res) {
         var fid = res && (res.id || res.fileId);
         if (!res || !res.ok || !fid) throw new Error((res && res.error) || '업로드 응답 오류');
+        if (!Array.isArray(state.ed[targetKey])) state.ed[targetKey] = [];
         state.ed[targetKey].push({ id: fid, label: res.label || defaultLbl });
-        renderEditorModal();
+        if (st) st.textContent = '';
+        refreshDualImgPanelsInPlace();
         showToast('✓ 드라이브 업로드 및 도판 추가 완료!');
       })
       .catch(function(e2) {
@@ -1957,11 +2200,61 @@ window.onerror = function(msg, src, line, col) {
     });
   }
 
+  /* ===== GLOBAL EVENT DELEGATION (Editor Image Buttons, Lightbox Zoom, Keyboard Shortcuts) ===== */
+  document.addEventListener('click', function(ev) {
+    var imgActBtn = ev.target.closest ? ev.target.closest('[data-img-act]') : null;
+    if (imgActBtn && state.ed) {
+      ev.preventDefault();
+      handleDelegatedImgAction(
+        imgActBtn.getAttribute('data-img-act'),
+        imgActBtn.getAttribute('data-pool'),
+        imgActBtn.getAttribute('data-idx')
+      );
+      return;
+    }
+    var zoomEl = ev.target.closest ? ev.target.closest('[data-zoom-fid]') : null;
+    if (zoomEl) {
+      var fid = zoomEl.getAttribute('data-zoom-fid');
+      var lbl = zoomEl.getAttribute('data-zoom-lbl');
+      if (fid) openLightbox(fid, lbl);
+    }
+  });
+
+  document.addEventListener('keydown', function(ev) {
+    var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (document.getElementById('lbBg').classList.contains('show')) {
+      if (ev.key === 'Escape') closeLightbox();
+      return;
+    }
+    if (document.getElementById('modalBg').classList.contains('show')) return;
+    if (state.tab !== 'quiz' || !state.session) return;
+    var ses = state.session;
+    if (ses.mode === 'study' && state.studyView === 'list') return;
+
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); window.app.moveIdx(ses.idx - 1); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); window.app.moveIdx(ses.idx + 1); }
+    else if (ev.key >= '1' && ev.key <= '8') {
+      var cur = ses.items[ses.idx];
+      var qObj = cur ? findItemById(cur.refId, cur.kind) : null;
+      if (!qObj || qObj.kind !== 'Q') return;
+      var studyHidden = (ses.mode === 'study' && state.studyHideAns && !state.studyRevealed[qObj.id]);
+      if (ses.mode === 'study' && !studyHidden) return;
+      var dispIdx = parseInt(ev.key, 10) - 1;
+      var order = (cur.optOrder && cur.optOrder.length === qObj.options.length) ? cur.optOrder : qObj.options.map(function(_, i) { return i + 1; });
+      if (dispIdx >= 0 && dispIdx < order.length) {
+        ev.preventDefault();
+        window.app.pickOption(ses.idx, order[dispIdx]);
+      }
+    }
+  });
+
   /* ===== PUBLIC APP CONTROLLER ===== */
   window.app = {
-    goHome: function() { state.tab = 'quiz'; state.session = null; renderAll(); },
+    goHome: function() { stopExamTimer(); state.tab = 'quiz'; state.session = null; renderAll(); },
     lockGate: lockApp,
     reloadDb: loadQuestionBank,
+    closeLightbox: closeLightbox,
     setTab: function(t) { state.tab = t; renderAll(); },
     setNotesSub: function(s) { state.notesSub = s; renderMain(); },
     toggleVol: function(v) { state.openVols[v] = !state.openVols[v]; renderMain(); },
@@ -1983,11 +2276,20 @@ window.onerror = function(msg, src, line, col) {
     },
     setMode: function(m) { state.mode = m; renderMain(); },
     setStudyView: function(v) { state.studyView = v; renderMain(); },
+    setStudyHideAns: function(hideFlag) {
+      state.studyHideAns = !!hideFlag;
+      state.studyRevealed = {};
+      renderMain();
+    },
+    toggleStudyReveal: function(qid) {
+      state.studyRevealed[qid] = !state.studyRevealed[qid];
+      renderMain();
+    },
     setFilter: function(f) { state.srcFilter = f; renderMain(); },
     setQCount: function(c) { state.qCount = String(c || '30'); renderMain(); },
     togOpt: function(k) { state[k] = !state[k]; renderMain(); },
     start: function() { startSession(); },
-    exitSession: function() { state.session = null; renderMain(); },
+    exitSession: function() { stopExamTimer(); state.session = null; renderMain(); },
 
     pickOption: function(qIdx, origNum) {
       var ses = state.session;
@@ -1997,7 +2299,6 @@ window.onerror = function(msg, src, line, col) {
       if (!qObj || (ses.mode === 'instant' && it.graded)) return;
       var pos = it.picked.indexOf(origNum);
       if (pos !== -1) {
-        /* Clicking already selected option ALWAYS deselects it */
         it.picked.splice(pos, 1);
       } else if (!qObj.isRType) {
         it.picked = [origNum];
@@ -2022,7 +2323,6 @@ window.onerror = function(msg, src, line, col) {
     moveIdx: function(nextIdx) {
       var ses = state.session;
       if (!ses || nextIdx < 0 || nextIdx >= ses.items.length) return;
-      /* Auto-mark yellow star if leaving an incomplete question in exam/instant mode */
       if (ses.mode !== 'study' && !ses.submitted) {
         var cur = ses.items[ses.idx];
         var qObj = findItemById(cur.refId, cur.kind);
@@ -2057,6 +2357,7 @@ window.onerror = function(msg, src, line, col) {
     submitExamNow: function() {
       var ses = state.session;
       if (!ses) return;
+      stopExamTimer();
       for (var i = 0; i < ses.items.length; i++) {
         var it = ses.items[i];
         var qObj = findItemById(it.refId, 'Q');
@@ -2110,9 +2411,34 @@ window.onerror = function(msg, src, line, col) {
       renderHeader();
     },
 
-    /* Auth */
+    /* Auth & Study JSON Backup */
     openAuthModal: openAuthModal,
     submitAuth: submitAuth,
+    exportStudyJson: function() {
+      var blob = new Blob([JSON.stringify(state.uData, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'pathology_cbt_record_' + (state.user ? state.user.id : 'local') + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('학습기록 JSON 파일이 다운로드되었습니다.');
+    },
+    importStudyJson: function(inp) {
+      if (!inp.files || !inp.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var parsed = parseJsonSafe(e.target.result, null);
+        if (!parsed || typeof parsed !== 'object') { showToast('유효하지 않은 JSON 파일입니다.'); return; }
+        state.uData = normalizeUserData(parsed);
+        rebuildWithOverrides();
+        scheduleSync();
+        closeModal();
+        renderAll();
+        showToast('✓ 학습기록 복원 및 동기화 완료!');
+      };
+      reader.readAsText(inp.files[0]);
+    },
     logout: function() {
       state.user = null;
       state.adminToken = '';
@@ -2142,7 +2468,7 @@ window.onerror = function(msg, src, line, col) {
       .then(function(r) { return r.json(); })
       .then(function(res) {
         if (res && res.ok) {
-          if (st) { st.style.color = '#059669'; st.textContent = '✓ 연결 성공! 문제은행 시트 편집 서버가 정상 응답했습니다.'; }
+          if (st) { st.style.color = '#059669'; st.textContent = '✓ 연결 성공! (Questions ' + (res.questionsCount || 0) + ' · Excluded ' + (res.excludedCount || 0) + ')'; }
         } else {
           if (st) { st.style.color = '#be123c'; st.textContent = '⚠️ 응답 오류: ' + ((res && res.error) || '권한 또는 토큰 확인 필요'); }
         }
@@ -2170,13 +2496,10 @@ window.onerror = function(msg, src, line, col) {
       showToast('편집서버 URL이 저장 및 클라우드 동기화되었습니다.');
     },
     openEditor: openEditor,
+    /* Switching between Questions <-> Excluded preserves BOTH qImgs and expImgs intact! */
     edSwitchKind: function(k) {
       syncEditorDomToDraft();
       state.ed.kind = k;
-      if (k === 'E' && Array.isArray(state.ed.qImgs) && state.ed.qImgs.length) {
-        state.ed.expImgs = state.ed.qImgs.concat(state.ed.expImgs || []);
-        state.ed.qImgs = [];
-      }
       renderEditorModal();
     },
     edToggleRType: function() {
@@ -2215,40 +2538,6 @@ window.onerror = function(msg, src, line, col) {
         nextAns.push(a > idx + 1 ? a - 1 : a);
       }
       d.answers = nextAns.length ? nextAns : [1];
-      renderEditorModal();
-    },
-    edDelImgByCode: function(roleCode, idx) {
-      syncEditorDomToDraft();
-      var key = (roleCode === 0) ? 'qImgs' : 'expImgs';
-      if (!Array.isArray(state.ed[key])) state.ed[key] = [];
-      var nIdx = parseInt(idx, 10);
-      if (!isNaN(nIdx) && nIdx >= 0 && nIdx < state.ed[key].length) {
-        state.ed[key].splice(nIdx, 1);
-      }
-      renderEditorModal();
-    },
-    edMoveImgToQOrExp: function(dirCode, idx) {
-      /* dirCode 0: qImgs -> expImgs, dirCode 1: expImgs -> qImgs */
-      if (dirCode === 0) moveEditorImage('qImgs', idx, 'expImgs');
-      else moveEditorImage('expImgs', idx, 'qImgs');
-    },
-    edDelImg: function(targetKey, idx) {
-      syncEditorDomToDraft();
-      if (!Array.isArray(state.ed[targetKey])) state.ed[targetKey] = [];
-      state.ed[targetKey].splice(idx, 1);
-      renderEditorModal();
-    },
-    edMoveImg: function(fromKey, idx) {
-      var toKey = fromKey === 'qImgs' ? 'expImgs' : 'qImgs';
-      moveEditorImage(fromKey, idx, toKey);
-    },
-    edAddDriveId: function(targetKey) {
-      syncEditorDomToDraft();
-      if (!Array.isArray(state.ed[targetKey])) state.ed[targetKey] = [];
-      var inp = document.getElementById('addLink_' + targetKey);
-      var fid = extractDriveId(inp ? inp.value : '');
-      if (!fid) { showToast('유효한 Google Drive 링크 또는 파일 ID를 입력해 주세요.'); return; }
-      state.ed[targetKey].push({ id: fid, label: (targetKey === 'qImgs' ? '문항 제시 자료 (' + state.ed.id + ')' : '해설 도판 (' + state.ed.id + ')') });
       renderEditorModal();
     },
     edUploadFile: function(targetKey, fileInput) {
@@ -2315,15 +2604,13 @@ window.onerror = function(msg, src, line, col) {
       } : {
         kind: 'E', id: d.id, vol: vol, chId: d.chId, pageRef: d.pageRef,
         stem: d.stem, answerText: d.answerText, explanation: d.explanation,
-        expImgs: cloneImgList(d.expImgs), rawText: d.rawText
+        qImgs: cloneImgList(d.qImgs), expImgs: cloneImgList(d.expImgs), rawText: d.rawText
       };
 
-      /* 1) Instant in-memory & admin cloud localOverrides update */
       state.uData.localOverrides[savedObj.id] = savedObj;
       rebuildWithOverrides();
       scheduleSync();
 
-      /* 2) Permanent Google Sheets write via built-in or custom adminQbApiUrl */
       var qbUrl = getActiveAdminQbUrl();
       if (!qbUrl) {
         closeModal();
@@ -2334,6 +2621,7 @@ window.onerror = function(msg, src, line, col) {
       var st = document.getElementById('edSaveStatus');
       if (st) st.textContent = '☁️ 구글 문제은행 시트에 영구 저장 중...';
       var targetSheet = savedObj.kind === 'Q' ? 'Questions' : 'Excluded';
+      var builtRow = buildSheetRow(savedObj);
       fetch(qbUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2343,13 +2631,13 @@ window.onerror = function(msg, src, line, col) {
           targetSheet: targetSheet,
           prevSheet: d.prevSheet || targetSheet,
           qid: savedObj.id,
-          row: buildSheetRow(savedObj)
+          questionRow: builtRow,
+          row: builtRow
         })
       })
       .then(function(r) { return r.json(); })
       .then(function(res) {
         if (!res || !res.ok) throw new Error((res && res.error) || '시트 저장 실패');
-        /* Remove local override once permanently written to RAW arrays */
         RAW_QUESTIONS = RAW_QUESTIONS.filter(function(x) { return x.id !== savedObj.id; });
         RAW_EXCLUDED = RAW_EXCLUDED.filter(function(x) { return x.id !== savedObj.id; });
         if (savedObj.kind === 'Q') RAW_QUESTIONS.push(savedObj); else RAW_EXCLUDED.push(savedObj);
@@ -2358,7 +2646,7 @@ window.onerror = function(msg, src, line, col) {
         scheduleSync();
         closeModal();
         renderAll();
-        showToast('✓ 구글 문제은행 시트에 영구 반영 완료!');
+        showToast('✓ 구글 문제은행 시트(' + targetSheet + ')에 영구 반영 완료!');
       })
       .catch(function(err) {
         closeModal();
