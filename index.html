@@ -302,6 +302,7 @@ window.onerror = function(msg, src, line, col) {
   var ADMIN_PW_HASH = '2555d1fdaf2edfe6ff9ff47c411d2a7146cb3ee9ecb61137599a363f362306c6';
   var SHEET_ID = '1QxlNO5LGvmbqfMS1FMq95n96iLxpvUwy95TRI8j9ccw';
   var SYNC_URL = 'https://script.google.com/macros/s/AKfycbwNKayb235SHJq4pRzb-qi04O4sEkY2N9JrCLrB1Wl383X3lOuetvx5HR883mN2ynnPwQ/exec';
+  var DEFAULT_ADMIN_QB_API_URL = 'https://script.google.com/macros/s/AKfycbxgTtvMo4ev3qMr1WDQrZZfB2lmG4rV3SeH6b7nr1vOkuG5vO0rLyzFpw2I3z0Z3K3M/exec';
 
   /* ===== SAFE STORAGE (iPadOS Sandbox Safe) ===== */
   var memStore = {};
@@ -522,12 +523,16 @@ window.onerror = function(msg, src, line, col) {
     user: null,          // { id, nickname, pwHash }
     adminToken: '',
     syncState: '오프라인 (기기 저장)',
-    uData: { wrongNotes: {}, bookmarks: [], solved: {}, adminQbApiUrl: '', localOverrides: {} },
+    uData: { wrongNotes: {}, bookmarks: [], solved: {}, adminQbApiUrl: DEFAULT_ADMIN_QB_API_URL, localOverrides: {} },
     ed: null             // active admin editor draft
   };
 
   function isAdmin() {
     return !!(state.user && state.user.id.toLowerCase() === 'admin' && state.adminToken);
+  }
+  function getActiveAdminQbUrl() {
+    var u = String((state.uData && state.uData.adminQbApiUrl) || safeGet('path_cbt_admin_qb_url') || '').trim();
+    return u || DEFAULT_ADMIN_QB_API_URL;
   }
 
   /* ===== GATE LOGIC ===== */
@@ -746,18 +751,18 @@ window.onerror = function(msg, src, line, col) {
 
   /* ===== MULTI-USER CLOUD ACCOUNT SYNC + RESERVED ADMIN ===== */
   function defaultUserData() {
-    return { wrongNotes: {}, bookmarks: [], solved: {}, adminQbApiUrl: '', localOverrides: {} };
+    return { wrongNotes: {}, bookmarks: [], solved: {}, adminQbApiUrl: DEFAULT_ADMIN_QB_API_URL, localOverrides: {} };
   }
   function normalizeUserData(d) {
     var base = defaultUserData();
     if (!d || typeof d !== 'object') {
-      base.adminQbApiUrl = String(safeGet('path_cbt_admin_qb_url') || '');
+      base.adminQbApiUrl = String(safeGet('path_cbt_admin_qb_url') || '').trim() || DEFAULT_ADMIN_QB_API_URL;
       return base;
     }
     base.wrongNotes = (d.wrongNotes && typeof d.wrongNotes === 'object') ? d.wrongNotes : {};
     base.bookmarks = Array.isArray(d.bookmarks) ? d.bookmarks : [];
     base.solved = (d.solved && typeof d.solved === 'object') ? d.solved : {};
-    base.adminQbApiUrl = String(d.adminQbApiUrl || d.adminQbUrl || safeGet('path_cbt_admin_qb_url') || '');
+    base.adminQbApiUrl = String(d.adminQbApiUrl || d.adminQbUrl || safeGet('path_cbt_admin_qb_url') || '').trim() || DEFAULT_ADMIN_QB_API_URL;
     var mergedOv = {};
     if (d.overrides && typeof d.overrides === 'object') {
       for (var k1 in d.overrides) if (d.overrides.hasOwnProperty(k1)) mergedOv[k1] = d.overrides[k1];
@@ -1569,19 +1574,24 @@ window.onerror = function(msg, src, line, col) {
   /* ===== ADMIN SERVER CONFIG & FULL QUESTION / PHOTO EDITOR ===== */
   function openAdminServerModal() {
     if (!isAdmin()) return;
+    var curUrl = getActiveAdminQbUrl();
+    var isDefault = (curUrl === DEFAULT_ADMIN_QB_API_URL);
     openModal(
       '<div class="card-hd"><span style="font-weight:900;">⚙️ 문제은행 시트 편집·업로드 서버 설정 (ADMIN)</span>' +
       '<button type="button" class="sbtn" onclick="app.closeModal()">✕</button></div>' +
       '<div class="pad stack">' +
         '<div style="font-size:12.4px;color:var(--sub);line-height:1.55;">' +
-          '<b>병리전문의_CBT_문제은행DB</b> 스프레드시트의 Apps Script 웹앱 URL(<code>.../exec</code>)을 입력하면, ' +
-          '문항·답안 수정, 사진 삭제/이동, 새 이미지 파일/클립보드 붙여넣기 업로드가 구글 시트에 영구 반영되어 모든 사용자에게 즉시 적용됩니다.' +
+          '<b>병리전문의_CBT_문제은행DB</b> 편집 서버 URL이 기본 내장되어 있어 별도 입력 없이 모든 기기에서 자동 연결됩니다. ' +
+          '(연결 상태 테스트 및 다른 웹앱 URL로 변경/초기화 가능)' +
         '</div>' +
-        '<div><label class="ed-lbl">문제은행 DB Apps Script 웹앱 URL (adminQbApiUrl)</label>' +
-        '<input id="admQbUrlIn" class="txt-in" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(state.uData.adminQbApiUrl || '') + '"></div>' +
+        '<div><label class="ed-lbl">문제은행 DB Apps Script 웹앱 URL ' + (isDefault ? '<span class="bdg b-ok">기본 서버 내장됨</span>' : '<span class="bdg b-pri">사용자 지정 URL</span>') + '</label>' +
+        '<input id="admQbUrlIn" class="txt-in" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(curUrl) + '"></div>' +
         '<div id="admPingStatus" style="font-size:12px;font-weight:800;color:#4f46e5;"></div>' +
         '<div class="row" style="justify-content:space-between;">' +
-          '<button type="button" class="sbtn adm" style="padding:9px 14px;" onclick="app.pingAdminServerUrl()">🔌 연결 테스트 (Ping)</button>' +
+          '<div class="row">' +
+            '<button type="button" class="sbtn adm" style="padding:9px 12px;" onclick="app.pingAdminServerUrl()">🔌 연결 테스트 (Ping)</button>' +
+            '<button type="button" class="sbtn" style="padding:9px 12px;" onclick="app.resetAdminServerUrl()">↺ 기본 서버로 복원</button>' +
+          '</div>' +
           '<button type="button" class="sbtn on" style="padding:9px 16px;" onclick="app.saveAdminServerUrl()">저장 및 클라우드 동기화</button>' +
         '</div>' +
       '</div>', false
@@ -1596,6 +1606,15 @@ window.onerror = function(msg, src, line, col) {
       if (m) { var n = parseInt(m[1], 10); if (n > maxN) maxN = n; }
     }
     return 'Q' + ('0000' + (maxN + 1)).slice(-4);
+  }
+
+  function cloneImgList(arr) {
+    var norm = normalizeImgs(Array.isArray(arr) ? arr : []);
+    var copy = [];
+    for (var i = 0; i < norm.length; i++) {
+      copy.push({ id: String(norm[i].id || '').trim(), label: String(norm[i].label || '').trim() });
+    }
+    return copy;
   }
 
   function openEditor(id, kindHint) {
@@ -1618,10 +1637,10 @@ window.onerror = function(msg, src, line, col) {
         isRType: !!src.isRType, isOutOfDate: !!src.isOutOfDate,
         dupGroup: src.dupGroup || '', relGroup: src.relGroup || '',
         stem: src.stem || '',
-        options: src.options ? JSON.parse(JSON.stringify(src.options)) : [{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false}],
-        answers: src.answers ? src.answers.slice() : [1],
+        options: (Array.isArray(src.options) && src.options.length >= 2) ? JSON.parse(JSON.stringify(src.options)) : [{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false}],
+        answers: (Array.isArray(src.answers) && src.answers.length) ? src.answers.slice() : [1],
         explanation: src.explanation || '', conceptsHtml: src.conceptsHtml || '',
-        qImgs: normalizeImgs(src.qImgs || []), expImgs: normalizeImgs(src.expImgs || []),
+        qImgs: cloneImgList(src.qImgs), expImgs: cloneImgList(src.expImgs),
         rawText: src.rawText || '', pageRef: src.pageRef || '', answerText: src.answerText || '',
         confirmDel: false
       };
@@ -1632,6 +1651,8 @@ window.onerror = function(msg, src, line, col) {
   function syncEditorDomToDraft() {
     var d = state.ed;
     if (!d) return;
+    if (!Array.isArray(d.qImgs)) d.qImgs = [];
+    if (!Array.isArray(d.expImgs)) d.expImgs = [];
     var g = function(id) { return document.getElementById(id); };
     if (g('edId')) d.id = g('edId').value.trim() || d.id;
     if (g('edCh')) d.chId = g('edCh').value;
@@ -1659,26 +1680,92 @@ window.onerror = function(msg, src, line, col) {
     }
   }
 
-  function renderImgManagerSection(targetKey, title, otherLabel) {
+  function moveEditorImage(fromKey, idx, toKey) {
     var d = state.ed;
-    var arr = d[targetKey] || [];
-    var prefix = targetKey === 'qImgs' ? 'edQImgLbl_' : 'edEImgLbl_';
+    if (!d) return;
+    syncEditorDomToDraft();
+    if (!Array.isArray(d[fromKey])) d[fromKey] = [];
+    if (!Array.isArray(d[toKey])) d[toKey] = [];
+    var nIdx = parseInt(idx, 10);
+    if (isNaN(nIdx) || nIdx < 0 || nIdx >= d[fromKey].length) return;
+
+    var switchedToQ = false;
+    if (toKey === 'qImgs' && d.kind === 'E') {
+      d.kind = 'Q';
+      if (!Array.isArray(d.options) || d.options.length < 2) {
+        d.options = [{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false},{t:'',r:false}];
+      }
+      if (!Array.isArray(d.answers) || !d.answers.length) d.answers = [1];
+      switchedToQ = true;
+    }
+
+    var rawMoved = d[fromKey].splice(nIdx, 1)[0];
+    if (!rawMoved) return;
+    var cleanId = String(rawMoved.id || '').trim();
+    var cleanLbl = String(rawMoved.label || '').trim();
+    if (!cleanLbl || (toKey === 'qImgs' && cleanLbl.indexOf('도판') !== -1 && cleanLbl.indexOf('제시') === -1)) {
+      if (!cleanLbl) cleanLbl = (toKey === 'qImgs') ? ('문항 제시 자료 (' + d.id + ')') : ('해설 도판 (' + d.id + ')');
+    }
+
+    var alreadyInTarget = false;
+    for (var k = 0; k < d[toKey].length; k++) {
+      if (String(d[toKey][k].id || '').trim() === cleanId) { alreadyInTarget = true; break; }
+    }
+    if (!alreadyInTarget && cleanId) {
+      d[toKey].push({ id: cleanId, label: cleanLbl });
+    }
+
+    renderEditorModal();
+    var modalBox = document.getElementById('modalBox');
+    var destAnchor = document.getElementById('imgSec_' + toKey);
+    if (modalBox && destAnchor) {
+      try { destAnchor.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
+    if (switchedToQ) {
+      showToast('정식 출제 문항으로 전환 후 문제 제시 사진으로 이동되었습니다. [저장]을 눌러 반영하세요.');
+    } else if (toKey === 'qImgs') {
+      showToast('⬆️ 문제 제시 사진으로 이동되었습니다. 하단 [저장]을 누르면 시트에 반영됩니다.');
+    } else {
+      showToast('⬇️ 해설·참조 도판으로 이동되었습니다. 하단 [저장]을 누르면 시트에 반영됩니다.');
+    }
+  }
+
+  function renderImgManagerSection(targetKey, title) {
+    var d = state.ed;
+    if (!Array.isArray(d[targetKey])) d[targetKey] = [];
+    var arr = d[targetKey];
+    var isQSec = (targetKey === 'qImgs');
+    var prefix = isQSec ? 'edQImgLbl_' : 'edEImgLbl_';
+    var emptyTxt = isQSec ? '현재 등록된 문제 제시 사진이 없습니다. (아래 해설 도판에서 [⬆️ 문제 그림으로 이동]을 누르거나 새 이미지를 추가할 수 있습니다.)'
+                          : '현재 등록된 해설·참조 도판이 없습니다.';
     var cards = '';
     for (var i = 0; i < arr.length; i++) {
-      var fid = arr[i].id;
+      var fid = String(arr[i].id || '').trim();
       var thumb = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(fid) + '&sz=w600';
+      var moveBtn = '';
+      if (isQSec) {
+        moveBtn = '<button type="button" class="sbtn on" onclick="app.edMoveImgToQOrExp(0,' + i + ')">⬇️ 해설 도판으로 이동</button>';
+      } else if (d.kind === 'Q') {
+        moveBtn = '<button type="button" class="sbtn on" onclick="app.edMoveImgToQOrExp(1,' + i + ')">⬆️ 문제 그림으로 이동</button>';
+      } else {
+        moveBtn = '<button type="button" class="sbtn adm" onclick="app.edMoveImgToQOrExp(1,' + i + ')">⬆️ 정식 문항 전환 후 문제 그림으로 이동</button>';
+      }
       cards += '<div class="img-adm-card">' +
         '<img class="img-adm-thumb" referrerpolicy="no-referrer" src="' + esc(thumb) + '" alt="preview">' +
         '<input id="' + prefix + i + '" class="txt-in" style="font-size:11.8px;padding:5px 7px;" value="' + esc(arr[i].label) + '" placeholder="도판 캡션">' +
         '<div class="row" style="justify-content:space-between;">' +
-          (d.kind === 'Q' ? '<button type="button" class="sbtn" onclick="app.edMoveImg(\'' + targetKey + '\',' + i + ')">⇄ ' + otherLabel + '</button>' : '<span></span>') +
-          '<button type="button" class="sbtn err" onclick="app.edDelImg(\'' + targetKey + '\',' + i + ')">🗑 사진 삭제</button>' +
+          moveBtn +
+          '<button type="button" class="sbtn err" onclick="app.edDelImgByCode(' + (isQSec ? 0 : 1) + ',' + i + ')">🗑 삭제</button>' +
         '</div>' +
       '</div>';
     }
-    return '<div class="ed-sec stack" onpaste="app.edHandlePaste(\'' + targetKey + '\',event)">' +
-      '<div style="font-weight:900;font-size:13px;">🖼️ ' + esc(title) + ' (' + arr.length + '장)</div>' +
-      (cards ? '<div class="img-adm-grid">' + cards + '</div>' : '<div style="font-size:12px;color:var(--mut);">등록된 이미지가 없습니다.</div>') +
+    var helperNotice = (d.kind === 'E' && !isQSec)
+      ? '<div style="font-size:11.5px;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;padding:6px 9px;border-radius:7px;">※ 미복원 보관함 문항은 단일 도판 영역으로 표시됩니다. [⬆️ 정식 문항 전환 후 문제 그림으로 이동]을 누르면 정식 문항의 문제 제시 사진으로 즉시 옮겨집니다.</div>'
+      : '';
+    return '<div id="imgSec_' + targetKey + '" class="ed-sec stack" onpaste="app.edHandlePaste(\'' + targetKey + '\',event)">' +
+      '<div style="font-weight:900;font-size:13px;">' + (isQSec ? '📷 ' : '🖼️ ') + esc(title) + ' (' + arr.length + '장)</div>' +
+      helperNotice +
+      (cards ? '<div class="img-adm-grid">' + cards + '</div>' : '<div style="font-size:12px;color:var(--mut);padding:10px;border:1px dashed var(--line-s);border-radius:8px;background:#fff;">' + esc(emptyTxt) + '</div>') +
       '<div class="row" style="margin-top:4px;">' +
         '<input id="addLink_' + targetKey + '" class="txt-in" style="flex:1;min-width:180px;" placeholder="Drive 링크/ID 입력 또는 여기에 캡처 붙여넣기(Ctrl/Cmd+V)">' +
         '<button type="button" class="sbtn on" onclick="app.edAddDriveId(\'' + targetKey + '\')">+ 링크 추가</button>' +
@@ -1692,6 +1779,8 @@ window.onerror = function(msg, src, line, col) {
   function renderEditorModal() {
     var d = state.ed;
     if (!d) return;
+    if (!Array.isArray(d.qImgs)) d.qImgs = [];
+    if (!Array.isArray(d.expImgs)) d.expImgs = [];
     var chOpts = '';
     for (var cid in CH_MAP) {
       if (CH_MAP.hasOwnProperty(cid)) {
@@ -1730,10 +1819,10 @@ window.onerror = function(msg, src, line, col) {
           '</div>' +
           optRows +
         '</div>' +
-        renderImgManagerSection('qImgs', '문제 제시 사진 (풀이 화면 노출)', '해설 도판으로 이동') +
+        renderImgManagerSection('qImgs', '문제 제시 사진 (풀이 화면 노출 · qImgs)') +
+        renderImgManagerSection('expImgs', '해설·참조 도판 (채점 후 / 학습 모드 노출 · expImgs)') +
         '<div><label class="ed-lbl">해설 (Explanation)</label><textarea id="edExp" rows="4" class="area-in">' + esc(d.explanation) + '</textarea></div>' +
-        '<div><label class="ed-lbl">관련 핵심 개념 (HTML 지원)</label><textarea id="edConcepts" rows="3" class="area-in">' + esc(d.conceptsHtml) + '</textarea></div>' +
-        renderImgManagerSection('expImgs', '해설 도판 (채점 후 / 학습 모드 노출)', '문제 사진으로 이동');
+        '<div><label class="ed-lbl">관련 핵심 개념 (HTML 지원)</label><textarea id="edConcepts" rows="3" class="area-in">' + esc(d.conceptsHtml) + '</textarea></div>';
     } else {
       qFields =
         '<div class="ed-grid">' +
@@ -1741,7 +1830,7 @@ window.onerror = function(msg, src, line, col) {
           '<div><label class="ed-lbl">약식 정답 텍스트 (answerText)</label><input id="edAnsTxt" class="txt-in" value="' + esc(d.answerText) + '"></div>' +
         '</div>' +
         '<div><label class="ed-lbl">해설 (Explanation)</label><textarea id="edExp" rows="3" class="area-in">' + esc(d.explanation) + '</textarea></div>' +
-        renderImgManagerSection('expImgs', '참조 도판 (expImgs)', '');
+        renderImgManagerSection('expImgs', '해설·참조 도판 (expImgs)');
     }
 
     var delArea = '';
@@ -1826,7 +1915,7 @@ window.onerror = function(msg, src, line, col) {
   function uploadImageBlobToQb(targetKey, blobFile) {
     if (!isAdmin() || !state.ed || !blobFile) return;
     syncEditorDomToDraft();
-    var qbUrl = state.uData.adminQbApiUrl;
+    var qbUrl = getActiveAdminQbUrl();
     if (!qbUrl) {
       showToast('먼저 상단 [⚙️ 편집서버 설정]에 문제은행 시트 웹앱 URL을 등록해 주세요.');
       return;
@@ -2043,8 +2132,7 @@ window.onerror = function(msg, src, line, col) {
       if (!isAdmin()) return;
       var el = document.getElementById('admQbUrlIn');
       var st = document.getElementById('admPingStatus');
-      var v = (el ? el.value : '').trim();
-      if (!v) { if (st) { st.style.color = '#be123c'; st.textContent = '웹앱 URL을 먼저 입력해 주세요.'; } return; }
+      var v = (el ? el.value : '').trim() || DEFAULT_ADMIN_QB_API_URL;
       if (st) { st.style.color = '#4f46e5'; st.textContent = '🔌 편집서버 연결 테스트 중...'; }
       fetch(v, {
         method: 'POST',
@@ -2063,9 +2151,18 @@ window.onerror = function(msg, src, line, col) {
         if (st) { st.style.color = '#be123c'; st.textContent = '⚠️ 연결 실패: ' + (err.message || '배포 권한(모든 사용자) 확인 필요'); }
       });
     },
+    resetAdminServerUrl: function() {
+      if (!isAdmin()) return;
+      var el = document.getElementById('admQbUrlIn');
+      if (el) el.value = DEFAULT_ADMIN_QB_API_URL;
+      state.uData.adminQbApiUrl = DEFAULT_ADMIN_QB_API_URL;
+      safeSet('path_cbt_admin_qb_url', DEFAULT_ADMIN_QB_API_URL);
+      scheduleSync();
+      showToast('기본 편집서버 URL로 복원되었습니다.');
+    },
     saveAdminServerUrl: function() {
       if (!isAdmin()) return;
-      var v = (document.getElementById('admQbUrlIn').value || '').trim();
+      var v = (document.getElementById('admQbUrlIn').value || '').trim() || DEFAULT_ADMIN_QB_API_URL;
       state.uData.adminQbApiUrl = v;
       safeSet('path_cbt_admin_qb_url', v);
       scheduleSync();
@@ -2076,8 +2173,8 @@ window.onerror = function(msg, src, line, col) {
     edSwitchKind: function(k) {
       syncEditorDomToDraft();
       state.ed.kind = k;
-      if (k === 'E' && state.ed.qImgs.length) {
-        state.ed.expImgs = state.ed.qImgs.concat(state.ed.expImgs);
+      if (k === 'E' && Array.isArray(state.ed.qImgs) && state.ed.qImgs.length) {
+        state.ed.expImgs = state.ed.qImgs.concat(state.ed.expImgs || []);
         state.ed.qImgs = [];
       }
       renderEditorModal();
@@ -2120,20 +2217,34 @@ window.onerror = function(msg, src, line, col) {
       d.answers = nextAns.length ? nextAns : [1];
       renderEditorModal();
     },
+    edDelImgByCode: function(roleCode, idx) {
+      syncEditorDomToDraft();
+      var key = (roleCode === 0) ? 'qImgs' : 'expImgs';
+      if (!Array.isArray(state.ed[key])) state.ed[key] = [];
+      var nIdx = parseInt(idx, 10);
+      if (!isNaN(nIdx) && nIdx >= 0 && nIdx < state.ed[key].length) {
+        state.ed[key].splice(nIdx, 1);
+      }
+      renderEditorModal();
+    },
+    edMoveImgToQOrExp: function(dirCode, idx) {
+      /* dirCode 0: qImgs -> expImgs, dirCode 1: expImgs -> qImgs */
+      if (dirCode === 0) moveEditorImage('qImgs', idx, 'expImgs');
+      else moveEditorImage('expImgs', idx, 'qImgs');
+    },
     edDelImg: function(targetKey, idx) {
       syncEditorDomToDraft();
+      if (!Array.isArray(state.ed[targetKey])) state.ed[targetKey] = [];
       state.ed[targetKey].splice(idx, 1);
       renderEditorModal();
     },
     edMoveImg: function(fromKey, idx) {
-      syncEditorDomToDraft();
       var toKey = fromKey === 'qImgs' ? 'expImgs' : 'qImgs';
-      var moved = state.ed[fromKey].splice(idx, 1)[0];
-      if (moved) state.ed[toKey].push(moved);
-      renderEditorModal();
+      moveEditorImage(fromKey, idx, toKey);
     },
     edAddDriveId: function(targetKey) {
       syncEditorDomToDraft();
+      if (!Array.isArray(state.ed[targetKey])) state.ed[targetKey] = [];
       var inp = document.getElementById('addLink_' + targetKey);
       var fid = extractDriveId(inp ? inp.value : '');
       if (!fid) { showToast('유효한 Google Drive 링크 또는 파일 ID를 입력해 주세요.'); return; }
@@ -2171,8 +2282,9 @@ window.onerror = function(msg, src, line, col) {
       state.uData.localOverrides[d.id] = { deleted: true };
       rebuildWithOverrides();
       scheduleSync();
-      if (state.uData.adminQbApiUrl) {
-        fetch(state.uData.adminQbApiUrl, {
+      var qbUrlDel = getActiveAdminQbUrl();
+      if (qbUrlDel) {
+        fetch(qbUrlDel, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
@@ -2199,11 +2311,11 @@ window.onerror = function(msg, src, line, col) {
         isOutOfDate: d.isOutOfDate, dupGroup: d.dupGroup, relGroup: d.relGroup,
         stem: d.stem, options: d.options, answers: d.answers,
         explanation: d.explanation, conceptsHtml: d.conceptsHtml,
-        qImgs: d.qImgs, expImgs: d.expImgs, rawText: d.rawText
+        qImgs: cloneImgList(d.qImgs), expImgs: cloneImgList(d.expImgs), rawText: d.rawText
       } : {
         kind: 'E', id: d.id, vol: vol, chId: d.chId, pageRef: d.pageRef,
         stem: d.stem, answerText: d.answerText, explanation: d.explanation,
-        expImgs: d.expImgs, rawText: d.rawText
+        expImgs: cloneImgList(d.expImgs), rawText: d.rawText
       };
 
       /* 1) Instant in-memory & admin cloud localOverrides update */
@@ -2211,12 +2323,12 @@ window.onerror = function(msg, src, line, col) {
       rebuildWithOverrides();
       scheduleSync();
 
-      /* 2) Permanent Google Sheets write if adminQbApiUrl is configured */
-      var qbUrl = state.uData.adminQbApiUrl;
+      /* 2) Permanent Google Sheets write via built-in or custom adminQbApiUrl */
+      var qbUrl = getActiveAdminQbUrl();
       if (!qbUrl) {
         closeModal();
         renderAll();
-        showToast('✓ 현재 세션 및 admin 계정에 즉시 반영됨 (전체 사용자 시트 영구 반영은 [⚙️ 편집서버 설정] URL 등록 시 활성화)');
+        showToast('✓ 현재 세션 및 admin 계정에 즉시 반영됨');
         return;
       }
       var st = document.getElementById('edSaveStatus');
