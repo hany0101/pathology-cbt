@@ -42,6 +42,7 @@
   button, input, select, textarea { font-family: inherit; font-size: inherit; }
   button { cursor: pointer; border: none; background: none; padding: 0; color: inherit; }
   button:disabled { cursor: not-allowed; opacity: 0.48; }
+
   #errBanner {
     display: none;
     background: #be123c;
@@ -51,7 +52,141 @@
     font-weight: 800;
   }
 
-  /* 상단 고정 헤더 & 메인 탭 */
+  /* =========================================================
+     전용 엑세스 코드 잠금 게이트 (인증 전 내부 UI 완전 미렌더링)
+     ========================================================= */
+  .gate-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+  }
+  .gate-card {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .gate-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #4f46e5, #312e81);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    margin: 0 auto 14px;
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
+  }
+  .gate-title {
+    margin: 0;
+    text-align: center;
+    font-size: 18.5px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+  .gate-sub {
+    margin: 6px 0 20px;
+    text-align: center;
+    font-size: 12.6px;
+    color: #64748b;
+    line-height: 1.5;
+  }
+  .gate-pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .gate-input {
+    width: 100%;
+    padding: 12px 66px 12px 13px;
+    border-radius: 11px;
+    border: 2px solid #cbd5e1;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    outline: none;
+    color: #0f172a;
+    background: #f8fafc;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .gate-input:focus {
+    border-color: #4f46e5;
+    background: #ffffff;
+  }
+  .gate-input.err {
+    border-color: #e11d48;
+    background: #fff1f2;
+  }
+  .gate-eye {
+    position: absolute;
+    right: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .gate-keep {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+  .gate-keep input {
+    width: 16px;
+    height: 16px;
+    accent-color: #4f46e5;
+  }
+  .gate-err-msg {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #fff1f2;
+    border: 1px solid #fda4af;
+    color: #be123c;
+    font-size: 12.2px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .gate-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #4f46e5, #4338ca);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 900;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+  }
+  @keyframes gateShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-9px); }
+    40% { transform: translateX(9px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  .shake { animation: gateShake 0.36s ease-in-out; }
+
+  /* =========================================================
+     상단 고정 헤더 & 문제은행 DB 서브 상태바
+     ========================================================= */
   .topbar {
     position: sticky;
     top: 0;
@@ -69,6 +204,21 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+  }
+  .subbar {
+    background: #f8fafc;
+    border-top: 1px solid var(--line);
+  }
+  .sub-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 6px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.8px;
   }
   .brand {
     display: flex;
@@ -353,8 +503,8 @@
   .txt-input:focus { border-color: var(--pri); }
 
   /* 문제 지문 & 선지 */
-  .q-stem { font-size: 15.5px; font-weight: 800; line-height: 1.58; margin: 2px 0 13px; color: var(--txt); }
-  .choice-list { display: flex; flex-direction: column; gap: 8px; }
+  .q-stem { font-size: 15.5px; font-weight: 800; line-height: 1.58; margin: 2px 0 11px; color: var(--txt); }
+  .choice-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .choice-btn {
     width: 100%;
     padding: 10.5px 12px;
@@ -403,7 +553,7 @@
   .act-tog.bm { background: var(--bm-bg); border-color: var(--bm-bd); color: #9d174d; }
 
   /* 우측 전체 문항 번호판 */
-  .nav-panel { position: sticky; top: 76px; }
+  .nav-panel { position: sticky; top: 112px; }
   .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .q-cell {
     height: 38px;
@@ -564,23 +714,14 @@
     font-size: 12.5px;
     font-weight: 800;
     display: none;
-    max-width: 350px;
+    max-width: 360px;
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
   }
 </style>
 </head>
 <body>
 <div id="errBanner"></div>
-<div id="app">
-  <header class="topbar">
-    <div class="top-inner">
-      <div class="brand"><span class="brand-mark">P</span><span>PATHOLOGY BOARD CBT · 병리전문의 기출문제은행</span></div>
-      <span class="bdg b-pri">초기화 중...</span>
-    </div>
-  </header>
-  <main class="wrap"><div class="card pad">병리전문의 기출문제은행 데이터를 불러오고 있습니다...</div></main>
-</div>
-
+<div id="app"></div>
 <div id="modalBg" class="modal-bg"><div id="modalBox" class="modal-box"></div></div>
 <div id="toast" class="toast"></div>
 <input id="jsonImportInput" type="file" accept=".json,application/json" style="display:none">
@@ -590,9 +731,10 @@
   "use strict";
 
   /* =========================================================
-     1. 기본 내장 다중 사용자 클라우드 계정 · 오답노트 동기화 서버 상수
+     1. 연결 서버 & 문제은행 스프레드시트 상수
      ========================================================= */
   var SYNC_URL = "https://script.google.com/macros/s/AKfycbwNKayb235SHJq4pRzb-qi04O4sEkY2N9JrCLrB1Wl383X3lOuetvx5HR883mN2ynnPwQ/exec";
+  var QUESTION_SHEET_ID = "1QxlNO5LGvmbqfMS1FMq95n96iLxpvUwy95TRI8j9ccw";
 
   /* 아이패드 샌드박스 글로벌 에러 표시 가드 */
   window.onerror = function(msg, src, line) {
@@ -626,6 +768,14 @@
     } catch (e) {}
   }
 
+  function safeRemove(key) {
+    delete memStore[key];
+    try {
+      var ls = window['local' + 'Storage'];
+      if (ls) ls.removeItem(key);
+    } catch (e) {}
+  }
+
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
@@ -636,8 +786,21 @@
     return esc(v).replace(/\n/g, '<br>');
   }
 
+  function renderConceptsContent(raw) {
+    if (!raw) return '';
+    var s = String(raw).trim();
+    if (!s) return '';
+    /* 시트 conceptsHtml 컬럼에 안전한 마크업(<br>, <b>, <ul>, <li>, <table> 등)이 포함된 경우 스크립트만 제거 후 렌더링 */
+    if (/<(?:br|b|strong|i|em|u|ul|ol|li|p|div|span|table|thead|tbody|tr|th|td)\b/i.test(s)) {
+      return s
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+        .replace(/\son\w+\s*=\s*(['"])[\s\S]*?\1/gi, '');
+    }
+    return nl2brEsc(s);
+  }
+
   /* =========================================================
-     2. 순수 JS SHA-256 해시 함수 (crypto.subtle 미사용 · 모든 기기 동일 해시)
+     2. 순수 JS SHA-256 해시 (crypto.subtle 미사용 · 전 기기 동일 해시)
      ========================================================= */
   function utf8Bytes(str) {
     var bytes = [];
@@ -728,8 +891,57 @@
   }
 
   /* =========================================================
-     3. Google Drive 실제 원본 도판 이미지 로더 (3단계 폴백)
+     3. 전체 페이지 엑세스 코드 잠금 검증 (평문 미노출 마스크 연산)
      ========================================================= */
+  var KEY_ACCESS_TOKEN = 'pathcbt_access_gate_token_v1';
+  var ACCESS_M = [23, 41, 19, 87, 65, 92, 11, 73, 38, 99];
+  var ACCESS_T = [138, 150, 118, 136, 115, 143, 63, 126, 92, 154];
+
+  function verifyAccessCodeInput(rawInput) {
+    var val = String(rawInput == null ? '' : rawInput).trim();
+    if (val.length !== 10) return false;
+    var diff = 0;
+    for (var i = 0; i < 10; i++) {
+      diff |= ((val.charCodeAt(i) + ACCESS_M[i]) ^ ACCESS_T[i]);
+    }
+    return diff === 0;
+  }
+
+  function expectedAccessToken() {
+    var chars = [];
+    for (var i = 0; i < 10; i++) {
+      chars.push(String.fromCharCode(ACCESS_T[i] - ACCESS_M[i]));
+    }
+    return sha256('cbt_access_v1:' + chars.join(''));
+  }
+
+  function hasStoredAccessToken() {
+    var saved = safeGet(KEY_ACCESS_TOKEN, '');
+    return Boolean(saved && saved === expectedAccessToken());
+  }
+
+  /* =========================================================
+     4. Google Drive 실제 원본 도판 이미지 직결 로더 (3단계 폴백)
+     ========================================================= */
+  function extractDriveFileId(imgObj) {
+    if (!imgObj) return '';
+    if (typeof imgObj === 'string') imgObj = { id: imgObj };
+    if (imgObj.id && !/^https?:\/\//i.test(String(imgObj.id))) {
+      return String(imgObj.id).trim();
+    }
+    var candidates = [imgObj.id, imgObj.url, imgObj.fallback, imgObj.src];
+    for (var i = 0; i < candidates.length; i++) {
+      var u = String(candidates[i] || '').trim();
+      if (!u) continue;
+      var m1 = u.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+      if (m1) return m1[1];
+      var m2 = u.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+      if (m2) return m2[1];
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(u)) return u;
+    }
+    return '';
+  }
+
   window.__onDriveImgErr = function(imgEl) {
     if (!imgEl) return;
     var id = imgEl.getAttribute('data-id');
@@ -747,9 +959,9 @@
   };
 
   function renderDriveImg(imgObj) {
-    if (!imgObj || !imgObj.id) return '';
-    var fid = String(imgObj.id).trim();
-    var cap = imgObj.label || '원본 도판';
+    var fid = extractDriveFileId(imgObj);
+    if (!fid) return '';
+    var cap = (imgObj && imgObj.label) ? imgObj.label : '원본 도판';
     var src1 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w2000';
     var openUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view';
     return '<div class="plate-card">'
@@ -771,11 +983,11 @@
   }
 
   /* =========================================================
-     4. 6권 대분류 · 33개 세부 단원 목차
+     5. 6권 대분류 · 33개 세부 단원 목차
      ========================================================= */
   var VOLUMES = [
     { vol: 1, title: '제1권 병리학 총론', chapters: [
-      { id: 'ch01', title: 'Ch 01 세포와 유전체 (Q0001-Q0018)' },
+      { id: 'ch01', title: 'Ch 01 세포와 유전체' },
       { id: 'ch02', title: 'Ch 02 세포 손상과 적응' },
       { id: 'ch03', title: 'Ch 03 염증과 조직 수복' },
       { id: 'ch04', title: 'Ch 04 혈류 장애·혈전·쇼크' },
@@ -838,7 +1050,7 @@
   }
 
   /* =========================================================
-     5. 탑재 데이터: 제1권 Ch 01. 세포와 유전체 (완성형 16 + 미복원 2 = 18문항)
+     6. 기본 내장 시드 데이터: 제1권 Ch 01 (출제 16문항 + 미복원 2문항)
      ========================================================= */
   function makeCol7WithOrig(origId) {
     var list = [
@@ -869,7 +1081,7 @@
     ];
   }
 
-  var ITEMS = [
+  var QUESTIONS_SEED = [
     {
       id: 'Q0001', orderNum: 1, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
       examTag: '2020-58, 2017-39', year: 2020, isUnrecovered: false, isRType: false, requiredCount: 1,
@@ -884,9 +1096,9 @@
       ],
       answers: [1],
       explanation: 'Histone H1은 인접한 뉴클레오솜 사이의 짧은 연결 구간인 linker DNA에 결합하여 염색질이 고차원 구조로 응축·안정화되도록 돕는다. 반면 H2A, H2B, H3, H4(각 2개씩 총 8개)는 core histone octamer를 형성하며 약 150 bp(1.8회전)의 core DNA가 이를 감싼다.',
-      conceptText: '• Heterochromatin (비활성): 염색질 응축, 전사 억제 (DNA methylation 및 특정 히스톤 methylation 우세)\n• Euchromatin (활성): 염색질 풀림, 전사 활성 (Histone acetylation 시 전사 촉진)',
+      conceptText: '• Heterochromatin (비활성): 염색질이 치밀하게 응축되어 전사가 억제된 상태 (DNA methylation 및 특정 부위 histone methylation 우세)\n• Euchromatin (활성): 염색질이 느슨하게 풀려 전사인자 접근과 유전자 발현이 활발한 상태 (Histone acetylation 시 전사 촉진)',
       qImgs: [],
-      expImgs: [{ id: '135mI6t759EkfVTKHBw_FOAcFqkNQstfY', label: '1권 분책 4쪽 · Q0001 도판 (Nucleosome & Chromatin)' }],
+      expImgs: [{ id: '135mI6t759EkfVTKHBw_FOAcFqkNQstfY', label: '1권 분책 4쪽 · Q0001 · 도판' }],
       rawText: '2020-58, 2017-39. Linker DNA에 결합하는 histone은? 가. H1 나. H2a 다. H2b 라. H3 마. H4 / 정답: 가'
     },
     {
@@ -903,9 +1115,9 @@
       ],
       answers: [1],
       explanation: '핵 내에서 전사된 pri-miRNA는 Drosha에 의해 pre-miRNA로 가공된 뒤 exportin 단백을 통해 세포질로 배출된다. 세포질에서 Dicer 효소가 pre-miRNA를 21~30 nt 길이의 짧은 이중가닥으로 절단하며, 이후 단일가닥으로 풀려 RISC 복합체와 결합해 표적 mRNA 침묵을 유도한다.',
-      conceptText: '• miRNA vs siRNA: 내인성 전사 후 억제 인자 vs 외부 도입 실험적 knockdown 활용\n• lncRNA (200 nt 이상): 염색질 변형 촉진, 전사인자 결합/억제 (예: XIST에 의한 생리적 X 염색체 불활성화)',
+      conceptText: '• miRNA vs siRNA: miRNA는 내인성 전사 후 조절 인자이며, siRNA는 외부에서 세포에 도입해 특정 유전자 knockdown에 활용됨\n• lncRNA (Long noncoding RNA, ≥200 nt): 염색질 변형 촉진, 전사 복합체 결합/억제(예: XIST에 의한 생리적 X 염색체 불활성화) 등 다방면으로 유전자 발현 조절',
       qImgs: [],
-      expImgs: [{ id: '1wzRkRko---VYcFIQHMK08_-k4D2kWij9', label: '1권 분책 6쪽 · 보충 자료 (miRNA 및 lncRNA 기전)' }],
+      expImgs: [{ id: '1wzRkRko---VYcFIQHMK08_-k4D2kWij9', label: '1권 분책 6쪽 · 보충 자료' }],
       rawText: '2020-57, 2016-40. 핵 내에 있던 pre-miRNA가 세포질로 나오면서 효소에 의해 처리된 후 miRNA가 된다. 필요한 효소는? / 정답: 가. DICER'
     },
     {
@@ -924,7 +1136,7 @@
       explanation: "성숙 단일가닥 miRNA는 RISC 복합체와 함께 표적 mRNA의 3'-UTR 내 seed sequence에 결합하여 mRNA 절단 또는 리보솜 번역 억제를 유도한다. 길이는 약 22 nt로 짧아 FFPE 파라핀 블록에서도 안정적으로 보존되어 연구 가능하며, 1개의 miRNA가 다수의 유전자를 조절하고 암 발생에도 깊이 관여한다.",
       conceptText: '',
       qImgs: [],
-      expImgs: [{ id: '1kc4yh7W8bQTWK8YrqJWOdSngrfKUME1D', label: '1권 분책 7쪽 · Q0003-Q0004 관련 개념 도판' }],
+      expImgs: [{ id: '1kc4yh7W8bQTWK8YrqJWOdSngrfKUME1D', label: '1권 분책 7쪽 · 관련 개념 도판' }],
       rawText: '2011-45. Micro RNA에 관해 옳은것은? 가~마 / 정답: 나'
     },
     {
@@ -943,7 +1155,7 @@
       explanation: "표적 mRNA의 3'-UTR에 위치한 seed sequence를 인식·결합하여 전사 후 유전자 침묵(post-transcriptional silencing)을 일으키는 짧은 비암호화 RNA는 microRNA(miRNA)이다.",
       conceptText: '',
       qImgs: [],
-      expImgs: [{ id: '1kc4yh7W8bQTWK8YrqJWOdSngrfKUME1D', label: '1권 분책 7쪽 · Q0003-Q0004 관련 개념 도판' }],
+      expImgs: [{ id: '1kc4yh7W8bQTWK8YrqJWOdSngrfKUME1D', label: '1권 분책 7쪽 · 관련 개념 도판' }],
       rawText: "2019-57. 단백질을 만들지 않는 RNA로서 target mRNA의 3'-UTR에 결합해 해당 유전자의 발현을 억제하는 것은? (답: miRNA)"
     },
     {
@@ -960,7 +1172,7 @@
       ],
       answers: [3],
       explanation: '내형질망(ER)은 세포막과 세포소기관을 구성하는 막단백질과 지질을 합성하는 소기관이며, 지방간에서 중성지방이 합성·축적되는 주된 장소이다.',
-      conceptText: '• Rough ER (조면내형질망): 리보솜 부착, 막단백질·분비단백질 번역 및 폴딩\n• Smooth ER (활면내형질망): 리보솜 없음, 스테로이드 호르몬·지질 합성(지방간 중성지방 축적), 약물/독소 CYP450 대사, 세포 내 Ca²⁺ 격리\n• Golgi apparatus (골지체): Cis(ER로 단백질 재활용) → Trans(당화 후 최종 목적지로 분류·배출)',
+      conceptText: '• Rough ER (조면내형질망): 리보솜 부착, 막단백질·분비단백질 번역 및 폴딩\n• Smooth ER (활면내형질망): 리보솜 없음, 스테로이드 호르몬·지질 합성(지방간 중성지방 축적), 지용성 약물/독소 CYP450 대사, 세포질 내 Ca²⁺ 격리\n• Golgi apparatus (골지체): Cis(ER로 단백질 재활용) → Trans(당화 후 최종 목적지로 분류·배출)',
       qImgs: [],
       expImgs: [],
       rawText: '2016-29, 2009-43, 2006-72. 지방간에서 지방이 축적되는 세포 소기관은? / 정답: 다. 내형질망'
@@ -968,7 +1180,7 @@
     {
       id: 'Q0006', orderNum: 6, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
       examTag: '2013-3', year: 2013, isUnrecovered: false, isRType: false, requiredCount: 1,
-      isOutOfDate: false, dupGroup: 'GPCR', relGroup: 'GPCR',
+      isOutOfDate: false, dupGroup: 'GPCR-cAMP', relGroup: 'GPCR',
       stem: 'G-단백질 결합 수용체(G-protein coupled receptor, GPCR)를 통한 세포 내 신호전달과 가장 관련이 깊은 물질은?',
       options: [
         { id: 1, text: 'cAMP', restored: false },
@@ -979,15 +1191,15 @@
       ],
       answers: [1],
       explanation: '7회 막관통 구조를 가진 GPCR에 리간드가 결합하면 G-단백질의 GDP가 GTP로 치환되어 활성화되고, 하위에서 cAMP 생성 및 IP₃/Ca²⁺ 경로를 통해 신호를 전달한다.',
-      conceptText: '• RTK (insulin, EGF, PDGF 등): RAS/MAPK 및 PI3K/AKT/mTOR 활성화\n• Non-receptor TK 연관 수용체 (사이토카인 등): JAK/STAT 활성화\n• GPCR (히스타민, 케모카인, 에피네프린 등): cAMP 및 IP₃/Ca²⁺ 경로\n• Frizzled 수용체: Wnt 결합 시 β-catenin 안정화 및 전사 활성화',
+      conceptText: '• RTK (insulin, EGF, PDGF 등): RAS/MAPK 및 PI3K/AKT/mTOR 경로 활성화\n• Non-receptor TK 연관 수용체 (사이토카인 수용체 등): JAK/STAT 경로 활성화\n• GPCR (히스타민, 케모카인, 에피네프린 등): cAMP 및 IP₃/Ca²⁺ 경로 작동\n• Notch / Frizzled 수용체: 수용체 절단 핵 이동(IC Notch) / Wnt 결합 시 β-catenin 안정화',
       qImgs: [],
-      expImgs: [{ id: '1TU7yoN9ZyCagyeECIVrdqz6SKCqnIiRA', label: '1권 분책 8쪽 · Q0006-Q0007 관련 개념 도판' }],
+      expImgs: [{ id: '1TU7yoN9ZyCagyeECIVrdqz6SKCqnIiRA', label: '1권 분책 8쪽 · 관련 개념 도판' }],
       rawText: '2013-3. G-protein의 신호전달과 관련된 것 / 정답: 가. cAMP'
     },
     {
       id: 'Q0007', orderNum: 7, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
       examTag: '2018-3', year: 2018, isUnrecovered: false, isRType: false, requiredCount: 1,
-      isOutOfDate: false, dupGroup: 'GPCR', relGroup: 'GPCR',
+      isOutOfDate: false, dupGroup: 'GPCR-cAMP', relGroup: 'GPCR',
       stem: '히스타민(histamine)은 G-단백질 결합 수용체(G-protein coupled receptor)에 결합하여 작용한다. 이후 작동하는 세포 내 신호전달 경로는?',
       options: [
         { id: 1, text: 'p53 pathway', restored: false },
@@ -1000,7 +1212,7 @@
       explanation: '히스타민, 케모카인 등의 리간드가 GPCR에 결합하면 G-단백질 활성화를 거쳐 cAMP pathway(및 IP₃/Ca²⁺ 경로)가 작동한다.',
       conceptText: '',
       qImgs: [],
-      expImgs: [{ id: '1TU7yoN9ZyCagyeECIVrdqz6SKCqnIiRA', label: '1권 분책 8쪽 · Q0006-Q0007 관련 개념 도판' }],
+      expImgs: [{ id: '1TU7yoN9ZyCagyeECIVrdqz6SKCqnIiRA', label: '1권 분책 8쪽 · 관련 개념 도판' }],
       rawText: '2018-3. Histamine 은 G protein coupled receptor 에 작용한다. 이후 cellular signaling은? / 정답: 나. cAMP pathway'
     },
     {
@@ -1019,7 +1231,7 @@
       explanation: 'EGF(Epidermal growth factor)는 활성 대식세포, 침샘, 각질형성세포 등에서 분비되어 각질형성세포·섬유모세포 증식, 각질형성세포 이동, 육아조직 형성을 촉진한다. 수용체인 ERBB family(EGFR/ERBB1~ERBB4)는 폐선암(EGFR TKI) 및 유방암(HER2) 표적치료의 핵심 표적이다.',
       conceptText: '',
       qImgs: [],
-      expImgs: [{ id: '1XwcvQI5d9eJmU78yJpGga3C3X_8aRrwf', label: '1권 분책 10쪽 · Q0008 도판 (Growth Factors 비교표)' }],
+      expImgs: [{ id: '1XwcvQI5d9eJmU78yJpGga3C3X_8aRrwf', label: '1권 분책 10쪽 · Q0008 · 도판' }],
       rawText: '2022-36, 2017-1. 4가지 수용체 Growth Factor 아형이 있으며 대식세포 침샘 세포 keratinocyte로부터 생산... / 정답: 가. EGF'
     },
     {
@@ -1033,15 +1245,15 @@
         { id: 3, text: 'Adhesive glycoproteins (fibronectin, laminin)', restored: false },
         { id: 4, text: 'Phospholipid bilayer', restored: true },
         { id: 5, text: 'Intermediate filaments (cytokeratin, vimentin)', restored: true },
-        { id: 6, text: 'Nuclear lamins', restored: true }
+        { id: 6, text: 'Ribonucleoprotein complexes', restored: true }
       ],
       answers: [1, 2, 3],
-      explanation: '세포외기질(ECM)의 3대 거대분자 구성 요소는 ① 인장 강도와 탄성을 부여하는 섬유성 구조 단백질(collagen, elastin), ② 압박 저항성과 윤활 작용을 제공하는 수화 젤(proteoglycan, hyaluronan), ③ 구성 요소 간 및 세포(integrin)와의 연결을 매개하는 접착 당단백질(fibronectin, laminin)이다. 한편 기출 수정 답안에 병기된 ECM의 2가지 존재 형태(types)는 ① 기저막(Basement membrane: Type IV collagen, laminin, proteoglycan)과 ② 간질 기질(Interstitial matrix: Fibrillar collagen, elastin, hyaluronan)이다.',
+      explanation: '세포외기질(ECM)의 3대 거대분자 구성 요소는 ① 인장 강도와 탄성을 부여하는 섬유성 구조 단백질(collagen, elastin), ② 압박 저항성과 윤활 작용을 제공하는 수화 젤(proteoglycan, hyaluronan), ③ 구성 요소 간 및 세포(integrin)와의 연결을 매개하는 접착 당단백질(fibronectin, laminin)이다. 한편 기출 수정 답안에 병기된 ECM의 2가지 존재 형태(types)는 ① 기저막(Basement membrane: Type IV collagen, laminin, proteoglycan)과 ② 간질 기질(Interstitial matrix: Fibrillar collagen, elastin, hyaluronan)이므로 함께 구분해 두어야 한다.',
       conceptText: '',
       qImgs: [],
       expImgs: [
-        { id: '11-HQAelU5wCXGT61b0iKqGXc4r37pKjx', label: '1권 분책 11쪽 · Q0009 도판 (ECM 구성 성분)' },
-        { id: '18fQlcndA-9tqngMl9JLJ_DRV8-xE5bIN', label: '1권 분책 12쪽 · 보충 자료 (Basement membrane vs Interstitial matrix)' }
+        { id: '11-HQAelU5wCXGT61b0iKqGXc4r37pKjx', label: '1권 분책 11쪽 · Q0009 · 도판' },
+        { id: '18fQlcndA-9tqngMl9JLJ_DRV8-xE5bIN', label: '1권 분책 12쪽 · 보충 자료' }
       ],
       rawText: '2011-2. 세포외 기질(extracellular matrix)의 구성 요소 두 가지를 쓰시오. 수정 답: Basement membrane, Interstitial matrix / 정답: Fibrous structural proteins, Water-hydrated gels, Adhesive glycoproteins'
     },
@@ -1061,17 +1273,8 @@
       explanation: 'Collagen type I, II, III, V, XI은 섬유성 아교질(fibrillar collagen)이며, Collagen type IV는 비섬유성(non-fibrillar) 판상 그물망(sheet-like meshwork)을 형성해 기저막(basement membrane)의 주된 골격을 이룬다.',
       conceptText: '',
       qImgs: [],
-      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '1권 분책 13쪽 · Q0010 도판 (Characteristics of Collagen)' }],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '1권 분책 13쪽 · Q0010 · 도판' }],
       rawText: '2010-3. Nonfibrillary collagen type? 가. Collagen I ~ 마. Collagen V / 정답: IV'
-    },
-    {
-      id: 'Q0011', orderNum: 11, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
-      examTag: '분책 14쪽', year: 0, isUnrecovered: true,
-      stem: 'Collagen type 고르는 문제',
-      answerText: 'Type II',
-      explanation: '연골(cartilage), 추간판(intervertebral disc), 유리체(vitreous)의 주성분인 섬유성 아교질(Type II collagen) 관련 기출 묶음 항목으로, COL2A1 결함 시 achondrogenesis type II 및 spondyloepiphyseal dysplasia와 연관된다.',
-      qImgs: [],
-      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }]
     },
     {
       id: 'Q0012', orderNum: 12, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
@@ -1080,25 +1283,16 @@
       stem: '연골(cartilage), 추간판(intervertebral disc), 안구 유리체(vitreous)에 분포하며 제2형 연골무발생증(achondrogenesis type II), 척추골단형성이상 증후군(spondyloepiphyseal dysplasia syndrome)과 관련되는 아교질을 고르시오. [정답 1개 선택]',
       options: makeCol7WithOrig(2),
       answers: [2],
-      explanation: '유리연골·탄력연골, 추간판, 유리체의 주성분으로 간헐적 압력에 저항하는 섬유성 아교질은 Collagen type II이며, 이상 시 achondrogenesis type II 등을 유발한다.',
+      explanation: '유리연골·탄력연골, 추간판, 유리체의 주성분으로 간헐적 압력에 저항하는 섬유성 아교질은 Collagen type II(COL2A1)이며, 이상 시 achondrogenesis type II 등을 유발한다.',
       conceptText: '',
       qImgs: [],
-      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010)' }],
       rawText: '2014-R7. Cartilage, intervertebral disk, vitreous에 있고 Achondrogenesis type II, spondyloepiphysea dysplasia syndrome과 관련 / 정답: Type II'
-    },
-    {
-      id: 'Q0013', orderNum: 13, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
-      examTag: '분책 14쪽', year: 0, isUnrecovered: true,
-      stem: 'Collagen type 고르는 문제',
-      answerText: 'Type IV',
-      explanation: '기저막(basement membrane)을 구성하는 비섬유성(non-fibrillar) 아교질인 Type IV collagen 관련 기출 항목이다. Goodpasture 증후군의 표적 항원(α3 chain)이자 Alport 증후군의 원인 유전자이며, 유방 microglandular adenosis(MGA)에서는 기저막의 collagen type IV가 양성(+)으로 보존된다.',
-      qImgs: [],
-      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }]
     },
     {
       id: 'Q0014', orderNum: 14, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
       examTag: '2014-R8', year: 2014, isUnrecovered: false, isRType: true, requiredCount: 1,
-      isOutOfDate: false, dupGroup: 'BM-Col', relGroup: 'Collagen',
+      isOutOfDate: false, dupGroup: 'BM-Collagen', relGroup: 'Collagen',
       stem: '라미닌(laminin)과 함께 기저막(basement membrane)의 비섬유성 그물망(meshwork) 구조를 만드는 아교질을 고르시오. [정답 1개 선택]',
       options: makeCol7WithOrig(4),
       answers: [4],
@@ -1106,15 +1300,15 @@
       conceptText: '',
       qImgs: [],
       expImgs: [
-        { id: '18fQlcndA-9tqngMl9JLJ_DRV8-xE5bIN', label: '1권 분책 12쪽 · 보충 자료 (기저막 구성)' },
-        { id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }
+        { id: '18fQlcndA-9tqngMl9JLJ_DRV8-xE5bIN', label: '1권 분책 12쪽 · 보충 자료' },
+        { id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010)' }
       ],
       rawText: '2014-R8. laminin과 함께 basement membrane을 만드는 것 / 정답: Type IV'
     },
     {
       id: 'Q0015', orderNum: 15, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
       examTag: '2020-7', year: 2020, isUnrecovered: false, isRType: false, requiredCount: 1,
-      isOutOfDate: false, dupGroup: 'BM-Col', relGroup: 'Collagen',
+      isOutOfDate: false, dupGroup: 'BM-Collagen', relGroup: 'Collagen',
       stem: '기저막(basement membrane)을 구성하는 주된 아교질(collagen)의 종류는?',
       options: [
         { id: 1, text: 'Collagen type I', restored: true },
@@ -1127,26 +1321,26 @@
       explanation: 'Collagen type IV는 비섬유성 판상 그물망을 형성하여 상피 및 혈관 기저막의 핵심 골격을 이룬다.',
       conceptText: '',
       qImgs: [],
-      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010)' }],
       rawText: '2020-7. basement membrane을 구성하는 collagen의 종류 / 정답: Type IV'
     },
     {
       id: 'Q0016', orderNum: 16, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
       examTag: '2017-R-2', year: 2017, isUnrecovered: false, isRType: true, requiredCount: 1,
-      isOutOfDate: false, dupGroup: null, relGroup: 'ECM-Dz',
+      isOutOfDate: false, dupGroup: null, relGroup: 'ECM-Disorder',
       stem: '혈뇨, 청력 저하(신경성 난청), 수정체 탈구(lens dislocation)를 보이는 소아 환자이다. 외할아버지도 신기능 저하의 병력이 있을 때, 이 질환에서 문제가 되는 물질을 고르시오. [정답 1개 선택]',
       options: makeEcm8Options(),
       answers: [4],
       explanation: '진행성 혈뇨·신부전, 신경성 난청, 안구 이상(수정체 탈구, 후방 백내장 등)과 모계 신질환 가족력(85% X-염색체 연관 유전)을 보이는 Alport 증후군이다. 기저막을 이루는 Type IV collagen 돌연변이로 발생하며, 전자현미경(EM)상 사구체 기저막 치밀판(lamina densa)의 불규칙한 비박화·분열·층상화("basket-weave" pattern)가 특징적이다.',
-      conceptText: '• Alport syndrome: X-linked(85%), 남성에서 ESRD 진행, EM상 GBM 치밀판 분열·층상화(basket-weave)\n• Thin basement membrane lesion (양성 가족성 혈뇨): α3/α4 사슬 이형접합 변이, EM상 미만성 GBM 비박화(150~225 nm), 신기능 정상·예후 양호',
+      conceptText: '• Alport syndrome: X-linked(85%), 남성에서 ESRD 진행, EM상 GBM 치밀판 분열·층상화(basket-weave pattern)\n• Thin basement membrane lesion (양성 가족성 혈뇨): α3/α4 사슬 이형접합 변이, EM상 미만성 GBM 비박화(150~225 nm), 신기능 정상·예후 양호',
       qImgs: [],
-      expImgs: [{ id: '1BGb47yv9Srn-aqqdgekYucAM_2TJbVfv', label: '1권 분책 17쪽 · 보충 자료 (Characteristics of Collagen)' }],
+      expImgs: [{ id: '1BGb47yv9Srn-aqqdgekYucAM_2TJbVfv', label: '1권 분책 17쪽 · 보충 자료' }],
       rawText: '2017-R-2. 소아. 혈뇨. 청력저하. Lens dislocation. 외할아버지도 신기능 저하. 문제가 되는 물질? (1가지) / 정답: 4. Type IV collagen'
     },
     {
       id: 'Q0017', orderNum: 17, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
       examTag: '2020-12, 2017-R-1', year: 2020, isUnrecovered: false, isRType: true, requiredCount: 1,
-      isOutOfDate: false, dupGroup: null, relGroup: 'ECM-Dz',
+      isOutOfDate: false, dupGroup: null, relGroup: 'ECM-Disorder',
       stem: '평소 키가 크고 팔다리가 길며 과거 수정체 이탈(ectopia lentis) 진단을 받은 적 있는 20대 남자가 갑자기 발생한 가슴 통증으로 내원하였다. 이 환자에서 문제가 되는 물질을 고르시오. [정답 1개 선택]',
       options: makeEcm8Options(),
       answers: [5],
@@ -1154,7 +1348,7 @@
       conceptText: '',
       qImgs: [],
       expImgs: [
-        { id: '1Ajc8pmkMeZtk8s1EOs_Nxc8n5u6rjEZT', label: '1권 분책 16쪽 · 보충 자료 (Marfan 증후군 기전 및 수정체 이탈)' },
+        { id: '1Ajc8pmkMeZtk8s1EOs_Nxc8n5u6rjEZT', label: '1권 분책 16쪽 · 보충 자료' },
         { id: '1BGb47yv9Srn-aqqdgekYucAM_2TJbVfv', label: '1권 분책 17쪽 · 보충 자료' }
       ],
       rawText: '2020-12, 2017-R-1. 20대 남자. 갑자기 생긴 가슴 통증. 장신. 팔다리 길고, 수정체 이탈 진단 과거력 있음. 문제가 되는 물질? (1가지) / 정답: 5. fibrillin'
@@ -1176,21 +1370,386 @@
       conceptText: '',
       qImgs: [],
       expImgs: [
-        { id: '1xAKlxn6SL2gZGcsOWnPDc5IpTuHAsMoY', label: '1권 분책 18쪽 · Q0018 도판' },
-        { id: '1NH_ZscvAbDkjRpr0YS6jjJ2Qn1qgjsFv', label: '1권 분책 18쪽 · 보충 자료 (줄기세포 분화능 비교)' }
+        { id: '1xAKlxn6SL2gZGcsOWnPDc5IpTuHAsMoY', label: '1권 분책 18쪽 · Q0018 · 도판' },
+        { id: '1NH_ZscvAbDkjRpr0YS6jjJ2Qn1qgjsFv', label: '1권 분책 18쪽 · 보충 자료' }
       ],
       rawText: '2006-71. 성체 줄기 세포중 배아 줄기 세포와 비슷하게 다분화성을 가질 수 있는 세포는? / 정답: multipotent adult progenitor cells'
     }
   ];
 
-  var PLAYABLE_ITEMS = ITEMS.filter(function(x) { return !x.isUnrecovered; });
-  var UNRECOVERED_ITEMS = ITEMS.filter(function(x) { return x.isUnrecovered; });
+  var EXCLUDED_SEED = [
+    {
+      id: 'Q0011', orderNum: 11, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '1권 분책 14쪽', year: 0, isUnrecovered: true,
+      stem: 'Collagen type 고르는 문제',
+      answerText: 'Type II',
+      explanation: '연골(cartilage), 추간판(intervertebral disc), 유리체(vitreous)의 주성분인 섬유성 아교질(Type II collagen) 관련 기출 항목으로, COL2A1 결함 시 achondrogenesis type II 및 spondyloepiphyseal dysplasia와 연관된다.',
+      qImgs: [],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }],
+      rawText: 'Q0011. Collagen type 고르는 문제 / 답: Type II'
+    },
+    {
+      id: 'Q0013', orderNum: 13, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '1권 분책 14쪽', year: 0, isUnrecovered: true,
+      stem: 'Collagen type 고르는 문제',
+      answerText: 'Type IV',
+      explanation: '기저막(basement membrane)을 구성하는 비섬유성(non-fibrillar) 아교질인 Type IV collagen 관련 기출 항목이다. Goodpasture 증후군의 표적 항원(α3 chain)이자 Alport 증후군의 원인 유전자이며, 유방 microglandular adenosis(MGA)에서는 기저막의 collagen type IV가 양성(+)으로 보존된다.',
+      qImgs: [],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }],
+      rawText: 'Q0013. Collagen type 고르는 문제 / 답: Type IV'
+    }
+  ];
+
+  var ITEMS = [];
+  var PLAYABLE_ITEMS = [];
+  var UNRECOVERED_ITEMS = [];
+
+  function parseOrderNum(qid, fallbackNum) {
+    var m = String(qid || '').match(/(\d+)/);
+    return m ? parseInt(m[1], 10) : (fallbackNum || 99999);
+  }
+
+  function rebuildItemStore(qList, exList) {
+    var map = {};
+    var i, it;
+    for (i = 0; i < QUESTIONS_SEED.length; i++) {
+      it = QUESTIONS_SEED[i];
+      map[it.id] = it;
+    }
+    for (i = 0; i < EXCLUDED_SEED.length; i++) {
+      it = EXCLUDED_SEED[i];
+      map[it.id] = it;
+    }
+    if (Array.isArray(qList)) {
+      for (i = 0; i < qList.length; i++) {
+        it = qList[i];
+        if (it && it.id) map[it.id] = it;
+      }
+    }
+    if (Array.isArray(exList)) {
+      for (i = 0; i < exList.length; i++) {
+        it = exList[i];
+        if (it && it.id) map[it.id] = it;
+      }
+    }
+    var merged = Object.keys(map).map(function(k) { return map[k]; });
+    merged.sort(function(a, b) {
+      if (a.orderNum !== b.orderNum) return a.orderNum - b.orderNum;
+      return String(a.id).localeCompare(String(b.id));
+    });
+    ITEMS = merged;
+    PLAYABLE_ITEMS = ITEMS.filter(function(x) { return !x.isUnrecovered; });
+    UNRECOVERED_ITEMS = ITEMS.filter(function(x) { return x.isUnrecovered; });
+  }
+
+  /* 초기 시드 적재 */
+  rebuildItemStore([], []);
 
   /* =========================================================
-     6. 상태 관리 · 데이터 정규화 · CORS 프리플라이트 우회 클라우드 동기화
+     7. 구글 스프레드시트 문제은행 DB 실시간 로더 (1차 CSV + 2차 JSONP + 3차 로컬 캐시/시드)
      ========================================================= */
-  var KEY_SESSION_USER = 'pathcbt_cloud_user_v7';
-  var KEY_GUEST_DATA   = 'pathcbt_guest_data_v7';
+  var KEY_SHEET_CACHE = 'pathcbt_qbank_cache_v1';
+
+  /* RFC-4180 상태 머신 CSV 파서 (따옴표 내 줄바꿈, "" 이스케이프, 쉼표 완벽 처리) */
+  function parseCsvRFC4180(csvText) {
+    var rows = [];
+    var row = [];
+    var field = '';
+    var inQuotes = false;
+    var s = String(csvText || '');
+    if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (inQuotes) {
+        if (c === '"') {
+          if (i + 1 < s.length && s.charAt(i + 1) === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += c;
+        }
+      } else {
+        if (c === '"') {
+          inQuotes = true;
+        } else if (c === ',') {
+          row.push(field);
+          field = '';
+        } else if (c === '\r') {
+          if (i + 1 < s.length && s.charAt(i + 1) === '\n') i++;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else if (c === '\n') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += c;
+        }
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function rowsToObjects(rows) {
+    if (!rows || rows.length < 2) return [];
+    var headers = rows[0].map(function(h) { return String(h || '').trim(); });
+    var list = [];
+    for (var r = 1; r < rows.length; r++) {
+      var line = rows[r];
+      if (!line || !line.length) continue;
+      var hasVal = false;
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) {
+        var key = headers[c];
+        if (!key) continue;
+        var val = c < line.length ? String(line[c] == null ? '' : line[c]) : '';
+        if (val.trim() !== '') hasVal = true;
+        obj[key] = val;
+      }
+      if (hasVal) list.push(obj);
+    }
+    return list;
+  }
+
+  function parseBoolField(v) {
+    if (typeof v === 'boolean') return v;
+    var s = String(v == null ? '' : v).trim().toLowerCase();
+    return s === 'true' || s === '1' || s === 'y' || s === 'yes';
+  }
+
+  function safeJsonArray(raw) {
+    if (Array.isArray(raw)) return raw;
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return [];
+    try {
+      var parsed = JSON.parse(s);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function parseAnswersField(raw) {
+    if (Array.isArray(raw)) return raw.map(Number).filter(function(n) { return !isNaN(n) && n > 0; });
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return [1];
+    if (s.charAt(0) === '[') {
+      try {
+        var arr = JSON.parse(s);
+        if (Array.isArray(arr)) return arr.map(Number).filter(function(n) { return !isNaN(n) && n > 0; });
+      } catch (e) {}
+    }
+    return s.split(/[,;\s]+/).map(function(tok) { return parseInt(tok, 10); }).filter(function(n) { return !isNaN(n) && n > 0; });
+  }
+
+  function normalizeOptionArray(rawOpts) {
+    var arr = safeJsonArray(rawOpts);
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var o = arr[i];
+      if (o && typeof o === 'object') {
+        out.push({
+          id: Number(o.id || o.no || (i + 1)),
+          text: String(o.text != null ? o.text : (o.t != null ? o.t : '')),
+          restored: Boolean(o.restored || o.r)
+        });
+      } else if (typeof o === 'string') {
+        out.push({ id: i + 1, text: o, restored: false });
+      }
+    }
+    return out;
+  }
+
+  function normalizeImgArray(rawImgs) {
+    var arr = safeJsonArray(rawImgs);
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var item = arr[i];
+      var fid = extractDriveFileId(item);
+      if (!fid) continue;
+      out.push({
+        id: fid,
+        label: (item && item.label) ? String(item.label) : '원본 도판'
+      });
+    }
+    return out;
+  }
+
+  function normalizeQuestionRow(row) {
+    var id = String(row.id || '').trim();
+    if (!/^Q\d+/i.test(id)) return null;
+    id = id.toUpperCase();
+    var chId = String(row.chId || row.chapterId || 'ch01').trim();
+    var chMeta = CHAPTER_MAP[chId];
+    var vol = parseInt(row.vol, 10) || (chMeta ? chMeta.vol : 1);
+    var options = normalizeOptionArray(row.optionsJson || row.options);
+    if (!options.length) return null;
+    var answers = parseAnswersField(row.answers);
+    if (!answers.length) answers = [1];
+    var isRType = parseBoolField(row.isRType);
+    var reqCnt = parseInt(row.requiredCount, 10) || answers.length || 1;
+    var latestYear = parseInt(row.latestYear != null && row.latestYear !== '' ? row.latestYear : row.year, 10) || 0;
+
+    return {
+      id: id,
+      orderNum: parseOrderNum(id),
+      vol: vol,
+      chapterId: chId,
+      chapterTitle: chMeta ? chMeta.title : chId,
+      examTag: String(row.years != null ? row.years : (row.examTag || '')).trim(),
+      year: latestYear,
+      isUnrecovered: false,
+      isRType: isRType,
+      requiredCount: reqCnt,
+      isOutOfDate: parseBoolField(row.isOutOfDate),
+      dupGroup: String(row.dupGroup || '').trim() || null,
+      relGroup: String(row.relGroup || '').trim() || null,
+      stem: String(row.stem || '').trim(),
+      options: options,
+      answers: answers,
+      explanation: String(row.explanation || '').trim(),
+      conceptText: String(row.conceptsHtml != null ? row.conceptsHtml : (row.conceptText || '')).trim(),
+      qImgs: normalizeImgArray(row.qImgsJson || row.qImgs),
+      expImgs: normalizeImgArray(row.expImgsJson || row.expImgs),
+      rawText: String(row.rawText || '').trim()
+    };
+  }
+
+  function normalizeExcludedRow(row) {
+    var id = String(row.id || '').trim();
+    if (!/^Q\d+/i.test(id)) return null;
+    id = id.toUpperCase();
+    var chId = String(row.chId || row.chapterId || 'ch01').trim();
+    var chMeta = CHAPTER_MAP[chId];
+    var vol = parseInt(row.vol, 10) || (chMeta ? chMeta.vol : 1);
+
+    return {
+      id: id,
+      orderNum: parseOrderNum(id),
+      vol: vol,
+      chapterId: chId,
+      chapterTitle: chMeta ? chMeta.title : chId,
+      examTag: String(row.pageRef != null ? row.pageRef : (row.examTag || '')).trim(),
+      year: 0,
+      isUnrecovered: true,
+      stem: String(row.stem || '').trim(),
+      answerText: String(row.answerText || '').trim(),
+      explanation: String(row.explanation || '').trim(),
+      qImgs: normalizeImgArray(row.qImgsJson || row.qImgs),
+      expImgs: normalizeImgArray(row.expImgsJson || row.expImgs),
+      rawText: String(row.rawText || '').trim()
+    };
+  }
+
+  function fetchSheetCsvObjects(sheetName) {
+    var url = 'https://docs.google.com/spreadsheets/d/' + QUESTION_SHEET_ID
+      + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(sheetName) + '&_ts=' + Date.now();
+    return fetch(url, { method: 'GET', cache: 'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('CSV_HTTP_' + res.status);
+        return res.text();
+      })
+      .then(function(txt) {
+        var trimmed = String(txt || '').trim();
+        if (!trimmed || /^<!doctype/i.test(trimmed) || /^<html/i.test(trimmed)) {
+          throw new Error('SHEET_NOT_PUBLIC_HTML');
+        }
+        var rows = parseCsvRFC4180(txt);
+        return rowsToObjects(rows);
+      });
+  }
+
+  function gvizTableToObjects(gvizResp) {
+    if (!gvizResp || gvizResp.status === 'error' || !gvizResp.table) {
+      throw new Error('GVIZ_INVALID');
+    }
+    var cols = (gvizResp.table.cols || []).map(function(c) { return String((c && c.label) || '').trim(); });
+    var rows = gvizResp.table.rows || [];
+    var headerFromFirstRow = cols.every(function(lbl) { return !lbl; });
+    var startIdx = 0;
+
+    if (headerFromFirstRow && rows.length > 0) {
+      cols = (rows[0].c || []).map(function(cell) { return cell && cell.v != null ? String(cell.v).trim() : ''; });
+      startIdx = 1;
+    }
+
+    var out = [];
+    for (var r = startIdx; r < rows.length; r++) {
+      var cells = (rows[r] && rows[r].c) ? rows[r].c : [];
+      var obj = {};
+      var hasVal = false;
+      for (var c = 0; c < cols.length; c++) {
+        var k = cols[c];
+        if (!k) continue;
+        var cell = cells[c];
+        var val = (cell && cell.v != null) ? String(cell.v) : ((cell && cell.f != null) ? String(cell.f) : '');
+        if (val.trim() !== '') hasVal = true;
+        obj[k] = val;
+      }
+      if (hasVal) out.push(obj);
+    }
+    return out;
+  }
+
+  function fetchSheetJsonpObjects(sheetName, handlerPrefix) {
+    return new Promise(function(resolve, reject) {
+      var cbName = handlerPrefix + '_' + Math.floor(Math.random() * 1000000);
+      var script = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('JSONP_TIMEOUT'));
+      }, 9000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script && script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function(resp) {
+        if (done) return;
+        done = true;
+        cleanup();
+        try {
+          resolve(gvizTableToObjects(resp));
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      script.onerror = function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('JSONP_SCRIPT_ERR'));
+      };
+
+      script.src = 'https://docs.google.com/spreadsheets/d/' + QUESTION_SHEET_ID
+        + '/gviz/tq?sheet=' + encodeURIComponent(sheetName)
+        + '&headers=1&tqx=responseHandler:' + cbName + '&_ts=' + Date.now();
+      document.head.appendChild(script);
+    });
+  }
+
+  /* =========================================================
+     8. 상태 관리 · 다중 사용자 계정 동기화
+     ========================================================= */
+  var KEY_SESSION_USER = 'pathcbt_cloud_user_v8';
+  var KEY_GUEST_DATA   = 'pathcbt_guest_data_v8';
 
   function emptyUserData() {
     return { wrongNotes: {}, bookmarks: [], solved: {} };
@@ -1221,27 +1780,35 @@
     : normalizeUserData(safeGet(KEY_GUEST_DATA, emptyUserData()));
 
   var S = {
+    unlocked: hasStoredAccessToken(),
+    gateShowPw: false,
+    gateKeep: true,
+    gateError: '',
+    gateShake: false,
+
+    dbState: 'seed',                 // 'loading' | 'live' | 'cached' | 'seed'
     user: savedSessionUser,          // { userId, nickname, pwHash } | null
-    data: initialData,               // { wrongNotes: {Q0001: count}, bookmarks: ['Q0001'], solved: {Q0001: {tries, hits}} }
-    syncState: savedSessionUser ? 'synced' : 'guest', // 'guest' | 'saving' | 'synced' | 'error'
+    data: initialData,
+    syncState: savedSessionUser ? 'synced' : 'guest',
     authBusy: false,
-    authTab: 'login',                // 'login' | 'register' | 'switch'
+    authTab: 'login',
     mainTab: 'setup',                // 'setup' | 'review' | 'unrecovered'
     screen: 'tabs',                  // 'tabs' | 'learn' | 'quiz' | 'result'
     learnLayout: 'single',           // 'single' | 'scroll'
     mode: 'learn',                   // 'learn' | 'instant' | 'exam'
     openVols: { 1: true, 2: false, 3: false, 4: false, 5: false, 6: false },
     selChapters: ['ch01'],
-    targetFilter: 'all',             // 'all' | 'unsolved' | 'wrong' | 'bm' | 'wrong_bm'
-    yearFilter: 'all',               // 'all' | 'recent5'
-    plateFilter: 'all',              // 'all' | 'with_plate'
+    knownActiveChapters: ['ch01'],
+    targetFilter: 'all',
+    yearFilter: 'all',
+    plateFilter: 'all',
     optExOutdated: false,
     optDedupe: false,
     optShuffleQ: false,
     optShuffleOpt: false,
-    preset: 'all',                   // '5' | '10' | '15' | 'all' | 'custom'
+    preset: 'all',
     customCount: 18,
-    revSubTab: 'wrong',              // 'wrong' | 'bm' | 'stats'
+    revSubTab: 'wrong',
     revChFilter: 'all',
     unrecVolFilter: 'all',
     unrecChFilter: 'all',
@@ -1249,7 +1816,112 @@
     resFilter: 'all'
   };
 
-  /* CORS Preflight 완벽 우회 API 호출 (text/plain POST → 실패 시 GET 쿼리 자동 폴백) */
+  function syncNewlyActivatedChapters() {
+    var activeAll = availableChapterIds(true);
+    var newlyAdded = [];
+    for (var i = 0; i < activeAll.length; i++) {
+      var cid = activeAll[i];
+      if (S.knownActiveChapters.indexOf(cid) === -1) {
+        S.knownActiveChapters.push(cid);
+        newlyAdded.push(cid);
+        var chObj = CHAPTER_MAP[cid];
+        if (chObj) S.openVols[chObj.vol] = true;
+      }
+    }
+    if (S.selChapters.length === 0 && activeAll.length > 0) {
+      S.selChapters = activeAll.slice();
+    } else if (newlyAdded.length > 0 && S.selChapters.length === S.knownActiveChapters.length - newlyAdded.length) {
+      /* 기존 활성 단원을 모두 선택해 둔 상태였다면 새로 시트에 추가된 단원도 자동 체크 */
+      for (var j = 0; j < newlyAdded.length; j++) {
+        if (S.selChapters.indexOf(newlyAdded[j]) === -1) S.selChapters.push(newlyAdded[j]);
+      }
+    }
+    if (S.preset === 'all') {
+      S.customCount = getFilteredPool(S.mode).length;
+    }
+  }
+
+  function applyParsedSheetRows(rawQObjs, rawExObjs, sourceState) {
+    var qParsed = [];
+    var exParsed = [];
+    var i, nq, nx;
+    for (i = 0; i < rawQObjs.length; i++) {
+      nq = normalizeQuestionRow(rawQObjs[i]);
+      if (nq) qParsed.push(nq);
+    }
+    for (i = 0; i < rawExObjs.length; i++) {
+      nx = normalizeExcludedRow(rawExObjs[i]);
+      if (nx) exParsed.push(nx);
+    }
+    rebuildItemStore(qParsed, exParsed);
+    S.dbState = sourceState;
+    syncNewlyActivatedChapters();
+  }
+
+  function loadQuestionBankFromSheet(manualNotify) {
+    if (!S.unlocked) return;
+
+    /* 로컬 캐시 스냅샷이 있으면 우선 즉시 반영 */
+    var cachedSnap = safeGet(KEY_SHEET_CACHE, null);
+    if (cachedSnap && Array.isArray(cachedSnap.q) && Array.isArray(cachedSnap.ex) && S.dbState === 'seed') {
+      applyParsedSheetRows(cachedSnap.q, cachedSnap.ex, 'cached');
+    }
+
+    S.dbState = 'loading';
+    render();
+
+    /* 1차: CSV Fetch (혼합 데이터 손실 제로) */
+    Promise.all([
+      fetchSheetCsvObjects('Questions'),
+      fetchSheetCsvObjects('Excluded').catch(function() { return []; })
+    ]).then(function(pair) {
+      safeSet(KEY_SHEET_CACHE, { q: pair[0], ex: pair[1], savedAt: Date.now() });
+      applyParsedSheetRows(pair[0], pair[1], 'live');
+      render();
+      if (manualNotify) {
+        showToast('📚 문제은행 시트 최신화 완료 (출제 ' + PLAYABLE_ITEMS.length + ' · 미복원 ' + UNRECOVERED_ITEMS.length + ')');
+      }
+    }).catch(function(csvErr) {
+      /* 시트가 아직 제한됨(HTML 로그인 리다이렉트)인 경우 불필요한 대기 없이 즉시 폴백 */
+      if (csvErr && String(csvErr.message) === 'SHEET_NOT_PUBLIC_HTML') {
+        S.dbState = cachedSnap ? 'cached' : 'seed';
+        render();
+        if (manualNotify) {
+          showToast('ℹ️ 문제은행 시트를 [링크가 있는 모든 사용자 → 뷰어]로 설정하면 실시간 연동됩니다.');
+        }
+        return;
+      }
+
+      /* 2차: JSONP <script> 폴백 (CORS 완전 우회) */
+      Promise.all([
+        fetchSheetJsonpObjects('Questions', '__cbtSheetQ'),
+        fetchSheetJsonpObjects('Excluded', '__cbtSheetEx').catch(function() { return []; })
+      ]).then(function(pair2) {
+        safeSet(KEY_SHEET_CACHE, { q: pair2[0], ex: pair2[1], savedAt: Date.now() });
+        applyParsedSheetRows(pair2[0], pair2[1], 'live');
+        render();
+        if (manualNotify) {
+          showToast('📚 문제은행 시트 최신화 완료 (출제 ' + PLAYABLE_ITEMS.length + ' · 미복원 ' + UNRECOVERED_ITEMS.length + ')');
+        }
+      }).catch(function() {
+        /* 3차: 로컬 캐시 또는 내장 시드 유지 */
+        if (cachedSnap && Array.isArray(cachedSnap.q)) {
+          applyParsedSheetRows(cachedSnap.q, cachedSnap.ex || [], 'cached');
+        } else {
+          rebuildItemStore([], []);
+          S.dbState = 'seed';
+        }
+        render();
+        if (manualNotify) {
+          showToast('ℹ️ 내장 데이터로 동작 중입니다 (시트 뷰어 공유 또는 네트워크 확인).');
+        }
+      });
+    });
+  }
+
+  /* =========================================================
+     9. 클라우드 계정 · 오답노트 동기화 (CORS 우회 POST + GET 폴백)
+     ========================================================= */
   function callCloudServer(payload) {
     var postOpts = {
       method: 'POST',
@@ -1267,7 +1939,6 @@
         return JSON.parse(txt);
       })
       .catch(function(postErr) {
-        /* 샌드박스 환경 특성으로 POST가 차단된 경우 GET 쿼리스트링으로 자동 폴백 */
         var act = String(payload.action || '');
         var qs = 'action=' + encodeURIComponent(act)
           + '&userId=' + encodeURIComponent(payload.userId || '')
@@ -1347,7 +2018,6 @@
     });
   }
 
-  /* 500ms 디바운스 실시간 자동 클라우드 저장 */
   function persistAndScheduleSync() {
     saveLocalData();
     if (!S.user) return;
@@ -1360,7 +2030,7 @@
   }
 
   function pullLatestFromCloud(silent) {
-    if (!S.user) return;
+    if (!S.unlocked || !S.user) return;
     if (!silent) showToast('🔄 클라우드에서 최신 기록을 불러오는 중...');
     callCloudServer({
       action: 'login',
@@ -1427,7 +2097,7 @@
   }
 
   /* =========================================================
-     7. 필터링 · 가용 문항 수 계산
+     10. 동적 단원 활성화 · 필터링 · 가용 문항 계산
      ========================================================= */
   function hasAnyPlate(item) {
     return Boolean((item.qImgs && item.qImgs.length) || (item.expImgs && item.expImgs.length));
@@ -1501,7 +2171,7 @@
   }
 
   /* =========================================================
-     8. 토스트 · 커스텀 계정 모달 (클라우드 회원가입 / 로그인 / 백업)
+     11. 토스트 · 커스텀 모달 · 엑세스 게이트 잠금/해제
      ========================================================= */
   var toastTimer = null;
   function showToast(msg) {
@@ -1510,7 +2180,7 @@
     t.textContent = msg;
     t.style.display = 'block';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2500);
+    toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
   }
 
   function openModal(html) {
@@ -1520,6 +2190,86 @@
 
   function closeModal() {
     document.getElementById('modalBg').classList.remove('show');
+  }
+
+  function renderAccessGateScreen() {
+    return '<div class="gate-screen">'
+      + '<div id="gateCardBox" class="gate-card' + (S.gateShake ? ' shake' : '') + '">'
+      + '<div class="gate-logo">P</div>'
+      + '<h1 class="gate-title">PATHOLOGY BOARD CBT</h1>'
+      + '<p class="gate-sub">대한민국 병리과 전문의시험 기출문제은행<br>승인된 엑세스 코드를 입력해야 입장할 수 있습니다.</p>'
+      + '<form id="accessGateForm" autocomplete="off">'
+      + '<div class="gate-pw-wrap">'
+      + '<input id="gateCodeInput" type="' + (S.gateShowPw ? 'text' : 'password') + '" '
+      + 'class="gate-input' + (S.gateError ? ' err' : '') + '" '
+      + 'placeholder="엑세스 코드 입력" '
+      + 'autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" autofocus>'
+      + '<button type="button" data-act="gate-toggle-eye" class="gate-eye">' + (S.gateShowPw ? '숨김' : '표시') + '</button>'
+      + '</div>'
+      + '<label class="gate-keep">'
+      + '<input id="gateKeepChk" type="checkbox" ' + (S.gateKeep ? 'checked' : '') + '>'
+      + '<span>이 기기(브라우저)에서 엑세스 인증 유지</span>'
+      + '</label>'
+      + (S.gateError ? '<div class="gate-err-msg">🔒 ' + esc(S.gateError) + '</div>' : '')
+      + '<button type="submit" class="gate-btn">엑세스 인증 후 입장하기</button>'
+      + '</form>'
+      + '</div></div>';
+  }
+
+  function handleAccessGateSubmit(ev) {
+    ev.preventDefault();
+    var inp = document.getElementById('gateCodeInput');
+    var chk = document.getElementById('gateKeepChk');
+    var raw = inp ? inp.value : '';
+    var keep = chk ? chk.checked : true;
+    S.gateKeep = keep;
+
+    if (verifyAccessCodeInput(raw)) {
+      var trimmed = String(raw).trim();
+      var token = sha256('cbt_access_v1:' + trimmed);
+      if (keep) {
+        safeSet(KEY_ACCESS_TOKEN, token);
+      } else {
+        safeRemove(KEY_ACCESS_TOKEN);
+      }
+      S.unlocked = true;
+      S.gateError = '';
+      S.gateShake = false;
+      S.gateShowPw = false;
+      render();
+      loadQuestionBankFromSheet(false);
+      if (S.user && S.user.userId && S.user.pwHash) {
+        pullLatestFromCloud(true);
+      }
+      showToast('🔓 엑세스 인증이 완료되었습니다.');
+    } else {
+      S.gateError = '엑세스 코드가 올바르지 않습니다.';
+      S.gateShake = false;
+      render();
+      var cardEl = document.getElementById('gateCardBox');
+      if (cardEl) {
+        void cardEl.offsetWidth;
+        cardEl.classList.add('shake');
+      }
+      var nextInp = document.getElementById('gateCodeInput');
+      if (nextInp) {
+        nextInp.value = '';
+        nextInp.focus();
+      }
+    }
+  }
+
+  function lockSiteImmediately() {
+    closeModal();
+    safeRemove(KEY_ACCESS_TOKEN);
+    S.unlocked = false;
+    S.session = null;
+    S.screen = 'tabs';
+    S.gateError = '';
+    S.gateShake = false;
+    S.gateShowPw = false;
+    render();
+    showToast('🔒 사이트가 잠금 화면으로 전환되었습니다.');
   }
 
   function exportBackupJson() {
@@ -1570,7 +2320,7 @@
         + '누적 오답노트 <b>' + wrongIds().length + '</b>문항 · 관심문항(🔖) <b>' + (S.data.bookmarks || []).length + '</b>문항 · 풀이 완료 <b>' + Object.keys(S.data.solved || {}).length + '</b>문항</div>'
         + '</div>'
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-        + '<button data-act="cloud-pull" class="pill on" style="padding:10px">🔄 클라우드에서 최신 기록 다시 불러오기</button>'
+        + '<button data-act="cloud-pull" class="pill on" style="padding:10px">🔄 클라우드에서 최신 기록 불러오기</button>'
         + '<button data-act="cloud-push" class="pill ok" style="padding:10px">☁️ 지금 즉시 저장하기</button>'
         + '</div>';
     } else {
@@ -1580,7 +2330,7 @@
         + (isReg && hasGuestItems ? '<div class="concept-box" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;font-size:12px;font-weight:700">현재 비로그인 상태에서 체크한 오답·관심문항 기록이 새 계정으로 함께 저장됩니다.</div>' : '')
         + '<form id="cloudAuthForm" class="stack" style="gap:10px">'
         + '<div><label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">아이디 (2자 이상)</label>'
-        + '<input id="authUserId" type="text" class="txt-input" autocomplete="username" placeholder="예: path2026" ' + (S.authBusy ? 'disabled' : '') + ' required></div>'
+        + '<input id="authUserId" type="text" class="txt-input" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="예: path2026" ' + (S.authBusy ? 'disabled' : '') + ' required></div>'
         + '<div><label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">비밀번호 ' + (isReg ? '(4자 이상)' : '') + '</label>'
         + '<input id="authPw" type="password" class="txt-input" autocomplete="' + (isReg ? 'new-password' : 'current-password') + '" placeholder="비밀번호 입력" ' + (S.authBusy ? 'disabled' : '') + ' required></div>'
         + (isReg
@@ -1672,7 +2422,7 @@
   }
 
   /* =========================================================
-     9. 세션 시작 · 선지 체크 해제 · 미표기 이동 노란색 ★ 표시 · 제출 모달
+     12. 세션 시작 · 선지 체크 해제 · 미표기 이동 노란색 ★ 표시 · 제출 확인 모달
      ========================================================= */
   function startSession(customItems, forceMode) {
     var mode = forceMode || S.mode;
@@ -1739,7 +2489,6 @@
 
     if (targetIdx !== sess.idx) {
       var curr = sess.entries[sess.idx];
-      /* 답안 표기가 완료되지 않은 상태로 이동하면 autoHold = true → 우측 번호판 노란색 + ★ 자동 표시 */
       curr.autoHold = !isEntryComplete(curr, sess.mode);
     }
     sess.idx = targetIdx;
@@ -1755,7 +2504,7 @@
 
     var pos = cur.picked.indexOf(optId);
     if (pos !== -1) {
-      /* 이미 선택한 선지를 다시 누르면 즉시 체크 해제 */
+      /* 이미 선택한 선지를 다시 클릭하면 즉시 체크 해제 */
       cur.picked.splice(pos, 1);
     } else if (cur.item.requiredCount === 1) {
       cur.picked = [optId];
@@ -1766,10 +2515,18 @@
       cur.picked.push(optId);
     }
 
-    /* 모의고사 모드에서 필요한 개수를 다 채우면 autoHold 자동 해제 */
     if (sess.mode === 'exam' && cur.picked.length === cur.item.requiredCount) {
       cur.autoHold = false;
     }
+    render();
+  }
+
+  function clearCurrentPicks() {
+    var sess = S.session;
+    if (!sess || sess.mode === 'learn') return;
+    var cur = sess.entries[sess.idx];
+    if (sess.mode === 'instant' && cur.submitted) return;
+    cur.picked = [];
     render();
   }
 
@@ -1777,7 +2534,6 @@
     if (!S.data.solved) S.data.solved = {};
     var prev = S.data.solved[qid] || { tries: 0, hits: 0 };
     S.data.solved[qid] = { tries: prev.tries + 1, hits: prev.hits + (ok ? 1 : 0) };
-    /* 직접 해제 전용 오답노트: 맞혀도 자동 삭제하지 않으며, 틀렸을 때만 오답 횟수 누적 */
     if (!ok) {
       if (!S.data.wrongNotes) S.data.wrongNotes = {};
       S.data.wrongNotes[qid] = (S.data.wrongNotes[qid] || 0) + 1;
@@ -1874,7 +2630,7 @@
   }
 
   /* =========================================================
-     10. 화면 컴포넌트 렌더링
+     13. 화면 컴포넌트 렌더링 (인증 완료 후에만 실행)
      ========================================================= */
   function renderRelatedQuestions(item) {
     if (!item.relGroup) return '';
@@ -1887,9 +2643,9 @@
       + '</div>';
   }
 
-  /* 미복원·미확정 문항 카드: 제외 사유 / "원문 묶음 답안" 미표기, 우측 상단은 관심문항 북마크만, 지문 바로 아래 초록 강조 박스 ✓ 답: ... */
+  /* 미복원·미확정 문항 카드: 제외 사유 / "원문 묶음 답안" 미표기, 지문 바로 아래 초록색 ✓ 답: ... 박스 */
   function renderUnrecoveredCard(item, stepBadgeHtml, navBtnsHtml, domId) {
-    var ch = CHAPTER_MAP[item.chapterId] || { volTitle: '제1권 병리학 총론', title: item.chapterTitle };
+    var ch = CHAPTER_MAP[item.chapterId] || { volTitle: '제' + item.vol + '권', title: item.chapterTitle };
     var bm = isBookmarked(item.id);
     return '<article' + (domId ? ' id="' + domId + '"' : '') + ' class="card unres-card">'
       + '<div class="card-hd" style="background:#fff7ed;border-color:#fed7aa">'
@@ -1897,16 +2653,16 @@
       + (stepBadgeHtml || '')
       + '<span class="bdg b-dark">' + esc(item.id) + '</span>'
       + '<span class="bdg b-pri">' + esc(ch.volTitle) + ' · ' + esc(item.chapterTitle) + '</span>'
-      + '<span class="bdg b-mut">' + esc(item.examTag) + '</span>'
+      + (item.examTag ? '<span class="bdg b-mut">' + esc(item.examTag) + '</span>' : '')
       + '<span class="bdg b-warn">미복원·미확정</span>'
       + '</div>'
       + '<button data-act="toggle-bm" data-qid="' + esc(item.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button>'
       + '</div>'
       + '<div class="pad stack" style="gap:11px">'
-      + renderImgList(item.qImgs)
       + '<div class="q-stem" style="margin:0">' + esc(item.stem) + '</div>'
+      + renderImgList(item.qImgs)
       + '<div class="ans-banner">✓ 답: ' + esc(item.answerText) + '</div>'
-      + '<div class="concept-box" style="background:#ffffff"><b>해설:</b> ' + esc(item.explanation) + '</div>'
+      + (item.explanation ? '<div class="concept-box" style="background:#ffffff"><b>해설:</b> ' + esc(item.explanation) + '</div>' : '')
       + renderImgList(item.expImgs)
       + (navBtnsHtml || '')
       + '</div></article>';
@@ -1931,7 +2687,7 @@
       + '<div class="pad stack" style="gap:11px">'
       + '<div class="ans-banner">✓ 답: ' + esc(ansStr) + '</div>'
       + '<div><b>핵심 해설:</b> ' + esc(q.explanation) + '</div>'
-      + (q.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + nl2brEsc(q.conceptText) + '</div></div>' : '')
+      + (q.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + renderConceptsContent(q.conceptText) + '</div></div>' : '')
       + renderImgList(q.expImgs)
       + renderRelatedQuestions(q)
       + (q.rawText ? '<details class="raw-box"><summary>기출 복원 원문 보기 (' + esc(q.id) + ')</summary><div class="raw-body">' + esc(q.rawText) + '</div></details>' : '')
@@ -1943,6 +2699,17 @@
     var bCnt = (S.data.bookmarks || []).length;
     var syncBadgeCls = S.syncState === 'saving' ? 'b-warn' : (S.syncState === 'error' ? 'b-req' : 'b-ok');
     var syncBadgeTxt = S.syncState === 'saving' ? '☁️ 저장 중...' : (S.syncState === 'error' ? '☁️ 오프라인 임시저장됨' : '☁️ 동기화 완료');
+
+    var dbStatusHtml = '';
+    if (S.dbState === 'loading') {
+      dbStatusHtml = '<span class="bdg b-warn">📚 문제은행 DB: 구글 시트 동기화 중...</span>';
+    } else if (S.dbState === 'live') {
+      dbStatusHtml = '<span class="bdg b-ok">📚 문제은행 DB: 실시간 시트 연동됨 (출제 ' + PLAYABLE_ITEMS.length + ' · 미복원 ' + UNRECOVERED_ITEMS.length + ')</span>';
+    } else if (S.dbState === 'cached') {
+      dbStatusHtml = '<span class="bdg b-pri">📚 문제은행 DB: 시트 캐시 적용됨 (출제 ' + PLAYABLE_ITEMS.length + ' · 미복원 ' + UNRECOVERED_ITEMS.length + ')</span>';
+    } else {
+      dbStatusHtml = '<span class="bdg b-mut">📚 문제은행 DB: 내장 데이터 (시트 \'뷰어\' 공유 시 실시간 연동 · 출제 ' + PLAYABLE_ITEMS.length + ' · 미복원 ' + UNRECOVERED_ITEMS.length + ')</span>';
+    }
 
     return '<header class="topbar"><div class="top-inner">'
       + '<button data-act="go-home" class="brand"><span class="brand-mark">P</span><span>PATHOLOGY BOARD CBT · 병리전문의 기출문제은행</span></button>'
@@ -1959,6 +2726,11 @@
             + '<button data-act="logout" class="sbtn" style="color:#be123c;border-color:#fda4af">로그아웃</button>'
           : '<span class="bdg b-mut" style="padding:5px 9px">비로그인 체험 중</span>'
             + '<button data-act="open-acct" data-mode="login" class="pill on" style="padding:6.5px 12px;font-size:12px">👤 로그인 / 회원가입</button>')
+      + '<button data-act="lock-site" class="sbtn" style="background:#0f172a;color:#fff;border-color:#0f172a">🔒 잠금</button>'
+      + '</div></div>'
+      + '<div class="subbar"><div class="sub-inner">'
+      + '<div class="row">' + dbStatusHtml + '</div>'
+      + '<div class="row"><button data-act="refresh-qbank" ' + (S.dbState === 'loading' ? 'disabled' : '') + ' class="sbtn">↻ 문제 새로고침</button></div>'
       + '</div></div></header>';
   }
 
@@ -1975,17 +2747,17 @@
       {
         key: 'learn',
         title: '📖 학습 모드 (문제 · 답 · 해설 한눈에 보기)',
-        desc: '처음부터 지문 + 정답 강조 선지 + 해설 + 관련 개념 + Google Drive 원본 도판 이미지 + 기출 원문이 펼쳐집니다. 미복원·미완성 문항(Q0011, Q0013)까지 번호순으로 모두 포함됩니다 (Ch 01 총 18문항).'
+        desc: '처음부터 지문 + 정답 강조 선지 + 해설 + 관련 개념 + Google Drive 원본 도판 이미지 + 기출 원문이 펼쳐집니다. 미복원·미완성 문항까지 번호순으로 모두 포함됩니다.'
       },
       {
         key: 'instant',
-        title: '⚡ 즉시 채점 모드 (한 문제씩 풀고 답 확인)',
-        desc: '완성형 문제만 출제되며(Ch 01 16문항), 한 문제씩 답을 고르고 [정답 확인] 클릭 시 즉시 정오·해설·[복원 보완] 선지 배지·원본 도판을 확인합니다.'
+        title: '⚡ 즉시 채점 모드 (한 문제씩 정답 확인)',
+        desc: '완성형 문제만 출제되며, 한 문제씩 답을 고르고 [정답 확인] 클릭 시 즉시 정오·해설·[복원 보완] 선지 배지·원본 도판을 확인합니다.'
       },
       {
         key: 'exam',
         title: '📝 실전 모의고사 모드 (전체 풀이 후 일괄 채점)',
-        desc: '완성형 문제만 출제되며(Ch 01 16문항), 최종 제출 전까지 이전/다음 문제 자유 이동 및 답안 수정이 가능하고 우측 전체 문항 번호판이 상시 노출됩니다.'
+        desc: '완성형 문제만 출제되며, 최종 제출 전까지 이전/다음 문제 자유 이동 및 답안 수정이 가능하고 우측 전체 문항 번호판이 상시 노출됩니다.'
       }
     ];
 
@@ -2007,7 +2779,7 @@
     return '<div class="grid-setup">'
       + '<section class="card">'
       + '<div class="card-hd">'
-      + '<div><h2 class="sec-title">① 파트(챕터) 복수선택</h2><p class="sec-sub">6권 대분류 · 33개 세부 단원 (' + (isLearn ? '학습 모드: 미복원 포함 18문항' : '채점 모드: 완성형 16문항') + ')</p></div>'
+      + '<div><h2 class="sec-title">① 파트(챕터) 복수선택</h2><p class="sec-sub">6권 대분류 · 33개 세부 단원 (' + (isLearn ? '학습 모드: 미복원 포함 총 ' + ITEMS.length + '문항' : '채점 모드: 완성형 총 ' + PLAYABLE_ITEMS.length + '문항') + ')</p></div>'
       + '<div class="row">'
       + '<button data-act="sel-all-ch" class="sbtn ' + (allChecked ? 'on' : '') + '">전체 선택</button>'
       + '<button data-act="clear-all-ch" class="sbtn">전체 해제</button>'
@@ -2067,7 +2839,7 @@
       + '<div class="card pad stack">'
       + '<div class="row" style="justify-content:space-between"><h2 class="sec-title">③ 문제 수 설정</h2><span class="bdg b-pri">가용 ' + avail + '문항</span></div>'
       + '<div class="row">'
-      + ['5', '10', '15', 'all'].map(function(p) {
+      + ['10', '20', '30', '50', '100', 'all'].map(function(p) {
           return '<button data-act="set-preset" data-val="' + p + '" class="pill ' + (S.preset === p ? 'on' : '') + '">'
             + (p === 'all' ? '전체 (' + avail + ')' : p + '문항') + '</button>';
         }).join('')
@@ -2098,7 +2870,6 @@
       if (st) { totalTries += (st.tries || 0); totalHits += (st.hits || 0); }
     });
     var overallAcc = totalTries > 0 ? Math.round((totalHits / totalTries) * 100) : 0;
-
     var activeChList = ALL_CHAPTERS.filter(function(c) { return chapterItemCount(c.id, true) > 0; });
 
     return '<div class="stack">'
@@ -2126,7 +2897,7 @@
             var s = S.data.solved && S.data.solved[q.id];
             if (s) { tries += (s.tries || 0); hits += (s.hits || 0); }
           });
-          var progPct = Math.round((solvedCnt / Math.max(1, chPlayable.length)) * 100);
+          var progPct = chPlayable.length ? Math.round((solvedCnt / chPlayable.length) * 100) : 0;
           var accPct = tries > 0 ? Math.round((hits / tries) * 100) + '% (' + hits + '/' + tries + ')' : '-';
           var wCnt = chPlayable.filter(function(q) { return isWrong(q.id); }).length;
           var bCnt = chAll.filter(function(q) { return isBookmarked(q.id); }).length;
@@ -2199,10 +2970,11 @@
                 + (isWrong(item.id) ? '<button data-act="remove-wrong" data-qid="' + esc(item.id) + '" class="sbtn" style="border-color:#fb7185;color:#be123c">✓ 오답노트에서 해제</button>' : '')
                 + '</div></div>'
                 + '<div style="font-weight:800;font-size:15px">' + esc(item.stem) + '</div>'
+                + renderImgList(item.qImgs)
                 + '<details class="raw-box"><summary>답 · 해설 · 원본 도판 펼쳐보기</summary><div class="raw-body stack" style="gap:10px">'
                 + '<div class="ans-banner">✓ 답: ' + esc(ansTxt) + '</div>'
                 + '<div><b>해설:</b> ' + esc(item.explanation) + '</div>'
-                + (item.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + nl2brEsc(item.conceptText) + '</div></div>' : '')
+                + (item.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + renderConceptsContent(item.conceptText) + '</div></div>' : '')
                 + renderImgList(item.expImgs)
                 + '</div></details></article>';
             }).join(''))
@@ -2274,9 +3046,9 @@
       + '<button data-act="toggle-bm" data-qid="' + esc(q.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button>'
       + '</div>'
       + '<div class="pad stack" style="gap:11px">'
-      + renderImgList(q.qImgs)
       + '<div class="q-stem" style="margin:0">' + esc(q.stem) + '</div>'
-      + '<div class="choice-list">' + entry.opts.map(function(o, oi) {
+      + renderImgList(q.qImgs)
+      + '<div class="choice-list" style="margin-top:2px">' + entry.opts.map(function(o, oi) {
           var isAns = q.answers.indexOf(o.id) !== -1;
           return '<div class="choice-btn ' + (isAns ? 'ok' : '') + '" style="cursor:default">'
             + '<span style="display:flex;align-items:center;gap:9px"><span class="choice-num">' + (oi + 1) + '</span><span>' + esc(o.text) + '</span></span>'
@@ -2284,7 +3056,7 @@
         }).join('') + '</div>'
       + '<div class="ans-banner">✓ 답: ' + esc(ansStr) + '</div>'
       + '<div><b>핵심 해설:</b> ' + esc(q.explanation) + '</div>'
-      + (q.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + nl2brEsc(q.conceptText) + '</div></div>' : '')
+      + (q.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + renderConceptsContent(q.conceptText) + '</div></div>' : '')
       + renderImgList(q.expImgs)
       + renderRelatedQuestions(q)
       + (q.rawText ? '<details class="raw-box"><summary>기출 복원 원문 보기 (' + esc(q.id) + ')</summary><div class="raw-body">' + esc(q.rawText) + '</div></details>' : '')
@@ -2322,7 +3094,7 @@
       + '</aside></div></div>';
   }
 
-  /* ⚡ 즉시 채점 / 📝 실전 모의고사 화면 */
+  /* ⚡ 즉시 채점 / 📝 실전 모의고사 화면 (qImgs는 문제 지문 바로 아래에 표시) */
   function renderQuizScreen() {
     var sess = S.session;
     var cur = sess.entries[sess.idx];
@@ -2352,11 +3124,16 @@
           ? '<div style="padding:7.5px 15px;background:#fef3c7;border-bottom:1px solid #f59e0b;color:#92400e;font-size:12px;font-weight:800">★ 답안 표기가 완료되지 않은 채 이동하여 노란색 별표로 보류 표시된 문항입니다. 답안 표기를 마치면 파란색 완료 상태로 자동 전환됩니다.</div>'
           : '')
       + '<div class="pad">'
-      + renderImgList(q.qImgs)
       + '<div class="q-stem">' + esc(q.stem)
       + (q.isRType && !stemHasTag ? ' [정답 ' + q.requiredCount + '개 선택]' : '')
-      + (q.isRType ? ' <span class="bdg b-req" style="font-size:12px">선택 ' + cur.picked.length + ' / ' + q.requiredCount + '개</span>' : '')
       + '</div>'
+      + (q.isRType || cur.picked.length > 0
+          ? '<div class="row" style="margin-bottom:8px">'
+            + (q.isRType ? '<span class="bdg b-req" style="font-size:12px">선택 ' + cur.picked.length + ' / ' + q.requiredCount + '개</span>' : '')
+            + (!locked && cur.picked.length > 0 ? '<button data-act="clear-picks" class="sbtn">↺ 선택 초기화</button>' : '')
+            + '</div>'
+          : '')
+      + renderImgList(q.qImgs)
       + '<div class="choice-list">' + cur.opts.map(function(o, oi) {
           var picked = cur.picked.indexOf(o.id) !== -1;
           var isAns = q.answers.indexOf(o.id) !== -1;
@@ -2390,7 +3167,7 @@
       + '<span class="bdg b-warn">★ 별표·미표기 ' + holdCnt + '</span>'
       + '<span class="bdg b-mut">미응답 ' + (sess.entries.length - doneCnt) + '</span>'
       + '</div>'
-      + '<div style="font-size:11px;color:var(--mut)">번호 클릭 시 즉시 이동 · 선택한 선지 재클릭(또는 숫자키 1~8) 시 체크 해제</div>'
+      + '<div style="font-size:11px;color:var(--mut)">번호 클릭 시 즉시 이동 · 선지 재클릭(숫자키 1~9) 체크 해제 · F키 별표</div>'
       + '<div class="q-grid">' + sess.entries.map(function(e, idx) {
           var done = isEntryComplete(e, sess.mode);
           var isStar = e.manualStar || e.autoHold;
@@ -2449,8 +3226,8 @@
             + ((e.manualStar || e.autoHold) ? '<span class="bdg b-warn">★ 별표</span>' : '')
             + '</div>'
             + '<button data-act="toggle-bm" data-qid="' + esc(q.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button></div>'
-            + renderImgList(q.qImgs)
             + '<div class="q-stem" style="font-size:15px">' + esc(q.stem) + '</div>'
+            + renderImgList(q.qImgs)
             + '<div class="choice-list">' + e.opts.map(function(o, oi) {
                 var isAns = q.answers.indexOf(o.id) !== -1;
                 var picked = e.picked.indexOf(o.id) !== -1;
@@ -2476,6 +3253,13 @@
   }
 
   function render() {
+    var appEl = document.getElementById('app');
+    /* ★ 엑세스 코드 미인증 상태: 상단 헤더·탭·문제 UI를 DOM에 일절 렌더링하지 않고 잠금 게이트만 표시 */
+    if (!S.unlocked) {
+      appEl.innerHTML = renderAccessGateScreen();
+      return;
+    }
+
     var mainHtml = '';
     if (S.screen === 'learn') mainHtml = renderLearnScreen();
     else if (S.screen === 'quiz') mainHtml = renderQuizScreen();
@@ -2484,18 +3268,37 @@
     else if (S.mainTab === 'unrecovered') mainHtml = renderUnrecoveredTab();
     else mainHtml = renderSetupTab();
 
-    document.getElementById('app').innerHTML = renderHeader() + '<main class="wrap">' + mainHtml + '</main>';
+    appEl.innerHTML = renderHeader() + '<main class="wrap">' + mainHtml + '</main>';
   }
 
   /* =========================================================
-     11. 중앙 이벤트 위임 & 키보드 단축키 (1~8번 선택/해제, 방향키 이동)
+     14. 중앙 이벤트 위임 & 키보드 단축키
      ========================================================= */
   document.addEventListener('click', function(ev) {
     var btn = ev.target.closest ? ev.target.closest('[data-act]') : null;
     if (!btn || btn.disabled) return;
     var act = btn.getAttribute('data-act');
 
-    if (act === 'go-home') { S.screen = 'tabs'; render(); }
+    if (act === 'gate-toggle-eye') {
+      var curInput = document.getElementById('gateCodeInput');
+      var curVal = curInput ? curInput.value : '';
+      var chk = document.getElementById('gateKeepChk');
+      if (chk) S.gateKeep = chk.checked;
+      S.gateShowPw = !S.gateShowPw;
+      render();
+      var nextInput = document.getElementById('gateCodeInput');
+      if (nextInput) {
+        nextInput.value = curVal;
+        nextInput.focus();
+      }
+      return;
+    }
+
+    if (!S.unlocked) return;
+
+    if (act === 'lock-site') lockSiteImmediately();
+    else if (act === 'refresh-qbank') loadQuestionBankFromSheet(true);
+    else if (act === 'go-home') { S.screen = 'tabs'; render(); }
     else if (act === 'main-tab') { S.mainTab = btn.getAttribute('data-tab'); S.screen = 'tabs'; render(); }
     else if (act === 'open-acct') openAccountModal(btn.getAttribute('data-mode'), '');
     else if (act === 'auth-tab') openAccountModal(btn.getAttribute('data-val'), '');
@@ -2550,6 +3353,7 @@
     else if (act === 'start-session') startSession(null, null);
     else if (act === 'set-learn-layout') { S.learnLayout = btn.getAttribute('data-val'); render(); }
     else if (act === 'pick-opt') toggleOption(Number(btn.getAttribute('data-opt')));
+    else if (act === 'clear-picks') clearCurrentPicks();
     else if (act === 'nav-prev') navigateQuestion(S.session.idx - 1);
     else if (act === 'nav-next') navigateQuestion(S.session.idx + 1);
     else if (act === 'nav-jump') navigateQuestion(Number(btn.getAttribute('data-idx')));
@@ -2588,12 +3392,17 @@
   });
 
   document.addEventListener('submit', function(ev) {
-    if (ev.target && ev.target.id === 'cloudAuthForm') handleCloudAuthSubmit(ev);
+    if (!ev.target) return;
+    if (ev.target.id === 'accessGateForm') handleAccessGateSubmit(ev);
+    else if (S.unlocked && ev.target.id === 'cloudAuthForm') handleCloudAuthSubmit(ev);
   });
 
   document.addEventListener('change', function(ev) {
     var t = ev.target;
     if (!t) return;
+    if (t.id === 'gateKeepChk') { S.gateKeep = t.checked; return; }
+    if (!S.unlocked) return;
+
     if (t.id === 'customCntInput') { S.preset = 'custom'; S.customCount = Number(t.value) || 1; render(); }
     else if (t.id === 'revChSelect') { S.revChFilter = t.value; render(); }
     else if (t.id === 'unrecChSelect') { S.unrecChFilter = t.value; render(); }
@@ -2619,6 +3428,7 @@
   });
 
   document.addEventListener('keydown', function(ev) {
+    if (!S.unlocked) return;
     if ((S.screen !== 'quiz' && S.screen !== 'learn') || !S.session) return;
     if (document.getElementById('modalBg').classList.contains('show')) return;
     var tag = document.activeElement ? document.activeElement.tagName : '';
@@ -2626,9 +3436,12 @@
 
     var sess = S.session;
     var cur = sess.entries[sess.idx];
-    if (ev.key >= '1' && ev.key <= '8' && S.screen === 'quiz') {
+    if (ev.key >= '1' && ev.key <= '9' && S.screen === 'quiz') {
       var idx = Number(ev.key) - 1;
       if (cur.opts[idx]) toggleOption(cur.opts[idx].id);
+    } else if ((ev.key === 'f' || ev.key === 'F') && S.screen === 'quiz') {
+      cur.manualStar = !cur.manualStar;
+      render();
     } else if (ev.key === 'ArrowLeft' && sess.idx > 0) {
       navigateQuestion(sess.idx - 1);
     } else if (ev.key === 'ArrowRight' && sess.idx < sess.entries.length - 1) {
@@ -2640,9 +3453,12 @@
 
   render();
 
-  /* 기존 로그인 세션이 남아 있는 경우 시작 시 클라우드 최신 데이터 자동 동기화 */
-  if (S.user && S.user.userId && S.user.pwHash) {
-    pullLatestFromCloud(true);
+  /* 기존 기기에 유효한 엑세스 토큰이 저장되어 자동 통과된 경우에만 문제은행 시트 & 계정 동기화 실행 */
+  if (S.unlocked) {
+    loadQuestionBankFromSheet(false);
+    if (S.user && S.user.userId && S.user.pwHash) {
+      pullLatestFromCloud(true);
+    }
   }
 })();
 </script>
