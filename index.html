@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PATHOLOGY BOARD CBT · 대한민국 병리과 전문의시험 기출문제은행</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --txt: #0f172a;
+    --sub: #334155;
+    --mut: #64748b;
+    --pri: #4f46e5;
+    --pri-dark: #4338ca;
+    --pri-bg: #eef2ff;
+    --pri-bd: #818cf8;
+    --ok: #059669;
+    --ok-bg: #ecfdf5;
+    --ok-bd: #34d399;
+    --err: #e11d48;
+    --err-bg: #fff1f2;
+    --err-bd: #fda4af;
+    --warn-bg: #fef3c7;
+    --warn-bd: #f59e0b;
+    --warn-txt: #92400e;
+    --bm: #db2777;
+    --bm-bg: #fdf2f8;
+    --bm-bd: #f472b6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    font-size: 14px;
+    line-height: 1.56;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; color: inherit; }
+  button:disabled { cursor: not-allowed; opacity: 0.48; }
+  #errBanner {
+    display: none;
+    background: #be123c;
+    color: #ffffff;
+    padding: 10px 16px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  /* 상단 고정 헤더 & 메인 탭 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  .top-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    text-align: left;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4f46e5, #312e81);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .main-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 2px 0;
+  }
+  .tab-btn {
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 12.8px;
+    font-weight: 800;
+    background: #f1f5f9;
+    color: var(--mut);
+    white-space: nowrap;
+    transition: all 0.12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn.on {
+    background: var(--pri);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+  }
+  .acct-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* 메인 레이아웃 */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 16px 16px 64px; }
+  .grid-setup { display: grid; grid-template-columns: 1.28fr 1fr; gap: 16px; align-items: start; }
+  .grid-quiz { display: grid; grid-template-columns: 1fr 318px; gap: 16px; align-items: start; }
+  @media (max-width: 960px) {
+    .grid-setup, .grid-quiz { grid-template-columns: 1fr; }
+  }
+
+  /* 카드 & 유틸 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  .pad { padding: 15px; }
+  .card-hd {
+    padding: 12px 15px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sec-title { margin: 0; font-size: 14.5px; font-weight: 900; }
+  .sec-sub { margin: 2px 0 0; font-size: 12px; color: var(--mut); }
+  .stack { display: flex; flex-direction: column; gap: 13px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+  /* 배지 & 버튼 */
+  .bdg {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2.5px 8.5px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .b-pri { background: var(--pri-bg); color: var(--pri-dark); border: 1px solid #c7d2fe; }
+  .b-solid { background: var(--pri); color: #fff; }
+  .b-dark { background: #0f172a; color: #fff; }
+  .b-mut { background: #f1f5f9; color: var(--mut); border: 1px solid var(--line); }
+  .b-req { background: #ffe4e6; color: #be123c; border: 1px solid var(--err-bd); }
+  .b-warn { background: var(--warn-bg); color: var(--warn-txt); border: 1px solid var(--warn-bd); }
+  .b-ok { background: var(--ok-bg); color: #065f46; border: 1px solid var(--ok-bd); }
+  .b-bm { background: var(--bm-bg); color: #9d174d; border: 1px solid var(--bm-bd); }
+
+  .pill {
+    padding: 7.5px 12px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line-strong);
+    background: #fff;
+    color: var(--sub);
+    font-size: 12.4px;
+    font-weight: 800;
+    transition: all 0.1s;
+  }
+  .pill.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .pill.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .pill.err { background: var(--err); border-color: var(--err); color: #fff; }
+  .pill.bm { background: var(--bm); border-color: var(--bm); color: #fff; }
+
+  .sbtn {
+    padding: 5.5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--sub);
+  }
+  .sbtn.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+
+  /* 학습/채점 모드 카드 3종 */
+  .mode-card {
+    width: 100%;
+    padding: 12px 13px;
+    border-radius: 12px;
+    border: 2px solid var(--line);
+    background: #fff;
+    text-align: left;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    transition: all 0.12s;
+  }
+  .mode-card.on {
+    border-color: var(--pri);
+    background: var(--pri-bg);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+  }
+  .mode-dot {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 2px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    color: transparent;
+    background: #fff;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .mode-card.on .mode-dot { background: var(--pri); border-color: var(--pri); color: #fff; }
+
+  /* 6권 33개 단원 아코디언 & 체크박스 */
+  .vol-block { border-bottom: 1px solid var(--line); }
+  .vol-block:last-child { border-bottom: none; }
+  .vol-hd {
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fff;
+  }
+  .vol-hd.has-sel { background: #f5f7ff; }
+  .vol-toggle {
+    flex: 1;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  .ch-grid {
+    padding: 8px 15px 13px;
+    background: #f8fafc;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 7px;
+  }
+  .ch-item {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    text-align: left;
+  }
+  .ch-item.on {
+    background: var(--pri-bg);
+    border-color: var(--pri);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.13);
+    color: #1e1b4b;
+  }
+  .ch-item.off { background: #f1f5f9; color: #94a3b8; }
+  .chk-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    color: transparent;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .ch-item.on .chk-box { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .ch-label { font-size: 12.2px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .opt-toggle {
+    padding: 8.5px 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+  }
+  .opt-toggle.on { background: var(--pri-bg); border-color: var(--pri); color: #1e1b4b; }
+
+  .cta-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--pri);
+    color: #fff;
+    font-weight: 900;
+    font-size: 14.5px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  }
+  .num-input {
+    width: 74px;
+    padding: 6.5px 8px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line-strong);
+    text-align: center;
+    font-weight: 800;
+  }
+  .sel-input {
+    padding: 7.5px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line-strong);
+    background: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--txt);
+  }
+  .txt-input {
+    width: 100%;
+    padding: 9.5px 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line-strong);
+    font-size: 13px;
+    outline: none;
+  }
+  .txt-input:focus { border-color: var(--pri); }
+
+  /* 문제 지문 & 선지 */
+  .q-stem { font-size: 15.5px; font-weight: 800; line-height: 1.58; margin: 2px 0 13px; color: var(--txt); }
+  .choice-list { display: flex; flex-direction: column; gap: 8px; }
+  .choice-btn {
+    width: 100%;
+    padding: 10.5px 12px;
+    border-radius: 11px;
+    border: 2px solid var(--line);
+    background: #fff;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .choice-btn.sel { background: var(--pri-bg); border-color: var(--pri); font-weight: 700; color: #1e1b4b; }
+  .choice-btn.ok { background: var(--ok-bg); border-color: var(--ok); font-weight: 800; color: #064e3b; }
+  .choice-btn.ng { background: var(--err-bg); border-color: #fb7185; font-weight: 700; color: #881337; }
+  .choice-num {
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    border: 1px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .choice-btn.sel .choice-num { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .choice-btn.ok .choice-num { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .choice-btn.ng .choice-num { background: var(--err); border-color: var(--err); color: #fff; }
+
+  .act-tog {
+    padding: 5.5px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line-strong);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--sub);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .act-tog.star { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-txt); }
+  .act-tog.bm { background: var(--bm-bg); border-color: var(--bm-bd); color: #9d174d; }
+
+  /* 우측 전체 문항 번호판 */
+  .nav-panel { position: sticky; top: 76px; }
+  .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .q-cell {
+    height: 38px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line-strong);
+    background: #fff;
+    color: var(--sub);
+    font-size: 11.8px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .q-cell.done { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+  .q-cell.hold { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .q-cell.res-ok { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+  .q-cell.res-ng { background: var(--err-bg); border-color: var(--err); color: #9f1239; }
+  .q-cell.unres { background: #fff7ed; border-style: dashed; border-color: #f97316; color: #c2410c; }
+  .q-cell.curr { outline: 2.5px solid #0f172a; outline-offset: 1px; font-weight: 900; }
+  .bm-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ec4899;
+    box-shadow: 0 0 0 1.5px #fff;
+  }
+
+  /* 정답 박스 · 해설 · 개념표 · Google Drive 원본 도판 */
+  .ans-banner {
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: var(--ok-bg);
+    border: 1.5px solid var(--ok-bd);
+    border-left: 5px solid var(--ok);
+    color: #064e3b;
+    font-weight: 900;
+    font-size: 14.5px;
+  }
+  .exp-wrap {
+    margin-top: 14px;
+    border-radius: 13px;
+    border: 1.5px solid var(--line-strong);
+    overflow: hidden;
+    background: #fff;
+  }
+  .exp-top {
+    padding: 10px 15px;
+    color: #fff;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .exp-top.ok { background: var(--ok); }
+  .exp-top.ng { background: var(--err); }
+  .wrong-bar {
+    padding: 9px 15px;
+    background: #fff1f2;
+    border-bottom: 1px solid #fecdd3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .concept-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    font-size: 12.7px;
+  }
+  .ctbl { width: 100%; border-collapse: collapse; background: #fff; font-size: 12px; margin-top: 6px; }
+  .ctbl th { background: #1e293b; color: #fff; text-align: left; padding: 6.5px 9px; font-weight: 800; }
+  .ctbl td { padding: 6.5px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+  .plate-card {
+    border: 1.5px solid #c7d2fe;
+    background: #f8faff;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .plate-hd {
+    padding: 8px 13px;
+    background: #e0e7ff;
+    color: #1e1b4b;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .plate-body { padding: 11px; background: #ffffff; }
+  .img-err {
+    display: none;
+    padding: 12px;
+    border-radius: 8px;
+    background: #fff1f2;
+    border: 1px dashed #fda4af;
+    color: #9f1239;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  details.raw-box { border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; font-size: 12.3px; }
+  details.raw-box summary { padding: 8.5px 12px; cursor: pointer; font-weight: 800; color: var(--sub); }
+  details.raw-box .raw-body { padding: 9.5px 12px; border-top: 1px solid var(--line); background: #fff; color: var(--sub); }
+
+  .unres-card { border: 2px solid #fdba74; background: #fffdf9; }
+
+  /* 파트별 학습통계 프로그레스 바 */
+  .prog-track { width: 100%; height: 9px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .prog-bar { height: 100%; border-radius: 999px; background: var(--pri); transition: width 0.2s; }
+
+  /* 커스텀 모달 & 토스트 */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-box {
+    background: #fff;
+    width: 100%;
+    max-width: 490px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 100;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    display: none;
+    max-width: 350px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+  }
+</style>
+</head>
+<body>
+<div id="errBanner"></div>
+<div id="app">
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark">P</span><span>PATHOLOGY BOARD CBT · 병리전문의 기출문제은행</span></div>
+      <span class="bdg b-pri">초기화 중...</span>
+    </div>
+  </header>
+  <main class="wrap"><div class="card pad">병리전문의 기출문제은행 데이터를 불러오고 있습니다...</div></main>
+</div>
+
+<div id="modalBg" class="modal-bg"><div id="modalBox" class="modal-box"></div></div>
+<div id="toast" class="toast"></div>
+<input id="jsonImportInput" type="file" accept=".json,application/json" style="display:none">
+
+<script>
+(function() {
+  "use strict";
+
+  /* =========================================================
+     1. 기본 내장 다중 사용자 클라우드 계정 · 오답노트 동기화 서버 상수
+     ========================================================= */
+  var SYNC_URL = "https://script.google.com/macros/s/AKfycbwNKayb235SHJq4pRzb-qi04O4sEkY2N9JrCLrB1Wl383X3lOuetvx5HR883mN2ynnPwQ/exec";
+
+  /* 아이패드 샌드박스 글로벌 에러 표시 가드 */
+  window.onerror = function(msg, src, line) {
+    var el = document.getElementById('errBanner');
+    if (el) {
+      el.style.display = 'block';
+      el.textContent = '실행 오류 감지: ' + msg + ' (Line ' + line + ')';
+    }
+  };
+
+  /* 안전한 스토리지 래퍼 (샌드박스 보안 예외 시 메모리 폴백) */
+  var memStore = {};
+  function safeGet(key, fallbackVal) {
+    var raw = null;
+    try {
+      var ls = window['local' + 'Storage'];
+      raw = ls ? ls.getItem(key) : (Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null);
+    } catch (e) {
+      raw = Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+    }
+    if (!raw) return fallbackVal;
+    try { return JSON.parse(raw); } catch (e2) { return fallbackVal; }
+  }
+
+  function safeSet(key, val) {
+    var str = JSON.stringify(val);
+    memStore[key] = str;
+    try {
+      var ls = window['local' + 'Storage'];
+      if (ls) ls.setItem(key, str);
+    } catch (e) {}
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function nl2brEsc(v) {
+    return esc(v).replace(/\n/g, '<br>');
+  }
+
+  /* =========================================================
+     2. 순수 JS SHA-256 해시 함수 (crypto.subtle 미사용 · 모든 기기 동일 해시)
+     ========================================================= */
+  function utf8Bytes(str) {
+    var bytes = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code < 0x80) {
+        bytes.push(code);
+      } else if (code < 0x800) {
+        bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else if (code < 0xd800 || code >= 0xe000) {
+        bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      } else {
+        i++;
+        code = 0x10000 + (((code & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+        bytes.push(
+          0xf0 | (code >> 18),
+          0x80 | ((code >> 12) & 0x3f),
+          0x80 | ((code >> 6) & 0x3f),
+          0x80 | (code & 0x3f)
+        );
+      }
+    }
+    return bytes;
+  }
+
+  function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256(str) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    var H = [
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ];
+    var msg = utf8Bytes(String(str));
+    var bitLen = msg.length * 8;
+    msg.push(0x80);
+    while ((msg.length % 64) !== 56) msg.push(0);
+    var hi = Math.floor(bitLen / 0x100000000);
+    var lo = bitLen >>> 0;
+    msg.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+    msg.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+
+    var W = new Array(64);
+    for (var offset = 0; offset < msg.length; offset += 64) {
+      for (var i = 0; i < 16; i++) {
+        var j = offset + i * 4;
+        W[i] = ((msg[j] << 24) | (msg[j + 1] << 16) | (msg[j + 2] << 8) | msg[j + 3]) >>> 0;
+      }
+      for (var t = 16; t < 64; t++) {
+        var s0 = (rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3)) >>> 0;
+        var s1 = (rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10)) >>> 0;
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (var r = 0; r < 64; r++) {
+        var S1 = (rotr(6, e) ^ rotr(11, e) ^ rotr(25, e)) >>> 0;
+        var ch = ((e & f) ^ ((~e) & g)) >>> 0;
+        var temp1 = (h + S1 + ch + K[r] + W[r]) >>> 0;
+        var S0 = (rotr(2, a) ^ rotr(13, a) ^ rotr(22, a)) >>> 0;
+        var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e;
+        e = (d + temp1) >>> 0;
+        d = c; c = b; b = a;
+        a = (temp1 + temp2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var hex = '';
+    for (var k = 0; k < 8; k++) {
+      hex += ('00000000' + H[k].toString(16)).slice(-8);
+    }
+    return hex;
+  }
+
+  function makePwHash(userId, rawPw) {
+    return sha256('PATHOLOGY_BOARD_CBT_V1::' + String(userId || '').trim().toLowerCase() + '::' + String(rawPw || ''));
+  }
+
+  /* =========================================================
+     3. Google Drive 실제 원본 도판 이미지 로더 (3단계 폴백)
+     ========================================================= */
+  window.__onDriveImgErr = function(imgEl) {
+    if (!imgEl) return;
+    var id = imgEl.getAttribute('data-id');
+    var step = imgEl.getAttribute('data-step') || '1';
+    if (step === '1') {
+      imgEl.setAttribute('data-step', '2');
+      imgEl.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w2000';
+    } else if (step === '2') {
+      imgEl.setAttribute('data-step', '3');
+      imgEl.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(id);
+    } else {
+      imgEl.style.display = 'none';
+      if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'block';
+    }
+  };
+
+  function renderDriveImg(imgObj) {
+    if (!imgObj || !imgObj.id) return '';
+    var fid = String(imgObj.id).trim();
+    var cap = imgObj.label || '원본 도판';
+    var src1 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w2000';
+    var openUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view';
+    return '<div class="plate-card">'
+      + '<div class="plate-hd"><span>🖼️ ' + esc(cap) + '</span></div>'
+      + '<div class="plate-body">'
+      + '<img src="' + esc(src1) + '" alt="' + esc(cap) + '" referrerpolicy="no-referrer" loading="lazy" '
+      + 'data-id="' + esc(fid) + '" data-step="1" onerror="window.__onDriveImgErr(this)" '
+      + 'style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:8px;border:1px solid #e2e8f0;background:#fff;">'
+      + '<div class="img-err">구글 드라이브 원본 이미지를 불러오지 못했습니다. '
+      + '<a href="' + esc(openUrl) + '" target="_blank" rel="noopener noreferrer" style="color:#4f46e5;text-decoration:underline">새 탭에서 원본 도판 열기 ↗</a></div>'
+      + '</div></div>';
+  }
+
+  function renderImgList(arr) {
+    if (!arr || !arr.length) return '';
+    var out = '';
+    for (var i = 0; i < arr.length; i++) out += renderDriveImg(arr[i]);
+    return out;
+  }
+
+  /* =========================================================
+     4. 6권 대분류 · 33개 세부 단원 목차
+     ========================================================= */
+  var VOLUMES = [
+    { vol: 1, title: '제1권 병리학 총론', chapters: [
+      { id: 'ch01', title: 'Ch 01 세포와 유전체 (Q0001-Q0018)' },
+      { id: 'ch02', title: 'Ch 02 세포 손상과 적응' },
+      { id: 'ch03', title: 'Ch 03 염증과 조직 수복' },
+      { id: 'ch04', title: 'Ch 04 혈류 장애·혈전·쇼크' },
+      { id: 'ch05', title: 'Ch 05 유전질환' },
+      { id: 'ch06', title: 'Ch 06 면역질환' },
+      { id: 'ch07', title: 'Ch 07 종양' },
+      { id: 'ch08', title: 'Ch 08 감염질환' },
+      { id: 'ch09', title: 'Ch 09 환경·영양질환' },
+      { id: 'ch10', title: 'Ch 10 영유아·소아질환' },
+      { id: 'ch11_prac', title: '실무 질 관리·교육·행정' }
+    ]},
+    { vol: 2, title: '제2권 장기별 병리학 I', chapters: [
+      { id: 'ch11', title: 'Ch 11 혈관' },
+      { id: 'ch12', title: 'Ch 12 심장' },
+      { id: 'ch13', title: 'Ch 13 백혈구·림프절·비장·흉선' },
+      { id: 'ch14', title: 'Ch 14 적혈구·출혈성 질환' },
+      { id: 'ch15', title: 'Ch 15 폐' },
+      { id: 'ch16', title: 'Ch 16 두경부' },
+      { id: 'ch17', title: 'Ch 17 위장관' },
+      { id: 'ch18', title: 'Ch 18 간·담도' },
+      { id: 'ch19', title: 'Ch 19 췌장' }
+    ]},
+    { vol: 3, title: '제3권 장기별 병리학 II', chapters: [
+      { id: 'ch20', title: 'Ch 20 신장' },
+      { id: 'ch21', title: 'Ch 21 하부요로·남성생식기' },
+      { id: 'ch22', title: 'Ch 22 여성생식기' },
+      { id: 'ch23', title: 'Ch 23 유방' },
+      { id: 'ch24', title: 'Ch 24 내분비계' },
+      { id: 'ch25', title: 'Ch 25 피부' }
+    ]},
+    { vol: 4, title: '제4권 장기별 병리학 III', chapters: [
+      { id: 'ch26', title: 'Ch 26 골·관절·연부조직' },
+      { id: 'ch27', title: 'Ch 27 말초신경·골격근' },
+      { id: 'ch28', title: 'Ch 28 중추신경계' },
+      { id: 'ch29', title: 'Ch 29 눈' }
+    ]},
+    { vol: 5, title: '제5권 세포병리', chapters: [
+      { id: 'cy01', title: '세포 01 부인과 세포병리' },
+      { id: 'cy02', title: '세포 02 비부인과 세포병리' }
+    ]},
+    { vol: 6, title: '제6권 법의학', chapters: [
+      { id: 'fm01', title: '법의학' }
+    ]}
+  ];
+
+  var CHAPTER_MAP = {};
+  var ALL_CHAPTERS = [];
+  for (var vi = 0; vi < VOLUMES.length; vi++) {
+    var vObj = VOLUMES[vi];
+    for (var ci = 0; ci < vObj.chapters.length; ci++) {
+      var chInfo = {
+        id: vObj.chapters[ci].id,
+        title: vObj.chapters[ci].title,
+        vol: vObj.vol,
+        volTitle: vObj.title
+      };
+      CHAPTER_MAP[chInfo.id] = chInfo;
+      ALL_CHAPTERS.push(chInfo);
+    }
+  }
+
+  /* =========================================================
+     5. 탑재 데이터: 제1권 Ch 01. 세포와 유전체 (완성형 16 + 미복원 2 = 18문항)
+     ========================================================= */
+  function makeCol7WithOrig(origId) {
+    var list = [
+      { id: 1, text: 'Collagen type I', restored: true },
+      { id: 2, text: 'Collagen type II', restored: true },
+      { id: 3, text: 'Collagen type III', restored: true },
+      { id: 4, text: 'Collagen type IV', restored: true },
+      { id: 5, text: 'Collagen type V', restored: true },
+      { id: 6, text: 'Collagen type VII', restored: true },
+      { id: 7, text: 'Collagen type X', restored: true }
+    ];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === origId) list[i].restored = false;
+    }
+    return list;
+  }
+
+  function makeEcm8Options() {
+    return [
+      { id: 1, text: 'Type I collagen', restored: false },
+      { id: 2, text: 'Type II collagen', restored: false },
+      { id: 3, text: 'Type III collagen', restored: false },
+      { id: 4, text: 'Type IV collagen', restored: false },
+      { id: 5, text: 'Fibrillin-1', restored: false },
+      { id: 6, text: 'Glycogen', restored: false },
+      { id: 7, text: 'Elastin', restored: true },
+      { id: 8, text: 'Mucopolysaccharide', restored: true }
+    ];
+  }
+
+  var ITEMS = [
+    {
+      id: 'Q0001', orderNum: 1, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2020-58, 2017-39', year: 2020, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: null,
+      stem: '염색질(chromatin)을 구성하는 뉴클레오솜(nucleosome) 사이의 linker DNA에 결합하여 염색질 구조를 안정화하는 히스톤(histone) 단백질은?',
+      options: [
+        { id: 1, text: 'Histone H1', restored: false },
+        { id: 2, text: 'Histone H2A', restored: false },
+        { id: 3, text: 'Histone H2B', restored: false },
+        { id: 4, text: 'Histone H3', restored: false },
+        { id: 5, text: 'Histone H4', restored: false }
+      ],
+      answers: [1],
+      explanation: 'Histone H1은 인접한 뉴클레오솜 사이의 짧은 연결 구간인 linker DNA에 결합하여 염색질이 고차원 구조로 응축·안정화되도록 돕는다. 반면 H2A, H2B, H3, H4(각 2개씩 총 8개)는 core histone octamer를 형성하며 약 150 bp(1.8회전)의 core DNA가 이를 감싼다.',
+      conceptText: '• Heterochromatin (비활성): 염색질 응축, 전사 억제 (DNA methylation 및 특정 히스톤 methylation 우세)\n• Euchromatin (활성): 염색질 풀림, 전사 활성 (Histone acetylation 시 전사 촉진)',
+      qImgs: [],
+      expImgs: [{ id: '135mI6t759EkfVTKHBw_FOAcFqkNQstfY', label: '1권 분책 4쪽 · Q0001 도판 (Nucleosome & Chromatin)' }],
+      rawText: '2020-58, 2017-39. Linker DNA에 결합하는 histone은? 가. H1 나. H2a 다. H2b 라. H3 마. H4 / 정답: 가'
+    },
+    {
+      id: 'Q0002', orderNum: 2, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2020-57, 2016-40', year: 2020, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: 'miRNA',
+      stem: '유전자 발현의 전사 후 억제(post-transcriptional silencing)에 관여하는 microRNA(miRNA)의 생합성 과정에서, 핵 내에 있던 pre-miRNA가 세포질로 이동한 후 이를 절단(trimming)하여 짧은 이중가닥 miRNA로 가공하는 효소는?',
+      options: [
+        { id: 1, text: 'Dicer', restored: false },
+        { id: 2, text: 'Histone acetyltransferase (HAT)', restored: false },
+        { id: 3, text: 'Histone deacetylase (HDAC)', restored: false },
+        { id: 4, text: 'RISC complex', restored: false },
+        { id: 5, text: 'RNA polymerase', restored: false }
+      ],
+      answers: [1],
+      explanation: '핵 내에서 전사된 pri-miRNA는 Drosha에 의해 pre-miRNA로 가공된 뒤 exportin 단백을 통해 세포질로 배출된다. 세포질에서 Dicer 효소가 pre-miRNA를 21~30 nt 길이의 짧은 이중가닥으로 절단하며, 이후 단일가닥으로 풀려 RISC 복합체와 결합해 표적 mRNA 침묵을 유도한다.',
+      conceptText: '• miRNA vs siRNA: 내인성 전사 후 억제 인자 vs 외부 도입 실험적 knockdown 활용\n• lncRNA (200 nt 이상): 염색질 변형 촉진, 전사인자 결합/억제 (예: XIST에 의한 생리적 X 염색체 불활성화)',
+      qImgs: [],
+      expImgs: [{ id: '1wzRkRko---VYcFIQHMK08_-k4D2kWij9', label: '1권 분책 6쪽 · 보충 자료 (miRNA 및 lncRNA 기전)' }],
+      rawText: '2020-57, 2016-40. 핵 내에 있던 pre-miRNA가 세포질로 나오면서 효소에 의해 처리된 후 miRNA가 된다. 필요한 효소는? / 정답: 가. DICER'
+    },
+    {
+      id: 'Q0003', orderNum: 3, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2011-45', year: 2011, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: 'miRNA-3UTR', relGroup: 'miRNA',
+      stem: 'MicroRNA(miRNA)에 관한 설명으로 옳은 것은?',
+      options: [
+        { id: 1, text: '단백질을 만들지 않는 RNA로서 길이가 20 kb 정도로 길다.', restored: false },
+        { id: 2, text: "Target mRNA의 3'-UTR에 결합해 해당 유전자의 발현을 억제한다.", restored: false },
+        { id: 3, text: '암 발생과 상관없다.', restored: false },
+        { id: 4, text: '한 개의 microRNA는 target mRNA와 1:1로 매칭한다.', restored: false },
+        { id: 5, text: '파라핀 블록으로 관련 연구가 불가능하다.', restored: false }
+      ],
+      answers: [2],
+      explanation: "성숙 단일가닥 miRNA는 RISC 복합체와 함께 표적 mRNA의 3'-UTR 내 seed sequence에 결합하여 mRNA 절단 또는 리보솜 번역 억제를 유도한다. 길이는 약 22 nt로 짧아 FFPE 파라핀 블록에서도 안정적으로 보존되어 연구 가능하며, 1개의 miRNA가 다수의 유전자를 조절하고 암 발생에도 깊이 관여한다.",
+      conceptText: '',
+      qImgs: [],
+      expImgs: [{ id: '1kc4yh7W8bQTWK8YrqJWOdSngrfKUME1D', label: '1권 분책 7쪽 · Q0003-Q0004 관련 개념 도판' }],
+      rawText: '2011-45. Micro RNA에 관해 옳은것은? 가~마 / 정답: 나'
+    },
+    {
+      id: 'Q0004', orderNum: 4, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2019-57', year: 2019, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: 'miRNA-3UTR', relGroup: 'miRNA',
+      stem: "단백질을 암호화하지 않는 짧은 비암호화 RNA로서, 표적 mRNA의 3'-비번역 부위(3'-UTR)에 결합하여 해당 유전자의 발현을 억제하는 것은?",
+      options: [
+        { id: 1, text: 'Messenger RNA (mRNA)', restored: true },
+        { id: 2, text: 'MicroRNA (miRNA)', restored: false },
+        { id: 3, text: 'Ribosomal RNA (rRNA)', restored: true },
+        { id: 4, text: 'Transfer RNA (tRNA)', restored: true },
+        { id: 5, text: 'Small nuclear RNA (snRNA)', restored: true }
+      ],
+      answers: [2],
+      explanation: "표적 mRNA의 3'-UTR에 위치한 seed sequence를 인식·결합하여 전사 후 유전자 침묵(post-transcriptional silencing)을 일으키는 짧은 비암호화 RNA는 microRNA(miRNA)이다.",
+      conceptText: '',
+      qImgs: [],
+      expImgs: [{ id: '1kc4yh7W8bQTWK8YrqJWOdSngrfKUME1D', label: '1권 분책 7쪽 · Q0003-Q0004 관련 개념 도판' }],
+      rawText: "2019-57. 단백질을 만들지 않는 RNA로서 target mRNA의 3'-UTR에 결합해 해당 유전자의 발현을 억제하는 것은? (답: miRNA)"
+    },
+    {
+      id: 'Q0005', orderNum: 5, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2016-29, 2009-43, 2006-72', year: 2016, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: null,
+      stem: '지방간(fatty liver)에서 중성지방(triglyceride)이 합성·축적되는 세포 내 소기관은?',
+      options: [
+        { id: 1, text: '골지체 (Golgi apparatus)', restored: false },
+        { id: 2, text: '미토콘드리아 (Mitochondria)', restored: false },
+        { id: 3, text: '내형질망 (Endoplasmic reticulum)', restored: false },
+        { id: 4, text: '용해소체 (Lysosome)', restored: false },
+        { id: 5, text: '리보솜 (Ribosome)', restored: false }
+      ],
+      answers: [3],
+      explanation: '내형질망(ER)은 세포막과 세포소기관을 구성하는 막단백질과 지질을 합성하는 소기관이며, 지방간에서 중성지방이 합성·축적되는 주된 장소이다.',
+      conceptText: '• Rough ER (조면내형질망): 리보솜 부착, 막단백질·분비단백질 번역 및 폴딩\n• Smooth ER (활면내형질망): 리보솜 없음, 스테로이드 호르몬·지질 합성(지방간 중성지방 축적), 약물/독소 CYP450 대사, 세포 내 Ca²⁺ 격리\n• Golgi apparatus (골지체): Cis(ER로 단백질 재활용) → Trans(당화 후 최종 목적지로 분류·배출)',
+      qImgs: [],
+      expImgs: [],
+      rawText: '2016-29, 2009-43, 2006-72. 지방간에서 지방이 축적되는 세포 소기관은? / 정답: 다. 내형질망'
+    },
+    {
+      id: 'Q0006', orderNum: 6, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2013-3', year: 2013, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: 'GPCR', relGroup: 'GPCR',
+      stem: 'G-단백질 결합 수용체(G-protein coupled receptor, GPCR)를 통한 세포 내 신호전달과 가장 관련이 깊은 물질은?',
+      options: [
+        { id: 1, text: 'cAMP', restored: false },
+        { id: 2, text: 'mTOR', restored: false },
+        { id: 3, text: 'MAP kinase', restored: false },
+        { id: 4, text: 'PI3 kinase', restored: false },
+        { id: 5, text: 'JAK/STAT3', restored: false }
+      ],
+      answers: [1],
+      explanation: '7회 막관통 구조를 가진 GPCR에 리간드가 결합하면 G-단백질의 GDP가 GTP로 치환되어 활성화되고, 하위에서 cAMP 생성 및 IP₃/Ca²⁺ 경로를 통해 신호를 전달한다.',
+      conceptText: '• RTK (insulin, EGF, PDGF 등): RAS/MAPK 및 PI3K/AKT/mTOR 활성화\n• Non-receptor TK 연관 수용체 (사이토카인 등): JAK/STAT 활성화\n• GPCR (히스타민, 케모카인, 에피네프린 등): cAMP 및 IP₃/Ca²⁺ 경로\n• Frizzled 수용체: Wnt 결합 시 β-catenin 안정화 및 전사 활성화',
+      qImgs: [],
+      expImgs: [{ id: '1TU7yoN9ZyCagyeECIVrdqz6SKCqnIiRA', label: '1권 분책 8쪽 · Q0006-Q0007 관련 개념 도판' }],
+      rawText: '2013-3. G-protein의 신호전달과 관련된 것 / 정답: 가. cAMP'
+    },
+    {
+      id: 'Q0007', orderNum: 7, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2018-3', year: 2018, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: 'GPCR', relGroup: 'GPCR',
+      stem: '히스타민(histamine)은 G-단백질 결합 수용체(G-protein coupled receptor)에 결합하여 작용한다. 이후 작동하는 세포 내 신호전달 경로는?',
+      options: [
+        { id: 1, text: 'p53 pathway', restored: false },
+        { id: 2, text: 'cAMP pathway', restored: false },
+        { id: 3, text: 'JAK/STAT pathway', restored: false },
+        { id: 4, text: 'PI3K pathway', restored: false },
+        { id: 5, text: 'MAPK pathway', restored: false }
+      ],
+      answers: [2],
+      explanation: '히스타민, 케모카인 등의 리간드가 GPCR에 결합하면 G-단백질 활성화를 거쳐 cAMP pathway(및 IP₃/Ca²⁺ 경로)가 작동한다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [{ id: '1TU7yoN9ZyCagyeECIVrdqz6SKCqnIiRA', label: '1권 분책 8쪽 · Q0006-Q0007 관련 개념 도판' }],
+      rawText: '2018-3. Histamine 은 G protein coupled receptor 에 작용한다. 이후 cellular signaling은? / 정답: 나. cAMP pathway'
+    },
+    {
+      id: 'Q0008', orderNum: 8, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2022-36, 2017-1', year: 2022, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: null,
+      stem: '4가지 수용체 아형(ERBB family)이 존재하며, 대식세포, 침샘 세포, 각질형성세포(keratinocyte) 등에서 생성되어 각질형성세포의 이동 및 육아조직 형성을 촉진하고, 수용체 표적치료제가 폐암·유방암 등의 치료에 이용되는 성장인자는?',
+      options: [
+        { id: 1, text: 'EGF', restored: false },
+        { id: 2, text: 'TGF-α', restored: false },
+        { id: 3, text: 'HGF', restored: false },
+        { id: 4, text: 'VEGF', restored: false },
+        { id: 5, text: 'PDGF', restored: false }
+      ],
+      answers: [1],
+      explanation: 'EGF(Epidermal growth factor)는 활성 대식세포, 침샘, 각질형성세포 등에서 분비되어 각질형성세포·섬유모세포 증식, 각질형성세포 이동, 육아조직 형성을 촉진한다. 수용체인 ERBB family(EGFR/ERBB1~ERBB4)는 폐선암(EGFR TKI) 및 유방암(HER2) 표적치료의 핵심 표적이다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [{ id: '1XwcvQI5d9eJmU78yJpGga3C3X_8aRrwf', label: '1권 분책 10쪽 · Q0008 도판 (Growth Factors 비교표)' }],
+      rawText: '2022-36, 2017-1. 4가지 수용체 Growth Factor 아형이 있으며 대식세포 침샘 세포 keratinocyte로부터 생산... / 정답: 가. EGF'
+    },
+    {
+      id: 'Q0009', orderNum: 9, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2011-2', year: 2011, isUnrecovered: false, isRType: true, requiredCount: 3,
+      isOutOfDate: false, dupGroup: null, relGroup: null,
+      stem: '세포외기질(extracellular matrix, ECM)을 이루는 3가지 주요 거대분자 구성 요소(macromolecular components)를 모두 고르시오. [정답 3개 선택]',
+      options: [
+        { id: 1, text: 'Fibrous structural proteins (collagen, elastin)', restored: false },
+        { id: 2, text: 'Water-hydrated gels (proteoglycan, hyaluronan)', restored: false },
+        { id: 3, text: 'Adhesive glycoproteins (fibronectin, laminin)', restored: false },
+        { id: 4, text: 'Phospholipid bilayer', restored: true },
+        { id: 5, text: 'Intermediate filaments (cytokeratin, vimentin)', restored: true },
+        { id: 6, text: 'Nuclear lamins', restored: true }
+      ],
+      answers: [1, 2, 3],
+      explanation: '세포외기질(ECM)의 3대 거대분자 구성 요소는 ① 인장 강도와 탄성을 부여하는 섬유성 구조 단백질(collagen, elastin), ② 압박 저항성과 윤활 작용을 제공하는 수화 젤(proteoglycan, hyaluronan), ③ 구성 요소 간 및 세포(integrin)와의 연결을 매개하는 접착 당단백질(fibronectin, laminin)이다. 한편 기출 수정 답안에 병기된 ECM의 2가지 존재 형태(types)는 ① 기저막(Basement membrane: Type IV collagen, laminin, proteoglycan)과 ② 간질 기질(Interstitial matrix: Fibrillar collagen, elastin, hyaluronan)이다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [
+        { id: '11-HQAelU5wCXGT61b0iKqGXc4r37pKjx', label: '1권 분책 11쪽 · Q0009 도판 (ECM 구성 성분)' },
+        { id: '18fQlcndA-9tqngMl9JLJ_DRV8-xE5bIN', label: '1권 분책 12쪽 · 보충 자료 (Basement membrane vs Interstitial matrix)' }
+      ],
+      rawText: '2011-2. 세포외 기질(extracellular matrix)의 구성 요소 두 가지를 쓰시오. 수정 답: Basement membrane, Interstitial matrix / 정답: Fibrous structural proteins, Water-hydrated gels, Adhesive glycoproteins'
+    },
+    {
+      id: 'Q0010', orderNum: 10, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2010-3', year: 2010, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: 'Collagen',
+      stem: '다음 중 원섬유를 형성하지 않는 비섬유성 아교질(non-fibrillar collagen)에 해당하는 것은?',
+      options: [
+        { id: 1, text: 'Collagen type I', restored: false },
+        { id: 2, text: 'Collagen type II', restored: false },
+        { id: 3, text: 'Collagen type III', restored: false },
+        { id: 4, text: 'Collagen type IV', restored: false },
+        { id: 5, text: 'Collagen type V', restored: false }
+      ],
+      answers: [4],
+      explanation: 'Collagen type I, II, III, V, XI은 섬유성 아교질(fibrillar collagen)이며, Collagen type IV는 비섬유성(non-fibrillar) 판상 그물망(sheet-like meshwork)을 형성해 기저막(basement membrane)의 주된 골격을 이룬다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '1권 분책 13쪽 · Q0010 도판 (Characteristics of Collagen)' }],
+      rawText: '2010-3. Nonfibrillary collagen type? 가. Collagen I ~ 마. Collagen V / 정답: IV'
+    },
+    {
+      id: 'Q0011', orderNum: 11, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '분책 14쪽', year: 0, isUnrecovered: true,
+      stem: 'Collagen type 고르는 문제',
+      answerText: 'Type II',
+      explanation: '연골(cartilage), 추간판(intervertebral disc), 유리체(vitreous)의 주성분인 섬유성 아교질(Type II collagen) 관련 기출 묶음 항목으로, COL2A1 결함 시 achondrogenesis type II 및 spondyloepiphyseal dysplasia와 연관된다.',
+      qImgs: [],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }]
+    },
+    {
+      id: 'Q0012', orderNum: 12, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2014-R7', year: 2014, isUnrecovered: false, isRType: true, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: 'Collagen',
+      stem: '연골(cartilage), 추간판(intervertebral disc), 안구 유리체(vitreous)에 분포하며 제2형 연골무발생증(achondrogenesis type II), 척추골단형성이상 증후군(spondyloepiphyseal dysplasia syndrome)과 관련되는 아교질을 고르시오. [정답 1개 선택]',
+      options: makeCol7WithOrig(2),
+      answers: [2],
+      explanation: '유리연골·탄력연골, 추간판, 유리체의 주성분으로 간헐적 압력에 저항하는 섬유성 아교질은 Collagen type II이며, 이상 시 achondrogenesis type II 등을 유발한다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }],
+      rawText: '2014-R7. Cartilage, intervertebral disk, vitreous에 있고 Achondrogenesis type II, spondyloepiphysea dysplasia syndrome과 관련 / 정답: Type II'
+    },
+    {
+      id: 'Q0013', orderNum: 13, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '분책 14쪽', year: 0, isUnrecovered: true,
+      stem: 'Collagen type 고르는 문제',
+      answerText: 'Type IV',
+      explanation: '기저막(basement membrane)을 구성하는 비섬유성(non-fibrillar) 아교질인 Type IV collagen 관련 기출 항목이다. Goodpasture 증후군의 표적 항원(α3 chain)이자 Alport 증후군의 원인 유전자이며, 유방 microglandular adenosis(MGA)에서는 기저막의 collagen type IV가 양성(+)으로 보존된다.',
+      qImgs: [],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }]
+    },
+    {
+      id: 'Q0014', orderNum: 14, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2014-R8', year: 2014, isUnrecovered: false, isRType: true, requiredCount: 1,
+      isOutOfDate: false, dupGroup: 'BM-Col', relGroup: 'Collagen',
+      stem: '라미닌(laminin)과 함께 기저막(basement membrane)의 비섬유성 그물망(meshwork) 구조를 만드는 아교질을 고르시오. [정답 1개 선택]',
+      options: makeCol7WithOrig(4),
+      answers: [4],
+      explanation: '기저막(basement membrane)은 비섬유성 아교질인 Collagen type IV와 접착 당단백질인 laminin, proteoglycan으로 구성된다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [
+        { id: '18fQlcndA-9tqngMl9JLJ_DRV8-xE5bIN', label: '1권 분책 12쪽 · 보충 자료 (기저막 구성)' },
+        { id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }
+      ],
+      rawText: '2014-R8. laminin과 함께 basement membrane을 만드는 것 / 정답: Type IV'
+    },
+    {
+      id: 'Q0015', orderNum: 15, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2020-7', year: 2020, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: false, dupGroup: 'BM-Col', relGroup: 'Collagen',
+      stem: '기저막(basement membrane)을 구성하는 주된 아교질(collagen)의 종류는?',
+      options: [
+        { id: 1, text: 'Collagen type I', restored: true },
+        { id: 2, text: 'Collagen type II', restored: true },
+        { id: 3, text: 'Collagen type III', restored: true },
+        { id: 4, text: 'Collagen type IV', restored: false },
+        { id: 5, text: 'Collagen type V', restored: true }
+      ],
+      answers: [4],
+      explanation: 'Collagen type IV는 비섬유성 판상 그물망을 형성하여 상피 및 혈관 기저막의 핵심 골격을 이룬다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [{ id: '1isrOWpqb5bY0nJSDDUCMwiPBzacq8Qfy', label: '참조 도판 (1권 13쪽 Q0010 · Characteristics of Collagen)' }],
+      rawText: '2020-7. basement membrane을 구성하는 collagen의 종류 / 정답: Type IV'
+    },
+    {
+      id: 'Q0016', orderNum: 16, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2017-R-2', year: 2017, isUnrecovered: false, isRType: true, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: 'ECM-Dz',
+      stem: '혈뇨, 청력 저하(신경성 난청), 수정체 탈구(lens dislocation)를 보이는 소아 환자이다. 외할아버지도 신기능 저하의 병력이 있을 때, 이 질환에서 문제가 되는 물질을 고르시오. [정답 1개 선택]',
+      options: makeEcm8Options(),
+      answers: [4],
+      explanation: '진행성 혈뇨·신부전, 신경성 난청, 안구 이상(수정체 탈구, 후방 백내장 등)과 모계 신질환 가족력(85% X-염색체 연관 유전)을 보이는 Alport 증후군이다. 기저막을 이루는 Type IV collagen 돌연변이로 발생하며, 전자현미경(EM)상 사구체 기저막 치밀판(lamina densa)의 불규칙한 비박화·분열·층상화("basket-weave" pattern)가 특징적이다.',
+      conceptText: '• Alport syndrome: X-linked(85%), 남성에서 ESRD 진행, EM상 GBM 치밀판 분열·층상화(basket-weave)\n• Thin basement membrane lesion (양성 가족성 혈뇨): α3/α4 사슬 이형접합 변이, EM상 미만성 GBM 비박화(150~225 nm), 신기능 정상·예후 양호',
+      qImgs: [],
+      expImgs: [{ id: '1BGb47yv9Srn-aqqdgekYucAM_2TJbVfv', label: '1권 분책 17쪽 · 보충 자료 (Characteristics of Collagen)' }],
+      rawText: '2017-R-2. 소아. 혈뇨. 청력저하. Lens dislocation. 외할아버지도 신기능 저하. 문제가 되는 물질? (1가지) / 정답: 4. Type IV collagen'
+    },
+    {
+      id: 'Q0017', orderNum: 17, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2020-12, 2017-R-1', year: 2020, isUnrecovered: false, isRType: true, requiredCount: 1,
+      isOutOfDate: false, dupGroup: null, relGroup: 'ECM-Dz',
+      stem: '평소 키가 크고 팔다리가 길며 과거 수정체 이탈(ectopia lentis) 진단을 받은 적 있는 20대 남자가 갑자기 발생한 가슴 통증으로 내원하였다. 이 환자에서 문제가 되는 물질을 고르시오. [정답 1개 선택]',
+      options: makeEcm8Options(),
+      answers: [5],
+      explanation: '골격계 이상(장신, 긴 사지), 양측성 수정체 이탈, 대동맥 낭성 중막괴사 및 대동맥 박리에 의한 급성 흉통을 보이는 Marfan 증후군이다. 상염색체 우성 FBN1 유전자 돌연변이로 세포외 미세섬유 단백인 Fibrillin-1에 결함이 생기면 결합조직 약화와 함께 TGF-β 신호가 과도하게 활성화되어 MMP 발현 증가 및 세포외기질 파괴가 일어난다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [
+        { id: '1Ajc8pmkMeZtk8s1EOs_Nxc8n5u6rjEZT', label: '1권 분책 16쪽 · 보충 자료 (Marfan 증후군 기전 및 수정체 이탈)' },
+        { id: '1BGb47yv9Srn-aqqdgekYucAM_2TJbVfv', label: '1권 분책 17쪽 · 보충 자료' }
+      ],
+      rawText: '2020-12, 2017-R-1. 20대 남자. 갑자기 생긴 가슴 통증. 장신. 팔다리 길고, 수정체 이탈 진단 과거력 있음. 문제가 되는 물질? (1가지) / 정답: 5. fibrillin'
+    },
+    {
+      id: 'Q0018', orderNum: 18, vol: 1, chapterId: 'ch01', chapterTitle: 'Ch 01 세포와 유전체',
+      examTag: '2006-71', year: 2006, isUnrecovered: false, isRType: false, requiredCount: 1,
+      isOutOfDate: true, dupGroup: null, relGroup: null,
+      stem: '성체 줄기세포(adult stem cell)에 속하면서 배아 줄기세포(embryonic stem cell)와 유사하게 다양한 계열의 세포로 분화할 수 있는 다분화성(multipotency)을 가지는 세포는?',
+      options: [
+        { id: 1, text: 'Totipotent stem cell', restored: false },
+        { id: 2, text: 'Blastocyst', restored: false },
+        { id: 3, text: 'Inner cell mass', restored: false },
+        { id: 4, text: 'Pluripotent stem cell', restored: false },
+        { id: 5, text: 'Multipotent stem cell (Multipotent adult progenitor cell)', restored: false }
+      ],
+      answers: [5],
+      explanation: '1~4번은 수정란부터 배반포 내세포괴 유래 배아 줄기세포 단계이며, 성체 줄기세포에 해당하는 것은 5번(Multipotent stem cell / Multipotent adult progenitor cell)이다. 현행 교과서 기준 분화능 단계는 Totipotent(수정란~상실배: 모든 체세포+태반 형성) → Pluripotent(배반포 내세포괴 유래 ES cell: 3배엽 모든 체세포 분화) → Multipotent(성체 줄기세포: 해당 조직 계통 내 분화)로 구분한다.',
+      conceptText: '',
+      qImgs: [],
+      expImgs: [
+        { id: '1xAKlxn6SL2gZGcsOWnPDc5IpTuHAsMoY', label: '1권 분책 18쪽 · Q0018 도판' },
+        { id: '1NH_ZscvAbDkjRpr0YS6jjJ2Qn1qgjsFv', label: '1권 분책 18쪽 · 보충 자료 (줄기세포 분화능 비교)' }
+      ],
+      rawText: '2006-71. 성체 줄기 세포중 배아 줄기 세포와 비슷하게 다분화성을 가질 수 있는 세포는? / 정답: multipotent adult progenitor cells'
+    }
+  ];
+
+  var PLAYABLE_ITEMS = ITEMS.filter(function(x) { return !x.isUnrecovered; });
+  var UNRECOVERED_ITEMS = ITEMS.filter(function(x) { return x.isUnrecovered; });
+
+  /* =========================================================
+     6. 상태 관리 · 데이터 정규화 · CORS 프리플라이트 우회 클라우드 동기화
+     ========================================================= */
+  var KEY_SESSION_USER = 'pathcbt_cloud_user_v7';
+  var KEY_GUEST_DATA   = 'pathcbt_guest_data_v7';
+
+  function emptyUserData() {
+    return { wrongNotes: {}, bookmarks: [], solved: {} };
+  }
+
+  function normalizeUserData(raw) {
+    if (!raw || typeof raw !== 'object') return emptyUserData();
+    var wn = raw.wrongNotes || raw.wrong || {};
+    var bm = Array.isArray(raw.bookmarks) ? raw.bookmarks.slice() : [];
+    var sv = raw.solved || {};
+    return {
+      wrongNotes: (wn && typeof wn === 'object') ? wn : {},
+      bookmarks: bm,
+      solved: (sv && typeof sv === 'object') ? sv : {}
+    };
+  }
+
+  function isDataNonEmpty(d) {
+    if (!d) return false;
+    return Object.keys(d.wrongNotes || {}).length > 0
+      || (d.bookmarks || []).length > 0
+      || Object.keys(d.solved || {}).length > 0;
+  }
+
+  var savedSessionUser = safeGet(KEY_SESSION_USER, null);
+  var initialData = savedSessionUser
+    ? normalizeUserData(safeGet('pathcbt_udata_' + savedSessionUser.userId, emptyUserData()))
+    : normalizeUserData(safeGet(KEY_GUEST_DATA, emptyUserData()));
+
+  var S = {
+    user: savedSessionUser,          // { userId, nickname, pwHash } | null
+    data: initialData,               // { wrongNotes: {Q0001: count}, bookmarks: ['Q0001'], solved: {Q0001: {tries, hits}} }
+    syncState: savedSessionUser ? 'synced' : 'guest', // 'guest' | 'saving' | 'synced' | 'error'
+    authBusy: false,
+    authTab: 'login',                // 'login' | 'register' | 'switch'
+    mainTab: 'setup',                // 'setup' | 'review' | 'unrecovered'
+    screen: 'tabs',                  // 'tabs' | 'learn' | 'quiz' | 'result'
+    learnLayout: 'single',           // 'single' | 'scroll'
+    mode: 'learn',                   // 'learn' | 'instant' | 'exam'
+    openVols: { 1: true, 2: false, 3: false, 4: false, 5: false, 6: false },
+    selChapters: ['ch01'],
+    targetFilter: 'all',             // 'all' | 'unsolved' | 'wrong' | 'bm' | 'wrong_bm'
+    yearFilter: 'all',               // 'all' | 'recent5'
+    plateFilter: 'all',              // 'all' | 'with_plate'
+    optExOutdated: false,
+    optDedupe: false,
+    optShuffleQ: false,
+    optShuffleOpt: false,
+    preset: 'all',                   // '5' | '10' | '15' | 'all' | 'custom'
+    customCount: 18,
+    revSubTab: 'wrong',              // 'wrong' | 'bm' | 'stats'
+    revChFilter: 'all',
+    unrecVolFilter: 'all',
+    unrecChFilter: 'all',
+    session: null,
+    resFilter: 'all'
+  };
+
+  /* CORS Preflight 완벽 우회 API 호출 (text/plain POST → 실패 시 GET 쿼리 자동 폴백) */
+  function callCloudServer(payload) {
+    var postOpts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
+      body: JSON.stringify(payload)
+    };
+
+    return fetch(SYNC_URL, postOpts)
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(txt) {
+        return JSON.parse(txt);
+      })
+      .catch(function(postErr) {
+        /* 샌드박스 환경 특성으로 POST가 차단된 경우 GET 쿼리스트링으로 자동 폴백 */
+        var act = String(payload.action || '');
+        var qs = 'action=' + encodeURIComponent(act)
+          + '&userId=' + encodeURIComponent(payload.userId || '')
+          + '&pwHash=' + encodeURIComponent(payload.pwHash || '');
+        if (payload.nickname) {
+          qs += '&nickname=' + encodeURIComponent(payload.nickname);
+        }
+        if (payload.data !== undefined && (act === 'register' || act === 'sync')) {
+          var dataJson = JSON.stringify(payload.data);
+          if (dataJson.length < 5500) {
+            qs += '&data=' + encodeURIComponent(dataJson);
+          }
+        }
+        var getUrl = SYNC_URL + (SYNC_URL.indexOf('?') === -1 ? '?' : '&') + qs;
+        return fetch(getUrl, { method: 'GET', redirect: 'follow' })
+          .then(function(r2) {
+            if (!r2.ok) throw postErr;
+            return r2.json();
+          });
+      });
+  }
+
+  var syncDebounceTimer = null;
+
+  function saveLocalData() {
+    if (S.user) {
+      safeSet('pathcbt_udata_' + S.user.userId, S.data);
+    } else {
+      safeSet(KEY_GUEST_DATA, S.data);
+    }
+  }
+
+  function updateHeaderSyncBadgeOnly() {
+    var badgeEl = document.getElementById('cloudSyncStatusBadge');
+    if (!badgeEl || !S.user) return;
+    if (S.syncState === 'saving') {
+      badgeEl.className = 'bdg b-warn';
+      badgeEl.textContent = '☁️ 저장 중...';
+    } else if (S.syncState === 'error') {
+      badgeEl.className = 'bdg b-req';
+      badgeEl.textContent = '☁️ 오프라인 임시저장됨';
+    } else {
+      badgeEl.className = 'bdg b-ok';
+      badgeEl.textContent = '☁️ 동기화 완료';
+    }
+  }
+
+  function pushCloudNow(manualNotify) {
+    if (!S.user) return;
+    clearTimeout(syncDebounceTimer);
+    S.syncState = 'saving';
+    updateHeaderSyncBadgeOnly();
+
+    var snapUser = S.user;
+    var snapData = JSON.parse(JSON.stringify(S.data));
+
+    callCloudServer({
+      action: 'sync',
+      userId: snapUser.userId,
+      pwHash: snapUser.pwHash,
+      nickname: snapUser.nickname,
+      data: snapData
+    }).then(function(res) {
+      if (res && res.ok) {
+        S.syncState = 'synced';
+        updateHeaderSyncBadgeOnly();
+        if (manualNotify) showToast('☁️ 클라우드에 즉시 저장되었습니다.');
+      } else {
+        S.syncState = 'error';
+        updateHeaderSyncBadgeOnly();
+        if (manualNotify) showToast('⚠️ 서버 응답 오류: ' + ((res && res.error) || '잠시 후 다시 시도해 주세요.'));
+      }
+    }).catch(function() {
+      S.syncState = 'error';
+      updateHeaderSyncBadgeOnly();
+      if (manualNotify) showToast('⚠️ 네트워크 연결을 확인해 주세요 (현재 기기에는 저장됨).');
+    });
+  }
+
+  /* 500ms 디바운스 실시간 자동 클라우드 저장 */
+  function persistAndScheduleSync() {
+    saveLocalData();
+    if (!S.user) return;
+    S.syncState = 'saving';
+    updateHeaderSyncBadgeOnly();
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(function() {
+      pushCloudNow(false);
+    }, 500);
+  }
+
+  function pullLatestFromCloud(silent) {
+    if (!S.user) return;
+    if (!silent) showToast('🔄 클라우드에서 최신 기록을 불러오는 중...');
+    callCloudServer({
+      action: 'login',
+      userId: S.user.userId,
+      pwHash: S.user.pwHash
+    }).then(function(res) {
+      if (res && res.ok) {
+        if (res.user && res.user.nickname) {
+          S.user.nickname = res.user.nickname;
+          safeSet(KEY_SESSION_USER, S.user);
+        }
+        S.data = normalizeUserData(res.data);
+        S.syncState = 'synced';
+        saveLocalData();
+        render();
+        if (document.getElementById('modalBg').classList.contains('show')) {
+          openAccountModal('manage');
+        }
+        if (!silent) showToast('☁️ 클라우드 최신 학습기록을 반영했습니다.');
+      } else if (!silent) {
+        showToast('⚠️ 불러오기 실패: ' + ((res && res.error) || '인증 정보를 확인해 주세요.'));
+      }
+    }).catch(function() {
+      if (!silent) showToast('⚠️ 클라우드 서버 연결에 실패했습니다.');
+    });
+  }
+
+  /* 오답노트 · 관심문항 헬퍼 */
+  function wrongIds() { return Object.keys(S.data.wrongNotes || {}); }
+  function isWrong(qid) { return Boolean(S.data.wrongNotes && S.data.wrongNotes[qid]); }
+  function wrongCount(qid) { return (S.data.wrongNotes && S.data.wrongNotes[qid]) ? S.data.wrongNotes[qid] : 0; }
+  function isBookmarked(qid) { return (S.data.bookmarks || []).indexOf(qid) !== -1; }
+
+  function toggleBookmark(qid) {
+    var list = S.data.bookmarks || [];
+    var idx = list.indexOf(qid);
+    if (idx === -1) {
+      list.push(qid);
+      showToast('🔖 ' + qid + ' 관심문항에 저장되었습니다.');
+    } else {
+      list.splice(idx, 1);
+      showToast(qid + ' 관심문항이 해제되었습니다.');
+    }
+    S.data.bookmarks = list;
+    persistAndScheduleSync();
+    render();
+  }
+
+  function removeWrongNote(qid) {
+    if (S.data.wrongNotes && S.data.wrongNotes[qid]) {
+      delete S.data.wrongNotes[qid];
+      persistAndScheduleSync();
+      render();
+      showToast('✓ ' + qid + ' 문항을 오답노트에서 해제했습니다.');
+    }
+  }
+
+  function addWrongManual(qid) {
+    if (!S.data.wrongNotes) S.data.wrongNotes = {};
+    S.data.wrongNotes[qid] = Math.max(1, wrongCount(qid));
+    persistAndScheduleSync();
+    render();
+    showToast('📕 ' + qid + ' 문항을 오답노트에 추가했습니다.');
+  }
+
+  /* =========================================================
+     7. 필터링 · 가용 문항 수 계산
+     ========================================================= */
+  function hasAnyPlate(item) {
+    return Boolean((item.qImgs && item.qImgs.length) || (item.expImgs && item.expImgs.length));
+  }
+
+  function chapterItemCount(chId, includeUnrecovered) {
+    var cnt = 0;
+    for (var i = 0; i < ITEMS.length; i++) {
+      if (ITEMS[i].chapterId !== chId) continue;
+      if (!includeUnrecovered && ITEMS[i].isUnrecovered) continue;
+      cnt++;
+    }
+    return cnt;
+  }
+
+  function availableChapterIds(includeUnrecovered) {
+    var arr = [];
+    for (var i = 0; i < ALL_CHAPTERS.length; i++) {
+      if (chapterItemCount(ALL_CHAPTERS[i].id, includeUnrecovered) > 0) arr.push(ALL_CHAPTERS[i].id);
+    }
+    return arr;
+  }
+
+  function getFilteredPool(modeOverride) {
+    var m = modeOverride || S.mode;
+    var incUnrec = (m === 'learn');
+    var list = ITEMS.filter(function(item) {
+      if (S.selChapters.indexOf(item.chapterId) === -1) return false;
+      if (!incUnrec && item.isUnrecovered) return false;
+
+      if (S.targetFilter === 'unsolved' && S.data.solved && S.data.solved[item.id]) return false;
+      if (S.targetFilter === 'wrong' && (item.isUnrecovered || !isWrong(item.id))) return false;
+      if (S.targetFilter === 'bm' && !isBookmarked(item.id)) return false;
+      if (S.targetFilter === 'wrong_bm' && !((!item.isUnrecovered && isWrong(item.id)) || isBookmarked(item.id))) return false;
+
+      if (S.yearFilter === 'recent5' && !(item.year >= 2021 && item.year <= 2025)) return false;
+      if (S.plateFilter === 'with_plate' && !hasAnyPlate(item)) return false;
+      if (S.optExOutdated && item.isOutOfDate) return false;
+      return true;
+    });
+
+    list.sort(function(a, b) { return a.orderNum - b.orderNum; });
+
+    if (S.optDedupe) {
+      var seenDup = {};
+      list = list.filter(function(item) {
+        if (!item.dupGroup) return true;
+        if (seenDup[item.dupGroup]) return false;
+        seenDup[item.dupGroup] = true;
+        return true;
+      });
+    }
+    return list;
+  }
+
+  function shuffleArr(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function isSameAnswer(picked, ans) {
+    if (picked.length !== ans.length) return false;
+    for (var i = 0; i < picked.length; i++) {
+      if (ans.indexOf(picked[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  /* =========================================================
+     8. 토스트 · 커스텀 계정 모달 (클라우드 회원가입 / 로그인 / 백업)
+     ========================================================= */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2500);
+  }
+
+  function openModal(html) {
+    document.getElementById('modalBox').innerHTML = html;
+    document.getElementById('modalBg').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('modalBg').classList.remove('show');
+  }
+
+  function exportBackupJson() {
+    var payload = {
+      app: 'PATHOLOGY_BOARD_CBT',
+      exportedAt: new Date().toISOString(),
+      user: S.user ? { userId: S.user.userId, nickname: S.user.nickname } : { userId: 'guest', nickname: '비로그인' },
+      data: S.data
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'pathology_cbt_backup_' + (S.user ? S.user.userId : 'guest') + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    showToast('📥 학습기록 JSON 백업 파일을 내보냈습니다.');
+  }
+
+  function openAccountModal(tabMode, errText) {
+    if (tabMode) S.authTab = tabMode;
+    else S.authTab = S.user ? 'manage' : 'login';
+
+    var m = S.authTab;
+    var serverStatusBadge = '<div class="concept-box" style="background:#ecfdf5;border-color:#34d399;color:#065f46;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px">'
+      + '<span>☁️ 클라우드 계정 서버 연결됨 (모든 기기 자동 동기화)</span>'
+      + '<span class="bdg b-ok">ONLINE</span></div>';
+
+    var topSwitch = '';
+    if (S.user) {
+      topSwitch = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;background:#f1f5f9;padding:4px;border-radius:10px">'
+        + '<button data-act="auth-tab" data-val="manage" class="pill ' + (m === 'manage' ? 'on' : '') + '" style="border:none">내 계정 관리</button>'
+        + '<button data-act="auth-tab" data-val="login" class="pill ' + (m === 'login' ? 'on' : '') + '" style="border:none">다른 계정 로그인</button>'
+        + '<button data-act="auth-tab" data-val="register" class="pill ' + (m === 'register' ? 'on' : '') + '" style="border:none">새 계정 가입</button></div>';
+    } else {
+      topSwitch = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:4px;border-radius:10px">'
+        + '<button data-act="auth-tab" data-val="login" class="pill ' + (m === 'login' ? 'on' : '') + '" style="border:none">로그인</button>'
+        + '<button data-act="auth-tab" data-val="register" class="pill ' + (m === 'register' ? 'on' : '') + '" style="border:none">새 계정 회원가입</button></div>';
+    }
+
+    var bodyHtml = '';
+    if (m === 'manage' && S.user) {
+      bodyHtml = '<div class="concept-box" style="background:#eef2ff;border-color:#c7d2fe">'
+        + '<div style="font-weight:900;font-size:14.5px;color:#1e1b4b">🟢 ' + esc(S.user.nickname) + ' 님 <span style="color:#4338ca;font-weight:700">(@' + esc(S.user.userId) + ')</span></div>'
+        + '<div style="font-size:12.5px;color:#334155;margin-top:6px">'
+        + '누적 오답노트 <b>' + wrongIds().length + '</b>문항 · 관심문항(🔖) <b>' + (S.data.bookmarks || []).length + '</b>문항 · 풀이 완료 <b>' + Object.keys(S.data.solved || {}).length + '</b>문항</div>'
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+        + '<button data-act="cloud-pull" class="pill on" style="padding:10px">🔄 클라우드에서 최신 기록 다시 불러오기</button>'
+        + '<button data-act="cloud-push" class="pill ok" style="padding:10px">☁️ 지금 즉시 저장하기</button>'
+        + '</div>';
+    } else {
+      var isReg = (m === 'register');
+      var hasGuestItems = !S.user && isDataNonEmpty(S.data);
+      bodyHtml = (errText ? '<div class="concept-box" style="background:#fff1f2;border-color:#fda4af;color:#be123c;font-weight:800">⚠️ ' + esc(errText) + '</div>' : '')
+        + (isReg && hasGuestItems ? '<div class="concept-box" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;font-size:12px;font-weight:700">현재 비로그인 상태에서 체크한 오답·관심문항 기록이 새 계정으로 함께 저장됩니다.</div>' : '')
+        + '<form id="cloudAuthForm" class="stack" style="gap:10px">'
+        + '<div><label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">아이디 (2자 이상)</label>'
+        + '<input id="authUserId" type="text" class="txt-input" autocomplete="username" placeholder="예: path2026" ' + (S.authBusy ? 'disabled' : '') + ' required></div>'
+        + '<div><label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">비밀번호 ' + (isReg ? '(4자 이상)' : '') + '</label>'
+        + '<input id="authPw" type="password" class="txt-input" autocomplete="' + (isReg ? 'new-password' : 'current-password') + '" placeholder="비밀번호 입력" ' + (S.authBusy ? 'disabled' : '') + ' required></div>'
+        + (isReg
+            ? '<div><label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px">닉네임</label>'
+              + '<input id="authNick" type="text" class="txt-input" placeholder="예: 김병리R4" ' + (S.authBusy ? 'disabled' : '') + ' required></div>'
+            : '')
+        + '<button type="submit" ' + (S.authBusy ? 'disabled' : '') + ' class="cta-btn">'
+        + (S.authBusy ? '☁️ 클라우드 서버 통신 중...' : (isReg ? '새 계정 회원가입 및 자동 동기화 시작' : '클라우드 로그인 및 내 기록 불러오기'))
+        + '</button></form>';
+    }
+
+    var backupHtml = '<details class="raw-box">'
+      + '<summary>💾 학습기록 JSON 파일 백업 내보내기 / 불러오기</summary>'
+      + '<div class="raw-body stack" style="gap:8px">'
+      + '<div style="font-size:12px;color:var(--mut)">현재 계정의 오답노트·관심문항·풀이 완료 이력을 파일로 보관하거나 복원할 수 있습니다.</div>'
+      + '<div class="row">'
+      + '<button data-act="export-json" class="pill" style="font-size:12px">📥 학습기록 JSON 내보내기</button>'
+      + '<button data-act="import-json" class="pill" style="font-size:12px">📤 학습기록 JSON 불러오기</button>'
+      + '</div></div></details>';
+
+    openModal(
+      '<div class="card-hd" style="background:#0f172a;color:#fff;border:none">'
+      + '<b>👤 다중 사용자 클라우드 계정 · 동기화</b>'
+      + '<button data-act="close-modal" style="color:#cbd5e1;font-size:16px;font-weight:900">✕</button></div>'
+      + '<div class="pad stack">' + serverStatusBadge + topSwitch + bodyHtml + backupHtml + '</div>'
+    );
+  }
+
+  function handleCloudAuthSubmit(ev) {
+    ev.preventDefault();
+    if (S.authBusy) return;
+
+    var uidEl = document.getElementById('authUserId');
+    var pwEl = document.getElementById('authPw');
+    var nickEl = document.getElementById('authNick');
+
+    var userId = (uidEl ? uidEl.value : '').trim();
+    var rawPw = (pwEl ? pwEl.value : '').trim();
+    var nickname = (nickEl ? nickEl.value : '').trim();
+    var isReg = (S.authTab === 'register');
+
+    if (userId.length < 2) return openAccountModal(S.authTab, '아이디는 2자 이상 입력해 주세요.');
+    if (isReg && rawPw.length < 4) return openAccountModal('register', '비밀번호는 4자 이상 입력해 주세요.');
+    if (!isReg && rawPw.length < 1) return openAccountModal('login', '비밀번호를 입력해 주세요.');
+    if (isReg && !nickname) return openAccountModal('register', '닉네임을 입력해 주세요.');
+
+    var normalizedId = userId.toLowerCase();
+    var pwHash = makePwHash(normalizedId, rawPw);
+    var initData = (!S.user && isDataNonEmpty(S.data)) ? JSON.parse(JSON.stringify(S.data)) : emptyUserData();
+
+    S.authBusy = true;
+    openAccountModal(S.authTab, '');
+
+    var payload = isReg
+      ? { action: 'register', userId: normalizedId, pwHash: pwHash, nickname: nickname, data: initData }
+      : { action: 'login', userId: normalizedId, pwHash: pwHash };
+
+    callCloudServer(payload).then(function(res) {
+      S.authBusy = false;
+      if (!res || !res.ok) {
+        return openAccountModal(S.authTab, (res && res.error) ? res.error : '로그인/가입 처리에 실패했습니다.');
+      }
+      var finalId = (res.user && res.user.id) ? String(res.user.id).toLowerCase() : normalizedId;
+      var finalNick = (res.user && res.user.nickname) ? String(res.user.nickname) : (nickname || finalId);
+      S.user = { userId: finalId, nickname: finalNick, pwHash: pwHash };
+      S.data = normalizeUserData(res.data || (isReg ? initData : emptyUserData()));
+      S.syncState = 'synced';
+      safeSet(KEY_SESSION_USER, S.user);
+      saveLocalData();
+      closeModal();
+      render();
+      showToast(isReg ? ('🎉 회원가입 완료! ' + finalNick + ' 님 환영합니다.') : ('🟢 ' + finalNick + ' 님 기록을 불러왔습니다.'));
+    }).catch(function() {
+      S.authBusy = false;
+      openAccountModal(S.authTab, '클라우드 서버와 통신할 수 없습니다. 인터넷 연결을 확인 후 다시 시도해 주세요.');
+    });
+  }
+
+  function handleLogout() {
+    clearTimeout(syncDebounceTimer);
+    S.user = null;
+    S.syncState = 'guest';
+    safeSet(KEY_SESSION_USER, null);
+    S.data = normalizeUserData(safeGet(KEY_GUEST_DATA, emptyUserData()));
+    S.screen = 'tabs';
+    closeModal();
+    render();
+    showToast('로그아웃되었습니다 (비로그인 체험 모드).');
+  }
+
+  /* =========================================================
+     9. 세션 시작 · 선지 체크 해제 · 미표기 이동 노란색 ★ 표시 · 제출 모달
+     ========================================================= */
+  function startSession(customItems, forceMode) {
+    var mode = forceMode || S.mode;
+    var pool = customItems ? customItems.slice() : getFilteredPool(mode);
+    if (mode !== 'learn') {
+      pool = pool.filter(function(x) { return !x.isUnrecovered; });
+    }
+    if (!pool.length) return showToast('선택한 조건에 해당하는 문항이 없습니다.');
+
+    if (!customItems && S.optShuffleQ) {
+      pool = shuffleArr(pool);
+    } else {
+      pool.sort(function(a, b) { return a.orderNum - b.orderNum; });
+    }
+
+    var limit = customItems
+      ? pool.length
+      : (S.preset === 'all' ? pool.length : Math.min(pool.length, Math.max(1, Number(S.customCount) || 1)));
+
+    var entries = [];
+    for (var i = 0; i < limit; i++) {
+      var it = pool[i];
+      var opts = it.isUnrecovered
+        ? []
+        : ((S.optShuffleOpt && mode !== 'learn') ? shuffleArr(it.options) : it.options.slice());
+      entries.push({
+        item: it,
+        opts: opts,
+        picked: [],
+        submitted: false,
+        isCorrect: false,
+        manualStar: false,
+        autoHold: false
+      });
+    }
+
+    S.session = { mode: mode, entries: entries, idx: 0 };
+    S.screen = (mode === 'learn') ? 'learn' : 'quiz';
+    S.resFilter = 'all';
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function isEntryComplete(entry, mode) {
+    if (mode === 'instant') return entry.submitted;
+    return entry.picked.length === entry.item.requiredCount;
+  }
+
+  function navigateQuestion(targetIdx) {
+    var sess = S.session;
+    if (!sess || targetIdx < 0 || targetIdx >= sess.entries.length) return;
+
+    if (sess.mode === 'learn') {
+      sess.idx = targetIdx;
+      render();
+      if (S.learnLayout === 'scroll') {
+        var el = document.getElementById('learn-item-' + targetIdx);
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+
+    if (targetIdx !== sess.idx) {
+      var curr = sess.entries[sess.idx];
+      /* 답안 표기가 완료되지 않은 상태로 이동하면 autoHold = true → 우측 번호판 노란색 + ★ 자동 표시 */
+      curr.autoHold = !isEntryComplete(curr, sess.mode);
+    }
+    sess.idx = targetIdx;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function toggleOption(optId) {
+    var sess = S.session;
+    if (!sess || sess.mode === 'learn') return;
+    var cur = sess.entries[sess.idx];
+    if (sess.mode === 'instant' && cur.submitted) return;
+
+    var pos = cur.picked.indexOf(optId);
+    if (pos !== -1) {
+      /* 이미 선택한 선지를 다시 누르면 즉시 체크 해제 */
+      cur.picked.splice(pos, 1);
+    } else if (cur.item.requiredCount === 1) {
+      cur.picked = [optId];
+    } else {
+      if (cur.picked.length >= cur.item.requiredCount) {
+        return showToast('정답 개수(' + cur.item.requiredCount + '개)가 모두 선택되었습니다. 선택한 선지를 다시 누르면 해제됩니다.');
+      }
+      cur.picked.push(optId);
+    }
+
+    /* 모의고사 모드에서 필요한 개수를 다 채우면 autoHold 자동 해제 */
+    if (sess.mode === 'exam' && cur.picked.length === cur.item.requiredCount) {
+      cur.autoHold = false;
+    }
+    render();
+  }
+
+  function recordGrade(qid, ok) {
+    if (!S.data.solved) S.data.solved = {};
+    var prev = S.data.solved[qid] || { tries: 0, hits: 0 };
+    S.data.solved[qid] = { tries: prev.tries + 1, hits: prev.hits + (ok ? 1 : 0) };
+    /* 직접 해제 전용 오답노트: 맞혀도 자동 삭제하지 않으며, 틀렸을 때만 오답 횟수 누적 */
+    if (!ok) {
+      if (!S.data.wrongNotes) S.data.wrongNotes = {};
+      S.data.wrongNotes[qid] = (S.data.wrongNotes[qid] || 0) + 1;
+    }
+  }
+
+  function checkInstantAnswer() {
+    var sess = S.session;
+    var cur = sess.entries[sess.idx];
+    var req = cur.item.requiredCount;
+    if (cur.picked.length < req) {
+      return showToast('정답 ' + req + '개를 선택한 뒤 확인해 주세요. (현재 선택 ' + cur.picked.length + ' / ' + req + '개)');
+    }
+    cur.submitted = true;
+    cur.autoHold = false;
+    cur.isCorrect = isSameAnswer(cur.picked, cur.item.answers);
+    recordGrade(cur.item.id, cur.isCorrect);
+    persistAndScheduleSync();
+    render();
+  }
+
+  function openExamSubmitModal() {
+    var sess = S.session;
+    var cur = sess.entries[sess.idx];
+    if (!isEntryComplete(cur, 'exam')) cur.autoHold = true;
+    render();
+
+    var starList = [];
+    var unansList = [];
+    for (var i = 0; i < sess.entries.length; i++) {
+      var e = sess.entries[i];
+      var incomplete = e.picked.length < e.item.requiredCount;
+      if (incomplete) {
+        unansList.push({ num: i + 1, idx: i, picked: e.picked.length, req: e.item.requiredCount });
+      }
+      if (e.manualStar || e.autoHold) {
+        starList.push({ num: i + 1, idx: i, done: !incomplete });
+      }
+    }
+
+    var bodyHtml = '';
+    if (!starList.length && !unansList.length) {
+      bodyHtml = '<div class="concept-box" style="background:#ecfdf5;border-color:#34d399;color:#065f46;font-weight:800">'
+        + '전체 ' + sess.entries.length + '문항 모두 답안 표기가 완료되었으며 ★ 별표 표시된 문항이 없습니다. 최종 제출하고 채점할까요?</div>';
+    } else {
+      bodyHtml = '<div style="font-size:12px;color:var(--mut)">문항 번호 배지를 누르면 해당 문제로 즉시 이동하여 수정할 수 있습니다.</div>'
+        + '<div class="concept-box" style="background:#fef3c7;border-color:#f59e0b">'
+        + '<div style="font-weight:900;color:#92400e;margin-bottom:6px">★ 별표 표시된 문항 (' + starList.length + '문항)</div>'
+        + '<div class="row">' + (starList.length
+            ? starList.map(function(x) {
+                return '<button data-act="modal-jump" data-idx="' + x.idx + '" class="bdg b-warn" style="padding:5px 10px">'
+                  + x.num + '번 ★' + (x.done ? ' ✓' : ' (미표기)') + '</button>';
+              }).join('')
+            : '<span style="font-size:12px;color:#78350f">없음</span>')
+        + '</div></div>'
+        + '<div class="concept-box" style="background:#fff1f2;border-color:#fda4af">'
+        + '<div style="font-weight:900;color:#9f1239;margin-bottom:6px">답안 미표기 / 개수 미달 문항 (' + unansList.length + '문항)</div>'
+        + '<div class="row">' + (unansList.length
+            ? unansList.map(function(x) {
+                return '<button data-act="modal-jump" data-idx="' + x.idx + '" class="bdg b-req" style="padding:5px 10px">'
+                  + x.num + '번' + (x.req > 1 ? ' (' + x.picked + '/' + x.req + ')' : '') + '</button>';
+              }).join('')
+            : '<span style="font-size:12px;color:#059669;font-weight:800">모든 문항 표기 완료</span>')
+        + '</div></div>';
+    }
+
+    openModal(
+      '<div class="card-hd" style="background:#0f172a;color:#fff;border:none">'
+      + '<b>★ 제출 전 별표 · 미표기 문항 확인</b>'
+      + '<button data-act="close-modal" style="color:#cbd5e1;font-size:16px;font-weight:900">✕</button></div>'
+      + '<div class="pad stack">' + bodyHtml
+      + '<div class="row" style="justify-content:flex-end;margin-top:4px">'
+      + '<button data-act="close-modal" class="pill">문제로 돌아가기</button>'
+      + '<button data-act="grade-exam" class="pill ok">최종 제출 및 일괄 채점</button>'
+      + '</div></div>'
+    );
+  }
+
+  function finalizeAllGrading() {
+    var sess = S.session;
+    for (var i = 0; i < sess.entries.length; i++) {
+      var e = sess.entries[i];
+      if (!e.submitted) {
+        e.submitted = true;
+        e.isCorrect = (e.picked.length === e.item.requiredCount) && isSameAnswer(e.picked, e.item.answers);
+        recordGrade(e.item.id, e.isCorrect);
+      }
+    }
+    persistAndScheduleSync();
+    closeModal();
+    S.screen = 'result';
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  /* =========================================================
+     10. 화면 컴포넌트 렌더링
+     ========================================================= */
+  function renderRelatedQuestions(item) {
+    if (!item.relGroup) return '';
+    var peers = PLAYABLE_ITEMS.filter(function(q) { return q.relGroup === item.relGroup && q.id !== item.id; });
+    if (!peers.length) return '';
+    return '<div class="concept-box"><b>🔁 연관 반복 기출:</b> '
+      + peers.map(function(p) {
+          return '<span class="bdg b-pri" style="margin-left:4px">' + esc(p.id) + ' (' + esc(p.examTag) + ')</span>';
+        }).join('')
+      + '</div>';
+  }
+
+  /* 미복원·미확정 문항 카드: 제외 사유 / "원문 묶음 답안" 미표기, 우측 상단은 관심문항 북마크만, 지문 바로 아래 초록 강조 박스 ✓ 답: ... */
+  function renderUnrecoveredCard(item, stepBadgeHtml, navBtnsHtml, domId) {
+    var ch = CHAPTER_MAP[item.chapterId] || { volTitle: '제1권 병리학 총론', title: item.chapterTitle };
+    var bm = isBookmarked(item.id);
+    return '<article' + (domId ? ' id="' + domId + '"' : '') + ' class="card unres-card">'
+      + '<div class="card-hd" style="background:#fff7ed;border-color:#fed7aa">'
+      + '<div class="row">'
+      + (stepBadgeHtml || '')
+      + '<span class="bdg b-dark">' + esc(item.id) + '</span>'
+      + '<span class="bdg b-pri">' + esc(ch.volTitle) + ' · ' + esc(item.chapterTitle) + '</span>'
+      + '<span class="bdg b-mut">' + esc(item.examTag) + '</span>'
+      + '<span class="bdg b-warn">미복원·미확정</span>'
+      + '</div>'
+      + '<button data-act="toggle-bm" data-qid="' + esc(item.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button>'
+      + '</div>'
+      + '<div class="pad stack" style="gap:11px">'
+      + renderImgList(item.qImgs)
+      + '<div class="q-stem" style="margin:0">' + esc(item.stem) + '</div>'
+      + '<div class="ans-banner">✓ 답: ' + esc(item.answerText) + '</div>'
+      + '<div class="concept-box" style="background:#ffffff"><b>해설:</b> ' + esc(item.explanation) + '</div>'
+      + renderImgList(item.expImgs)
+      + (navBtnsHtml || '')
+      + '</div></article>';
+  }
+
+  function renderExplanation(entry) {
+    var q = entry.item;
+    var ansStr = entry.opts.map(function(o, idx) {
+      return q.answers.indexOf(o.id) !== -1 ? (idx + 1) + '번 (' + o.text + ')' : null;
+    }).filter(Boolean).join(', ');
+    var inWrong = isWrong(q.id);
+
+    return '<div class="exp-wrap">'
+      + '<div class="exp-top ' + (entry.isCorrect ? 'ok' : 'ng') + '">'
+      + '<span>' + (entry.isCorrect ? '✓ 정답입니다!' : '✕ 오답입니다 (오답노트 자동 보관)') + '</span>'
+      + '<span style="font-size:12px;opacity:0.92">출제: ' + esc(q.examTag) + '</span></div>'
+      + (inWrong
+          ? '<div class="wrong-bar"><span style="font-weight:800;color:#9f1239">📕 내 오답노트 보관 중 (누적 ' + wrongCount(q.id) + '회 오답)' + (entry.isCorrect ? ' · 맞혔지만 직접 해제 전까지 유지됩니다.' : '') + '</span>'
+            + '<button data-act="remove-wrong" data-qid="' + esc(q.id) + '" class="sbtn" style="border-color:#fb7185;color:#be123c">✓ 오답노트에서 해제</button></div>'
+          : '<div class="wrong-bar" style="background:#f8fafc;border-color:var(--line)"><span style="color:var(--mut);font-weight:700">현재 오답노트에 없는 문항입니다.</span>'
+            + '<button data-act="add-wrong" data-qid="' + esc(q.id) + '" class="sbtn">+ 오답노트에 추가</button></div>')
+      + '<div class="pad stack" style="gap:11px">'
+      + '<div class="ans-banner">✓ 답: ' + esc(ansStr) + '</div>'
+      + '<div><b>핵심 해설:</b> ' + esc(q.explanation) + '</div>'
+      + (q.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + nl2brEsc(q.conceptText) + '</div></div>' : '')
+      + renderImgList(q.expImgs)
+      + renderRelatedQuestions(q)
+      + (q.rawText ? '<details class="raw-box"><summary>기출 복원 원문 보기 (' + esc(q.id) + ')</summary><div class="raw-body">' + esc(q.rawText) + '</div></details>' : '')
+      + '</div></div>';
+  }
+
+  function renderHeader() {
+    var wCnt = wrongIds().length;
+    var bCnt = (S.data.bookmarks || []).length;
+    var syncBadgeCls = S.syncState === 'saving' ? 'b-warn' : (S.syncState === 'error' ? 'b-req' : 'b-ok');
+    var syncBadgeTxt = S.syncState === 'saving' ? '☁️ 저장 중...' : (S.syncState === 'error' ? '☁️ 오프라인 임시저장됨' : '☁️ 동기화 완료');
+
+    return '<header class="topbar"><div class="top-inner">'
+      + '<button data-act="go-home" class="brand"><span class="brand-mark">P</span><span>PATHOLOGY BOARD CBT · 병리전문의 기출문제은행</span></button>'
+      + '<nav class="main-tabs">'
+      + '<button data-act="main-tab" data-tab="setup" class="tab-btn ' + (S.screen === 'tabs' && S.mainTab === 'setup' ? 'on' : '') + '">문제 풀기 설정</button>'
+      + '<button data-act="main-tab" data-tab="review" class="tab-btn ' + (S.screen === 'tabs' && S.mainTab === 'review' ? 'on' : '') + '">오답노트 &amp; 관심문항 <span class="bdg ' + (S.screen === 'tabs' && S.mainTab === 'review' ? 'b-dark' : 'b-pri') + '">오답 ' + wCnt + ' / 🔖 ' + bCnt + '</span></button>'
+      + '<button data-act="main-tab" data-tab="unrecovered" class="tab-btn ' + (S.screen === 'tabs' && S.mainTab === 'unrecovered' ? 'on' : '') + '">미복원·미확정 문항 (' + UNRECOVERED_ITEMS.length + ')</button>'
+      + '</nav>'
+      + '<div class="acct-area">'
+      + (S.user
+          ? '<span class="bdg b-pri" style="padding:5px 10px;font-size:12px">🟢 ' + esc(S.user.nickname) + ' 님 (@' + esc(S.user.userId) + ')</span>'
+            + '<span id="cloudSyncStatusBadge" class="bdg ' + syncBadgeCls + '" style="padding:4.5px 9px">' + syncBadgeTxt + '</span>'
+            + '<button data-act="open-acct" data-mode="manage" class="sbtn">계정 관리</button>'
+            + '<button data-act="logout" class="sbtn" style="color:#be123c;border-color:#fda4af">로그아웃</button>'
+          : '<span class="bdg b-mut" style="padding:5px 9px">비로그인 체험 중</span>'
+            + '<button data-act="open-acct" data-mode="login" class="pill on" style="padding:6.5px 12px;font-size:12px">👤 로그인 / 회원가입</button>')
+      + '</div></div></header>';
+  }
+
+  /* 메인 탭 1: 문제 풀기 설정 */
+  function renderSetupTab() {
+    var isLearn = (S.mode === 'learn');
+    var pool = getFilteredPool(S.mode);
+    var avail = pool.length;
+    var actChs = availableChapterIds(isLearn);
+    var allChecked = actChs.length > 0 && actChs.every(function(id) { return S.selChapters.indexOf(id) !== -1; });
+    var effCount = S.preset === 'all' ? avail : Math.min(avail, Math.max(0, Number(S.customCount) || 0));
+
+    var modeCards = [
+      {
+        key: 'learn',
+        title: '📖 학습 모드 (문제 · 답 · 해설 한눈에 보기)',
+        desc: '처음부터 지문 + 정답 강조 선지 + 해설 + 관련 개념 + Google Drive 원본 도판 이미지 + 기출 원문이 펼쳐집니다. 미복원·미완성 문항(Q0011, Q0013)까지 번호순으로 모두 포함됩니다 (Ch 01 총 18문항).'
+      },
+      {
+        key: 'instant',
+        title: '⚡ 즉시 채점 모드 (한 문제씩 풀고 답 확인)',
+        desc: '완성형 문제만 출제되며(Ch 01 16문항), 한 문제씩 답을 고르고 [정답 확인] 클릭 시 즉시 정오·해설·[복원 보완] 선지 배지·원본 도판을 확인합니다.'
+      },
+      {
+        key: 'exam',
+        title: '📝 실전 모의고사 모드 (전체 풀이 후 일괄 채점)',
+        desc: '완성형 문제만 출제되며(Ch 01 16문항), 최종 제출 전까지 이전/다음 문제 자유 이동 및 답안 수정이 가능하고 우측 전체 문항 번호판이 상시 노출됩니다.'
+      }
+    ];
+
+    var targetBtns = [
+      ['all', '전체 문항'],
+      ['unsolved', '안 푼 새 문항만'],
+      ['wrong', '내 오답노트만 (' + wrongIds().length + ')'],
+      ['bm', '내 관심문항(🔖)만 (' + (S.data.bookmarks || []).length + ')'],
+      ['wrong_bm', '오답 + 관심문항 합쳐서']
+    ];
+
+    var checkOpts = [
+      ['optExOutdated', '구판 기준(Out-of-date) 문항 제외'],
+      ['optDedupe', '동일 개념 중복 족보 1문항만 출제'],
+      ['optShuffleQ', '문제 순서 섞기'],
+      ['optShuffleOpt', '선지 순서 섞기']
+    ];
+
+    return '<div class="grid-setup">'
+      + '<section class="card">'
+      + '<div class="card-hd">'
+      + '<div><h2 class="sec-title">① 파트(챕터) 복수선택</h2><p class="sec-sub">6권 대분류 · 33개 세부 단원 (' + (isLearn ? '학습 모드: 미복원 포함 18문항' : '채점 모드: 완성형 16문항') + ')</p></div>'
+      + '<div class="row">'
+      + '<button data-act="sel-all-ch" class="sbtn ' + (allChecked ? 'on' : '') + '">전체 선택</button>'
+      + '<button data-act="clear-all-ch" class="sbtn">전체 해제</button>'
+      + '</div></div>'
+      + '<div>' + VOLUMES.map(function(v) {
+          var isOpen = S.openVols[v.vol];
+          var volAvailChs = v.chapters.filter(function(c) { return chapterItemCount(c.id, isLearn) > 0; });
+          var volSelCnt = volAvailChs.filter(function(c) { return S.selChapters.indexOf(c.id) !== -1; }).length;
+          var volQTotal = v.chapters.reduce(function(sum, c) { return sum + chapterItemCount(c.id, isLearn); }, 0);
+          var volAllSelected = volAvailChs.length > 0 && volSelCnt === volAvailChs.length;
+
+          return '<div class="vol-block">'
+            + '<div class="vol-hd ' + (volSelCnt > 0 ? 'has-sel' : '') + '">'
+            + '<button data-act="toggle-vol" data-vol="' + v.vol + '" class="vol-toggle">'
+            + '<span style="font-size:11px;color:var(--mut)">' + (isOpen ? '▼' : '▶') + '</span>'
+            + '<span>' + esc(v.title) + '</span>'
+            + '<span class="bdg ' + (volQTotal ? 'b-pri' : 'b-mut') + '">' + (volQTotal ? volQTotal + '문항' : '준비중') + '</span>'
+            + '</button>'
+            + (volAvailChs.length ? '<button data-act="toggle-vol-all" data-vol="' + v.vol + '" class="sbtn ' + (volAllSelected ? 'on' : '') + '">' + (volAllSelected ? '✓ 권 선택됨' : '권 일괄 체크') + '</button>' : '')
+            + '</div>'
+            + (isOpen
+                ? '<div class="ch-grid">' + v.chapters.map(function(c) {
+                    var cnt = chapterItemCount(c.id, isLearn);
+                    var on = S.selChapters.indexOf(c.id) !== -1;
+                    return '<button data-act="toggle-ch" data-ch="' + c.id + '" ' + (!cnt ? 'disabled' : '') + ' class="ch-item ' + (!cnt ? 'off' : (on ? 'on' : '')) + '">'
+                      + '<span style="display:flex;align-items:center;gap:7px;min-width:0"><span class="chk-box">✓</span><span class="ch-label">' + esc(c.title) + '</span></span>'
+                      + '<span class="bdg ' + (!cnt ? 'b-mut' : (on ? 'b-solid' : 'b-mut')) + '">' + (cnt ? cnt + '문항' : '준비중') + '</span>'
+                      + '</button>';
+                  }).join('') + '</div>'
+                : '')
+            + '</div>';
+        }).join('') + '</div></section>'
+
+      + '<section class="stack">'
+      + '<div class="card pad stack">'
+      + '<h2 class="sec-title">② 세부 필터 &amp; 옵션</h2>'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:5px">문항 범위 필터</div>'
+      + '<div class="row">' + targetBtns.map(function(t) {
+          return '<button data-act="set-target" data-val="' + t[0] + '" class="pill ' + (S.targetFilter === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
+        }).join('') + '</div></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:5px">출제 연도 필터</div>'
+      + '<div class="row">'
+      + '<button data-act="set-year" data-val="all" class="pill ' + (S.yearFilter === 'all' ? 'on' : '') + '">전체 연도</button>'
+      + '<button data-act="set-year" data-val="recent5" class="pill ' + (S.yearFilter === 'recent5' ? 'on' : '') + '">최근 5개년(21~25)</button>'
+      + '</div></div>'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:5px">도판 필터</div>'
+      + '<div class="row">'
+      + '<button data-act="set-plate" data-val="all" class="pill ' + (S.plateFilter === 'all' ? 'on' : '') + '">전체</button>'
+      + '<button data-act="set-plate" data-val="with_plate" class="pill ' + (S.plateFilter === 'with_plate' ? 'on' : '') + '">원본 도판·사진만</button>'
+      + '</div></div></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' + checkOpts.map(function(o) {
+          return '<button data-act="toggle-opt" data-key="' + o[0] + '" class="opt-toggle ' + (S[o[0]] ? 'on' : '') + '">'
+            + '<span>' + o[1] + '</span><span>' + (S[o[0]] ? '✓' : '') + '</span></button>';
+        }).join('') + '</div></div>'
+
+      + '<div class="card pad stack">'
+      + '<div class="row" style="justify-content:space-between"><h2 class="sec-title">③ 문제 수 설정</h2><span class="bdg b-pri">가용 ' + avail + '문항</span></div>'
+      + '<div class="row">'
+      + ['5', '10', '15', 'all'].map(function(p) {
+          return '<button data-act="set-preset" data-val="' + p + '" class="pill ' + (S.preset === p ? 'on' : '') + '">'
+            + (p === 'all' ? '전체 (' + avail + ')' : p + '문항') + '</button>';
+        }).join('')
+      + '<input id="customCntInput" type="number" min="1" max="' + Math.max(1, avail) + '" value="' + effCount + '" class="num-input">'
+      + '<span style="font-size:12px;font-weight:700;color:var(--mut)">문항</span></div></div>'
+
+      + '<div class="card pad stack">'
+      + '<h2 class="sec-title">④ 학습 / 채점 모드 선택</h2>'
+      + modeCards.map(function(m) {
+          var active = (S.mode === m.key);
+          return '<button data-act="set-mode" data-val="' + m.key + '" class="mode-card ' + (active ? 'on' : '') + '">'
+            + '<span class="mode-dot">✓</span>'
+            + '<div><div style="font-weight:900;font-size:13.6px;color:' + (active ? '#1e1b4b' : 'var(--txt)') + '">' + m.title + '</div>'
+            + '<div style="font-size:12px;color:var(--mut);margin-top:3px">' + m.desc + '</div></div></button>';
+        }).join('')
+      + '<button data-act="start-session" ' + (!effCount ? 'disabled' : '') + ' class="cta-btn">'
+      + (effCount ? '시작하기 (' + effCount + '문항)' : '선택한 조건에 맞는 문항이 없습니다') + '</button>'
+      + '</div></section></div>';
+  }
+
+  /* 메인 탭 2: 오답노트 & 관심문항 & 파트별 학습통계 */
+  function renderChapterStatsView() {
+    var totalPlayable = PLAYABLE_ITEMS.length;
+    var totalSolved = PLAYABLE_ITEMS.filter(function(q) { return Boolean(S.data.solved && S.data.solved[q.id]); }).length;
+    var totalTries = 0, totalHits = 0;
+    PLAYABLE_ITEMS.forEach(function(q) {
+      var st = S.data.solved && S.data.solved[q.id];
+      if (st) { totalTries += (st.tries || 0); totalHits += (st.hits || 0); }
+    });
+    var overallAcc = totalTries > 0 ? Math.round((totalHits / totalTries) * 100) : 0;
+
+    var activeChList = ALL_CHAPTERS.filter(function(c) { return chapterItemCount(c.id, true) > 0; });
+
+    return '<div class="stack">'
+      + '<div class="card pad">'
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px">'
+      + '<div class="concept-box"><b>풀이 진도율</b><div style="font-size:20px;font-weight:900;color:var(--pri);margin-top:3px">'
+      + Math.round((totalSolved / Math.max(1, totalPlayable)) * 100) + '% <span style="font-size:12px;color:var(--mut)">(' + totalSolved + '/' + totalPlayable + '문항)</span></div></div>'
+      + '<div class="concept-box"><b>누적 정답률</b><div style="font-size:20px;font-weight:900;color:var(--ok);margin-top:3px">'
+      + overallAcc + '% <span style="font-size:12px;color:var(--mut)">(' + totalHits + '/' + totalTries + '회)</span></div></div>'
+      + '<div class="concept-box"><b>보관 중인 오답노트</b><div style="font-size:20px;font-weight:900;color:var(--err);margin-top:3px">'
+      + wrongIds().length + '문항</div></div>'
+      + '<div class="concept-box"><b>저장된 관심문항(🔖)</b><div style="font-size:20px;font-weight:900;color:var(--bm);margin-top:3px">'
+      + (S.data.bookmarks || []).length + '문항</div></div>'
+      + '</div></div>'
+
+      + '<div class="card pad stack">'
+      + '<h3 class="sec-title">탑재 파트별 상세 학습통계</h3>'
+      + '<table class="ctbl"><thead><tr><th>권 · 파트</th><th>출제 문항</th><th>학습 진도</th><th>누적 정답률</th><th>오답 보관</th><th>관심문항</th></tr></thead><tbody>'
+      + activeChList.map(function(ch) {
+          var chPlayable = PLAYABLE_ITEMS.filter(function(q) { return q.chapterId === ch.id; });
+          var chAll = ITEMS.filter(function(q) { return q.chapterId === ch.id; });
+          var solvedCnt = chPlayable.filter(function(q) { return Boolean(S.data.solved && S.data.solved[q.id]); }).length;
+          var tries = 0, hits = 0;
+          chPlayable.forEach(function(q) {
+            var s = S.data.solved && S.data.solved[q.id];
+            if (s) { tries += (s.tries || 0); hits += (s.hits || 0); }
+          });
+          var progPct = Math.round((solvedCnt / Math.max(1, chPlayable.length)) * 100);
+          var accPct = tries > 0 ? Math.round((hits / tries) * 100) + '% (' + hits + '/' + tries + ')' : '-';
+          var wCnt = chPlayable.filter(function(q) { return isWrong(q.id); }).length;
+          var bCnt = chAll.filter(function(q) { return isBookmarked(q.id); }).length;
+
+          return '<tr>'
+            + '<td><b>' + esc(ch.volTitle) + '</b><br><span style="color:var(--sub)">' + esc(ch.title) + '</span></td>'
+            + '<td>완성형 ' + chPlayable.length + '문항<br><span style="color:var(--mut);font-size:11px">(미복원 ' + (chAll.length - chPlayable.length) + ')</span></td>'
+            + '<td style="min-width:140px"><div style="font-weight:800;margin-bottom:4px">' + progPct + '% (' + solvedCnt + '/' + chPlayable.length + ')</div>'
+            + '<div class="prog-track"><div class="prog-bar" style="width:' + progPct + '%"></div></div></td>'
+            + '<td style="font-weight:800;color:var(--ok)">' + accPct + '</td>'
+            + '<td><span class="bdg ' + (wCnt ? 'b-req' : 'b-mut') + '">' + wCnt + '문항</span></td>'
+            + '<td><span class="bdg ' + (bCnt ? 'b-bm' : 'b-mut') + '">🔖 ' + bCnt + '</span></td>'
+            + '</tr>';
+        }).join('')
+      + '</tbody></table></div></div>';
+  }
+
+  function renderReviewTab() {
+    var wrongList = PLAYABLE_ITEMS.filter(function(q) { return isWrong(q.id); });
+    var bmList = ITEMS.filter(function(q) { return isBookmarked(q.id); });
+    var sub = S.revSubTab;
+
+    var topSubBar = '<div class="card pad stack">'
+      + '<div class="row" style="justify-content:space-between">'
+      + '<div class="row">'
+      + '<button data-act="set-rev-sub" data-val="wrong" class="pill ' + (sub === 'wrong' ? 'err' : '') + '">📕 내 오답노트 (' + wrongList.length + ')</button>'
+      + '<button data-act="set-rev-sub" data-val="bm" class="pill ' + (sub === 'bm' ? 'bm' : '') + '">🔖 내 관심문항 (' + bmList.length + ')</button>'
+      + '<button data-act="set-rev-sub" data-val="stats" class="pill ' + (sub === 'stats' ? 'on' : '') + '">📊 파트별 학습통계</button>'
+      + '</div>';
+
+    if (sub === 'stats') {
+      return '<div class="stack">' + topSubBar + '</div></div>' + renderChapterStatsView() + '</div>';
+    }
+
+    var isWrongSub = (sub === 'wrong');
+    var base = isWrongSub ? wrongList : bmList;
+    var filtered = S.revChFilter === 'all' ? base : base.filter(function(q) { return q.chapterId === S.revChFilter; });
+    var playableFiltered = filtered.filter(function(q) { return !q.isUnrecovered; });
+    var chaptersInBase = ALL_CHAPTERS.filter(function(c) { return base.some(function(q) { return q.chapterId === c.id; }); });
+
+    topSubBar += '<select id="revChSelect" class="sel-input"><option value="all">전체 단원 (' + base.length + ')</option>'
+      + chaptersInBase.map(function(c) {
+          var cnt = base.filter(function(q) { return q.chapterId === c.id; }).length;
+          return '<option value="' + c.id + '" ' + (S.revChFilter === c.id ? 'selected' : '') + '>' + esc(c.title) + ' (' + cnt + ')</option>';
+        }).join('') + '</select></div>'
+      + '<div class="row" style="justify-content:space-between;padding-top:10px;border-top:1px solid var(--line)">'
+      + '<span style="font-size:12px;color:var(--mut)">'
+      + (isWrongSub ? '한 번 등록된 오답은 다시 풀어 맞혀도 자동 삭제되지 않으며, [✓ 오답노트에서 해제]를 직접 눌렀을 때만 제외됩니다.' : '북마크한 완성형 문항과 미복원 문항을 한꺼번에 학습 모드로 보거나 문제로 풀 수 있습니다.')
+      + '</span>'
+      + '<div class="row">'
+      + '<button data-act="run-review" data-mode="instant" ' + (!playableFiltered.length ? 'disabled' : '') + ' class="pill ' + (isWrongSub ? 'err' : 'bm') + '">⚡ 선택 목록 문제 풀기 (' + playableFiltered.length + ')</button>'
+      + '<button data-act="run-review" data-mode="learn" ' + (!filtered.length ? 'disabled' : '') + ' class="pill on">📖 학습 모드로 한눈에 보기 (' + filtered.length + ')</button>'
+      + '</div></div></div>';
+
+    return '<div class="stack">'
+      + topSubBar
+      + (!filtered.length
+          ? '<div class="card pad" style="text-align:center;padding:38px 16px;color:var(--mut)">' + (isWrongSub ? '현재 보관된 오답 문항이 없습니다.' : '저장된 관심문항(🔖)이 없습니다.') + '</div>'
+          : filtered.map(function(item) {
+              if (item.isUnrecovered) return renderUnrecoveredCard(item, '', '', '');
+              var bm = isBookmarked(item.id);
+              var ansTxt = item.options.filter(function(o) { return item.answers.indexOf(o.id) !== -1; }).map(function(o) { return o.id + '. ' + o.text; }).join(', ');
+              return '<article class="card pad stack" style="gap:10px">'
+                + '<div class="row" style="justify-content:space-between">'
+                + '<div class="row"><span class="bdg b-dark">' + esc(item.id) + '</span><span class="bdg b-pri">' + esc(item.chapterTitle) + '</span>'
+                + (isWrong(item.id) ? '<span class="bdg b-req">누적 ' + wrongCount(item.id) + '회 오답</span>' : '')
+                + '<span class="bdg b-mut">' + esc(item.examTag) + '</span></div>'
+                + '<div class="row">'
+                + '<button data-act="toggle-bm" data-qid="' + esc(item.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button>'
+                + (isWrong(item.id) ? '<button data-act="remove-wrong" data-qid="' + esc(item.id) + '" class="sbtn" style="border-color:#fb7185;color:#be123c">✓ 오답노트에서 해제</button>' : '')
+                + '</div></div>'
+                + '<div style="font-weight:800;font-size:15px">' + esc(item.stem) + '</div>'
+                + '<details class="raw-box"><summary>답 · 해설 · 원본 도판 펼쳐보기</summary><div class="raw-body stack" style="gap:10px">'
+                + '<div class="ans-banner">✓ 답: ' + esc(ansTxt) + '</div>'
+                + '<div><b>해설:</b> ' + esc(item.explanation) + '</div>'
+                + (item.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + nl2brEsc(item.conceptText) + '</div></div>' : '')
+                + renderImgList(item.expImgs)
+                + '</div></details></article>';
+            }).join(''))
+      + '</div>';
+  }
+
+  /* 메인 탭 3: 미복원·미확정 문항 (권별 필터 + 세부 파트 필터) */
+  function renderUnrecoveredTab() {
+    var chCandidates = S.unrecVolFilter === 'all'
+      ? ALL_CHAPTERS
+      : ALL_CHAPTERS.filter(function(c) { return String(c.vol) === String(S.unrecVolFilter); });
+
+    var list = UNRECOVERED_ITEMS.filter(function(item) {
+      if (S.unrecVolFilter !== 'all' && String(item.vol) !== String(S.unrecVolFilter)) return false;
+      if (S.unrecChFilter !== 'all' && item.chapterId !== S.unrecChFilter) return false;
+      return true;
+    });
+
+    return '<div class="stack">'
+      + '<div class="card pad stack">'
+      + '<div class="row" style="justify-content:space-between">'
+      + '<div><h2 class="sec-title">미복원·미확정 문항 파트별 열람 (' + UNRECOVERED_ITEMS.length + '문항)</h2>'
+      + '<p class="sec-sub">채점 출제 풀에서는 제외되며, 파트별로 모아 보거나 관심문항(🔖) 저장 및 📖 학습 모드에서 함께 확인할 수 있습니다.</p></div>'
+      + '<select id="unrecChSelect" class="sel-input"><option value="all">세부 파트 전체 (' + list.length + ')</option>'
+      + chCandidates.map(function(c) {
+          var cnt = UNRECOVERED_ITEMS.filter(function(x) { return x.chapterId === c.id; }).length;
+          return '<option value="' + c.id + '" ' + (S.unrecChFilter === c.id ? 'selected' : '') + '>' + esc(c.title) + ' (' + cnt + ')</option>';
+        }).join('') + '</select></div>'
+      + '<div class="row">'
+      + '<button data-act="set-unrec-vol" data-val="all" class="pill ' + (S.unrecVolFilter === 'all' ? 'on' : '') + '">전체 (' + UNRECOVERED_ITEMS.length + ')</button>'
+      + VOLUMES.map(function(v) {
+          var cnt = UNRECOVERED_ITEMS.filter(function(x) { return x.vol === v.vol; }).length;
+          return '<button data-act="set-unrec-vol" data-val="' + v.vol + '" class="pill ' + (String(S.unrecVolFilter) === String(v.vol) ? 'on' : '') + '">제' + v.vol + '권 (' + cnt + ')</button>';
+        }).join('')
+      + '</div></div>'
+      + (!list.length
+          ? '<div class="card pad" style="text-align:center;padding:34px;color:var(--mut)">선택한 권/파트에 해당하는 미복원·미확정 문항이 없습니다.</div>'
+          : list.map(function(item) { return renderUnrecoveredCard(item, '', '', ''); }).join(''))
+      + '</div>';
+  }
+
+  /* 📖 학습 모드 화면 */
+  function renderLearnEntry(entry, idx, total, withStepBtns) {
+    var q = entry.item;
+    var stepNav = withStepBtns
+      ? '<div class="row" style="justify-content:space-between;padding-top:11px;border-top:1px solid var(--line)">'
+        + '<button data-act="nav-prev" ' + (idx === 0 ? 'disabled' : '') + ' class="pill">← 이전 문항</button>'
+        + '<button data-act="nav-next" ' + (idx >= total - 1 ? 'disabled' : '') + ' class="pill on">다음 문항 →</button></div>'
+      : '';
+
+    if (q.isUnrecovered) {
+      return renderUnrecoveredCard(q, '<span class="bdg b-dark">' + (idx + 1) + ' / ' + total + '</span>', stepNav, 'learn-item-' + idx);
+    }
+
+    var bm = isBookmarked(q.id);
+    var ansStr = entry.opts.map(function(o, oi) {
+      return q.answers.indexOf(o.id) !== -1 ? (oi + 1) + '번 (' + o.text + ')' : null;
+    }).filter(Boolean).join(', ');
+
+    return '<article id="learn-item-' + idx + '" class="card">'
+      + '<div class="card-hd">'
+      + '<div class="row">'
+      + '<span class="bdg b-dark">' + (idx + 1) + ' / ' + total + '</span>'
+      + '<span class="bdg b-pri">' + esc(q.id) + ' · ' + esc(q.chapterTitle) + '</span>'
+      + '<span class="bdg b-mut">' + esc(q.examTag) + '</span>'
+      + '<span class="bdg ' + (q.isRType ? 'b-req' : 'b-pri') + '">' + (q.isRType ? 'R형 [정답 ' + q.requiredCount + '개 선택]' : '단일선택') + '</span>'
+      + (q.isOutOfDate ? '<span class="bdg b-warn">구판 기준 참고</span>' : '')
+      + '</div>'
+      + '<button data-act="toggle-bm" data-qid="' + esc(q.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button>'
+      + '</div>'
+      + '<div class="pad stack" style="gap:11px">'
+      + renderImgList(q.qImgs)
+      + '<div class="q-stem" style="margin:0">' + esc(q.stem) + '</div>'
+      + '<div class="choice-list">' + entry.opts.map(function(o, oi) {
+          var isAns = q.answers.indexOf(o.id) !== -1;
+          return '<div class="choice-btn ' + (isAns ? 'ok' : '') + '" style="cursor:default">'
+            + '<span style="display:flex;align-items:center;gap:9px"><span class="choice-num">' + (oi + 1) + '</span><span>' + esc(o.text) + '</span></span>'
+            + '<span class="row">' + (o.restored ? '<span class="bdg b-mut">[복원 보완]</span>' : '') + (isAns ? '<span class="bdg b-ok">✓ 정답</span>' : '') + '</span></div>';
+        }).join('') + '</div>'
+      + '<div class="ans-banner">✓ 답: ' + esc(ansStr) + '</div>'
+      + '<div><b>핵심 해설:</b> ' + esc(q.explanation) + '</div>'
+      + (q.conceptText ? '<div class="concept-box"><b>관련 개념 정리</b><div style="margin-top:5px">' + nl2brEsc(q.conceptText) + '</div></div>' : '')
+      + renderImgList(q.expImgs)
+      + renderRelatedQuestions(q)
+      + (q.rawText ? '<details class="raw-box"><summary>기출 복원 원문 보기 (' + esc(q.id) + ')</summary><div class="raw-body">' + esc(q.rawText) + '</div></details>' : '')
+      + stepNav
+      + '</div></article>';
+  }
+
+  function renderLearnScreen() {
+    var sess = S.session;
+    var total = sess.entries.length;
+    var unrecCnt = sess.entries.filter(function(e) { return e.item.isUnrecovered; }).length;
+    var isSingle = (S.learnLayout === 'single');
+
+    return '<div class="stack">'
+      + '<div class="card pad row" style="justify-content:space-between">'
+      + '<div class="row"><span class="bdg b-solid">📖 학습 모드</span><span class="bdg b-pri">총 ' + total + '문항 (완성형 ' + (total - unrecCnt) + ' + 미복원 ' + unrecCnt + ')</span></div>'
+      + '<div class="row">'
+      + '<button data-act="set-learn-layout" data-val="single" class="pill ' + (isSingle ? 'on' : '') + '">1문항씩 보기</button>'
+      + '<button data-act="set-learn-layout" data-val="scroll" class="pill ' + (!isSingle ? 'on' : '') + '">연속 스크롤 보기</button>'
+      + '<button data-act="go-home" class="pill">설정으로 나가기</button>'
+      + '</div></div>'
+      + '<div class="grid-quiz">'
+      + '<section class="stack">'
+      + (isSingle
+          ? renderLearnEntry(sess.entries[sess.idx], sess.idx, total, true)
+          : sess.entries.map(function(e, idx) { return renderLearnEntry(e, idx, total, false); }).join(''))
+      + '</section>'
+      + '<aside class="card pad stack nav-panel">'
+      + '<div class="row" style="justify-content:space-between"><b>전체 문항 번호판 (' + total + ')</b><button data-act="go-home" class="sbtn">나가기</button></div>'
+      + '<div style="font-size:11px;color:var(--mut)">번호 클릭 시 즉시 점프 · 주황 점선=미복원 문항 · 분홍 점(●)=관심문항</div>'
+      + '<div class="q-grid">' + sess.entries.map(function(e, idx) {
+          return '<button data-act="nav-jump" data-idx="' + idx + '" class="q-cell ' + (e.item.isUnrecovered ? 'unres' : '') + ' ' + (idx === sess.idx ? 'curr' : '') + '">'
+            + (idx + 1) + (isBookmarked(e.item.id) ? '<span class="bm-dot"></span>' : '') + '</button>';
+        }).join('') + '</div>'
+      + '</aside></div></div>';
+  }
+
+  /* ⚡ 즉시 채점 / 📝 실전 모의고사 화면 */
+  function renderQuizScreen() {
+    var sess = S.session;
+    var cur = sess.entries[sess.idx];
+    var q = cur.item;
+    var locked = (sess.mode === 'instant' && cur.submitted);
+    var bm = isBookmarked(q.id);
+    var doneCnt = sess.entries.filter(function(e) { return isEntryComplete(e, sess.mode); }).length;
+    var holdCnt = sess.entries.filter(function(e) { return e.manualStar || e.autoHold; }).length;
+    var stemHasTag = q.stem.indexOf('[정답 ') !== -1;
+
+    return '<div class="grid-quiz">'
+      + '<section>'
+      + '<div class="card">'
+      + '<div class="card-hd">'
+      + '<div class="row">'
+      + '<span class="bdg b-dark">' + (sess.idx + 1) + ' / ' + sess.entries.length + '</span>'
+      + '<span class="bdg b-pri">' + esc(q.id) + ' · ' + esc(q.chapterTitle) + '</span>'
+      + '<span class="bdg b-mut">' + esc(q.examTag) + '</span>'
+      + '<span class="bdg ' + (q.isRType ? 'b-req' : 'b-pri') + '">' + (q.isRType ? 'R형 [정답 ' + q.requiredCount + '개 선택]' : '단일선택') + '</span>'
+      + (q.isOutOfDate ? '<span class="bdg b-warn">구판 기준 참고</span>' : '')
+      + '</div>'
+      + '<div class="row">'
+      + '<button data-act="toggle-star" class="act-tog ' + (cur.manualStar ? 'star' : '') + '">★ ' + (cur.manualStar ? '별표됨' : '별표') + '</button>'
+      + '<button data-act="toggle-bm" data-qid="' + esc(q.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button>'
+      + '</div></div>'
+      + (!cur.manualStar && cur.autoHold
+          ? '<div style="padding:7.5px 15px;background:#fef3c7;border-bottom:1px solid #f59e0b;color:#92400e;font-size:12px;font-weight:800">★ 답안 표기가 완료되지 않은 채 이동하여 노란색 별표로 보류 표시된 문항입니다. 답안 표기를 마치면 파란색 완료 상태로 자동 전환됩니다.</div>'
+          : '')
+      + '<div class="pad">'
+      + renderImgList(q.qImgs)
+      + '<div class="q-stem">' + esc(q.stem)
+      + (q.isRType && !stemHasTag ? ' [정답 ' + q.requiredCount + '개 선택]' : '')
+      + (q.isRType ? ' <span class="bdg b-req" style="font-size:12px">선택 ' + cur.picked.length + ' / ' + q.requiredCount + '개</span>' : '')
+      + '</div>'
+      + '<div class="choice-list">' + cur.opts.map(function(o, oi) {
+          var picked = cur.picked.indexOf(o.id) !== -1;
+          var isAns = q.answers.indexOf(o.id) !== -1;
+          var cls = picked ? 'sel' : '';
+          if (locked) cls = isAns ? 'ok' : (picked ? 'ng' : '');
+          return '<button data-act="pick-opt" data-opt="' + o.id + '" ' + (locked ? 'disabled' : '') + ' class="choice-btn ' + cls + '">'
+            + '<span style="display:flex;align-items:center;gap:9px"><span class="choice-num">' + (oi + 1) + '</span><span>' + esc(o.text) + '</span></span>'
+            + '<span class="row">'
+            + (locked && o.restored ? '<span class="bdg b-mut">[복원 보완]</span>' : '')
+            + (locked && isAns ? '<span class="bdg b-ok">✓ 정답</span>' : '')
+            + (!locked && picked ? '<span style="font-size:11px;color:var(--pri);font-weight:800">다시 클릭 시 해제</span>' : '')
+            + '</span></button>';
+        }).join('') + '</div>'
+      + '<div class="row" style="justify-content:space-between;margin-top:15px;padding-top:12px;border-top:1px solid var(--line)">'
+      + '<button data-act="nav-prev" ' + (sess.idx === 0 ? 'disabled' : '') + ' class="pill">← 이전 문제</button>'
+      + '<div class="row">'
+      + (sess.mode === 'instant' && !cur.submitted ? '<button data-act="check-instant" class="pill on">정답 확인</button>' : '')
+      + (sess.idx < sess.entries.length - 1
+          ? '<button data-act="nav-next" class="pill ' + (sess.mode === 'instant' && cur.submitted ? 'on' : '') + '">다음 문제 →</button>'
+          : (sess.mode === 'exam'
+              ? '<button data-act="open-exam-submit" class="pill ok">최종 제출 및 일괄 채점 ✓</button>'
+              : '<button data-act="grade-exam" class="pill ok">결과 요약 보기 ✓</button>'))
+      + '</div></div></div></div>'
+      + (locked ? renderExplanation(cur) : '')
+      + '</section>'
+
+      + '<aside class="card pad stack nav-panel">'
+      + '<div class="row" style="justify-content:space-between"><b>전체 문항 번호판</b><button data-act="go-home" class="sbtn">나가기</button></div>'
+      + '<div class="row">'
+      + '<span class="bdg b-solid">완료 ' + doneCnt + '</span>'
+      + '<span class="bdg b-warn">★ 별표·미표기 ' + holdCnt + '</span>'
+      + '<span class="bdg b-mut">미응답 ' + (sess.entries.length - doneCnt) + '</span>'
+      + '</div>'
+      + '<div style="font-size:11px;color:var(--mut)">번호 클릭 시 즉시 이동 · 선택한 선지 재클릭(또는 숫자키 1~8) 시 체크 해제</div>'
+      + '<div class="q-grid">' + sess.entries.map(function(e, idx) {
+          var done = isEntryComplete(e, sess.mode);
+          var isStar = e.manualStar || e.autoHold;
+          var cls = isStar ? 'hold' : (done ? 'done' : '');
+          var label = (idx + 1) + (isStar ? ('★' + (e.manualStar && done ? '✓' : '')) : '');
+          return '<button data-act="nav-jump" data-idx="' + idx + '" class="q-cell ' + cls + ' ' + (idx === sess.idx ? 'curr' : '') + '">'
+            + label + (isBookmarked(e.item.id) ? '<span class="bm-dot"></span>' : '') + '</button>';
+        }).join('') + '</div>'
+      + (sess.mode === 'exam'
+          ? '<button data-act="open-exam-submit" class="cta-btn">최종 제출 및 일괄 채점</button>'
+          : '<button data-act="grade-exam" class="pill" style="width:100%;text-align:center">풀이 종료 및 결과 요약</button>')
+      + '</aside></div>';
+  }
+
+  /* 채점 결과 화면 */
+  function renderResultScreen() {
+    var sess = S.session;
+    var total = sess.entries.length;
+    var okCnt = sess.entries.filter(function(e) { return e.isCorrect; }).length;
+    var wrongEntries = sess.entries.filter(function(e) { return !e.isCorrect; });
+    var starEntries = sess.entries.filter(function(e) { return e.manualStar || e.autoHold; });
+
+    var visible = sess.entries.map(function(e, idx) { return { entry: e, idx: idx }; }).filter(function(w) {
+      if (S.resFilter === 'wrong') return !w.entry.isCorrect;
+      if (S.resFilter === 'star') return w.entry.manualStar || w.entry.autoHold;
+      if (S.resFilter === 'bm') return isBookmarked(w.entry.item.id);
+      return true;
+    });
+
+    return '<div class="grid-quiz">'
+      + '<section class="stack">'
+      + '<div class="card pad stack">'
+      + '<div class="row" style="justify-content:space-between">'
+      + '<div><span class="bdg b-pri">' + (sess.mode === 'exam' ? '실전 모의고사 채점 결과' : '즉시 채점 결과 요약') + '</span>'
+      + '<h2 style="margin:6px 0 0;font-size:21px;font-weight:900">총점 ' + Math.round((okCnt / total) * 100) + '점 <span style="font-size:14px;color:var(--mut)">(' + okCnt + ' / ' + total + ' 정답)</span></h2></div>'
+      + '<div class="row">'
+      + (wrongEntries.length ? '<button data-act="retry-session-wrong" class="pill err">이번 오답만 다시 풀기 (' + wrongEntries.length + ')</button>' : '')
+      + '<button data-act="go-home" class="pill on">문제 풀기 설정으로</button></div></div>'
+      + '<div class="row">'
+      + [
+          ['all', '전체 (' + total + ')'],
+          ['wrong', '틀린 문항 (' + wrongEntries.length + ')'],
+          ['star', '★ 별표 (' + starEntries.length + ')'],
+          ['bm', '🔖 관심문항 (' + sess.entries.filter(function(e) { return isBookmarked(e.item.id); }).length + ')']
+        ].map(function(f) {
+          return '<button data-act="set-res-filter" data-val="' + f[0] + '" class="pill ' + (S.resFilter === f[0] ? 'on' : '') + '">' + f[1] + '</button>';
+        }).join('')
+      + '</div></div>'
+
+      + visible.map(function(w) {
+          var e = w.entry, idx = w.idx, q = e.item, bm = isBookmarked(q.id);
+          return '<article id="res-item-' + idx + '" class="card pad">'
+            + '<div class="row" style="justify-content:space-between;margin-bottom:8px">'
+            + '<div class="row"><span class="bdg b-dark">' + (idx + 1) + '번</span><span class="bdg b-pri">' + esc(q.id) + '</span>'
+            + (q.isRType ? '<span class="bdg b-req">[정답 ' + q.requiredCount + '개 선택]</span>' : '')
+            + ((e.manualStar || e.autoHold) ? '<span class="bdg b-warn">★ 별표</span>' : '')
+            + '</div>'
+            + '<button data-act="toggle-bm" data-qid="' + esc(q.id) + '" class="act-tog ' + (bm ? 'bm' : '') + '">🔖 ' + (bm ? '관심문항 저장됨' : '관심문항') + '</button></div>'
+            + renderImgList(q.qImgs)
+            + '<div class="q-stem" style="font-size:15px">' + esc(q.stem) + '</div>'
+            + '<div class="choice-list">' + e.opts.map(function(o, oi) {
+                var isAns = q.answers.indexOf(o.id) !== -1;
+                var picked = e.picked.indexOf(o.id) !== -1;
+                return '<div class="choice-btn ' + (isAns ? 'ok' : (picked ? 'ng' : '')) + '" style="cursor:default">'
+                  + '<span style="display:flex;align-items:center;gap:9px"><span class="choice-num">' + (oi + 1) + '</span><span>' + esc(o.text) + '</span></span>'
+                  + '<span class="row">' + (o.restored ? '<span class="bdg b-mut">[복원 보완]</span>' : '') + (picked ? '<span class="bdg ' + (isAns ? 'b-ok' : 'b-req') + '">내 선택</span>' : '') + '</span></div>';
+              }).join('') + '</div>'
+            + renderExplanation(e)
+            + '</article>';
+        }).join('')
+      + '</section>'
+
+      + '<aside class="card pad stack nav-panel">'
+      + '<div class="row" style="justify-content:space-between"><b>채점 문항 번호판</b><button data-act="go-home" class="sbtn">설정으로</button></div>'
+      + '<div class="row"><span class="bdg b-ok">정답 ' + okCnt + '</span><span class="bdg b-req">오답 ' + wrongEntries.length + '</span></div>'
+      + '<div style="font-size:11px;color:var(--mut)">번호 클릭 시 해당 문항 해설로 즉시 이동합니다.</div>'
+      + '<div class="q-grid">' + sess.entries.map(function(e, idx) {
+          var cls = e.isCorrect ? 'res-ok' : 'res-ng';
+          return '<button data-act="res-jump" data-idx="' + idx + '" class="q-cell ' + cls + '">'
+            + (idx + 1) + ((e.manualStar || e.autoHold) ? '★' : '') + (isBookmarked(e.item.id) ? '<span class="bm-dot"></span>' : '') + '</button>';
+        }).join('') + '</div>'
+      + '</aside></div>';
+  }
+
+  function render() {
+    var mainHtml = '';
+    if (S.screen === 'learn') mainHtml = renderLearnScreen();
+    else if (S.screen === 'quiz') mainHtml = renderQuizScreen();
+    else if (S.screen === 'result') mainHtml = renderResultScreen();
+    else if (S.mainTab === 'review') mainHtml = renderReviewTab();
+    else if (S.mainTab === 'unrecovered') mainHtml = renderUnrecoveredTab();
+    else mainHtml = renderSetupTab();
+
+    document.getElementById('app').innerHTML = renderHeader() + '<main class="wrap">' + mainHtml + '</main>';
+  }
+
+  /* =========================================================
+     11. 중앙 이벤트 위임 & 키보드 단축키 (1~8번 선택/해제, 방향키 이동)
+     ========================================================= */
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!btn || btn.disabled) return;
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'go-home') { S.screen = 'tabs'; render(); }
+    else if (act === 'main-tab') { S.mainTab = btn.getAttribute('data-tab'); S.screen = 'tabs'; render(); }
+    else if (act === 'open-acct') openAccountModal(btn.getAttribute('data-mode'), '');
+    else if (act === 'auth-tab') openAccountModal(btn.getAttribute('data-val'), '');
+    else if (act === 'logout') handleLogout();
+    else if (act === 'close-modal') closeModal();
+    else if (act === 'cloud-push') pushCloudNow(true);
+    else if (act === 'cloud-pull') pullLatestFromCloud(false);
+    else if (act === 'export-json') exportBackupJson();
+    else if (act === 'import-json') document.getElementById('jsonImportInput').click();
+    else if (act === 'toggle-vol') {
+      var v = btn.getAttribute('data-vol');
+      S.openVols[v] = !S.openVols[v];
+      render();
+    }
+    else if (act === 'toggle-ch') {
+      var ch = btn.getAttribute('data-ch');
+      var p = S.selChapters.indexOf(ch);
+      if (p === -1) S.selChapters.push(ch); else S.selChapters.splice(p, 1);
+      render();
+    }
+    else if (act === 'sel-all-ch') {
+      S.selChapters = availableChapterIds(S.mode === 'learn');
+      render();
+    }
+    else if (act === 'clear-all-ch') {
+      S.selChapters = [];
+      render();
+    }
+    else if (act === 'toggle-vol-all') {
+      var vn = Number(btn.getAttribute('data-vol'));
+      var vObj = VOLUMES.filter(function(x) { return x.vol === vn; })[0];
+      var cIds = vObj.chapters.map(function(c) { return c.id; }).filter(function(id) { return chapterItemCount(id, S.mode === 'learn') > 0; });
+      var allIn = cIds.every(function(id) { return S.selChapters.indexOf(id) !== -1; });
+      if (allIn) S.selChapters = S.selChapters.filter(function(id) { return cIds.indexOf(id) === -1; });
+      else cIds.forEach(function(id) { if (S.selChapters.indexOf(id) === -1) S.selChapters.push(id); });
+      render();
+    }
+    else if (act === 'set-mode') {
+      S.mode = btn.getAttribute('data-val');
+      if (S.preset === 'all') S.customCount = getFilteredPool(S.mode).length;
+      render();
+    }
+    else if (act === 'set-target') { S.targetFilter = btn.getAttribute('data-val'); render(); }
+    else if (act === 'set-year') { S.yearFilter = btn.getAttribute('data-val'); render(); }
+    else if (act === 'set-plate') { S.plateFilter = btn.getAttribute('data-val'); render(); }
+    else if (act === 'toggle-opt') { var k = btn.getAttribute('data-key'); S[k] = !S[k]; render(); }
+    else if (act === 'set-preset') {
+      S.preset = btn.getAttribute('data-val');
+      if (S.preset !== 'all') S.customCount = Number(S.preset);
+      render();
+    }
+    else if (act === 'start-session') startSession(null, null);
+    else if (act === 'set-learn-layout') { S.learnLayout = btn.getAttribute('data-val'); render(); }
+    else if (act === 'pick-opt') toggleOption(Number(btn.getAttribute('data-opt')));
+    else if (act === 'nav-prev') navigateQuestion(S.session.idx - 1);
+    else if (act === 'nav-next') navigateQuestion(S.session.idx + 1);
+    else if (act === 'nav-jump') navigateQuestion(Number(btn.getAttribute('data-idx')));
+    else if (act === 'modal-jump') { closeModal(); navigateQuestion(Number(btn.getAttribute('data-idx'))); }
+    else if (act === 'res-jump') {
+      var rIdx = Number(btn.getAttribute('data-idx'));
+      if (S.resFilter !== 'all') { S.resFilter = 'all'; render(); }
+      var targetEl = document.getElementById('res-item-' + rIdx);
+      if (targetEl && targetEl.scrollIntoView) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    else if (act === 'toggle-star') {
+      var cur = S.session.entries[S.session.idx];
+      cur.manualStar = !cur.manualStar;
+      render();
+    }
+    else if (act === 'toggle-bm') toggleBookmark(btn.getAttribute('data-qid'));
+    else if (act === 'check-instant') checkInstantAnswer();
+    else if (act === 'open-exam-submit') openExamSubmitModal();
+    else if (act === 'grade-exam') finalizeAllGrading();
+    else if (act === 'remove-wrong') removeWrongNote(btn.getAttribute('data-qid'));
+    else if (act === 'add-wrong') addWrongManual(btn.getAttribute('data-qid'));
+    else if (act === 'set-rev-sub') { S.revSubTab = btn.getAttribute('data-val'); S.revChFilter = 'all'; render(); }
+    else if (act === 'run-review') {
+      var base = S.revSubTab === 'wrong'
+        ? PLAYABLE_ITEMS.filter(function(q) { return isWrong(q.id); })
+        : ITEMS.filter(function(q) { return isBookmarked(q.id); });
+      var list = S.revChFilter === 'all' ? base : base.filter(function(q) { return q.chapterId === S.revChFilter; });
+      startSession(list, btn.getAttribute('data-mode'));
+    }
+    else if (act === 'set-unrec-vol') { S.unrecVolFilter = btn.getAttribute('data-val'); S.unrecChFilter = 'all'; render(); }
+    else if (act === 'set-res-filter') { S.resFilter = btn.getAttribute('data-val'); render(); }
+    else if (act === 'retry-session-wrong') {
+      var wr = S.session.entries.filter(function(e) { return !e.isCorrect; }).map(function(e) { return e.item; });
+      startSession(wr, S.session.mode);
+    }
+  });
+
+  document.addEventListener('submit', function(ev) {
+    if (ev.target && ev.target.id === 'cloudAuthForm') handleCloudAuthSubmit(ev);
+  });
+
+  document.addEventListener('change', function(ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.id === 'customCntInput') { S.preset = 'custom'; S.customCount = Number(t.value) || 1; render(); }
+    else if (t.id === 'revChSelect') { S.revChFilter = t.value; render(); }
+    else if (t.id === 'unrecChSelect') { S.unrecChFilter = t.value; render(); }
+    else if (t.id === 'jsonImportInput' && t.files && t.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function(e2) {
+        try {
+          var obj = JSON.parse(e2.target.result);
+          var incoming = obj && (obj.data || obj.rec) ? (obj.data || obj.rec) : obj;
+          if (!incoming || typeof incoming !== 'object') throw new Error('invalid');
+          S.data = normalizeUserData(incoming);
+          persistAndScheduleSync();
+          closeModal();
+          render();
+          showToast('📤 학습기록 JSON 백업을 복원하고 동기화했습니다.');
+        } catch (err) {
+          showToast('유효한 학습기록 JSON 파일이 아닙니다.');
+        }
+        t.value = '';
+      };
+      reader.readAsText(t.files[0]);
+    }
+  });
+
+  document.addEventListener('keydown', function(ev) {
+    if ((S.screen !== 'quiz' && S.screen !== 'learn') || !S.session) return;
+    if (document.getElementById('modalBg').classList.contains('show')) return;
+    var tag = document.activeElement ? document.activeElement.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    var sess = S.session;
+    var cur = sess.entries[sess.idx];
+    if (ev.key >= '1' && ev.key <= '8' && S.screen === 'quiz') {
+      var idx = Number(ev.key) - 1;
+      if (cur.opts[idx]) toggleOption(cur.opts[idx].id);
+    } else if (ev.key === 'ArrowLeft' && sess.idx > 0) {
+      navigateQuestion(sess.idx - 1);
+    } else if (ev.key === 'ArrowRight' && sess.idx < sess.entries.length - 1) {
+      navigateQuestion(sess.idx + 1);
+    } else if (ev.key === 'Enter' && S.screen === 'quiz' && sess.mode === 'instant' && !cur.submitted) {
+      checkInstantAnswer();
+    }
+  });
+
+  render();
+
+  /* 기존 로그인 세션이 남아 있는 경우 시작 시 클라우드 최신 데이터 자동 동기화 */
+  if (S.user && S.user.userId && S.user.pwHash) {
+    pullLatestFromCloud(true);
+  }
+})();
+</script>
+</body>
+</html>
