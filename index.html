@@ -1376,7 +1376,7 @@ body:has(#srDialog[open]){overflow:hidden!important}
 #srDialog .sr-foot:has(.sr-ratings){padding-block:12px}
 #srDialog .sr-ratings,#srDialog .sr-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:clamp(7px,1.45vw,14px)}
 #srDialog .sr-again{--rating:#ad3437}
-#srDialog .sr-hard{--rating:#ae5c00}
+#srDialog .sr-hard{--rating:#f1ba43}
 #srDialog .sr-good{--rating:#078123}
 #srDialog .sr-easy{--rating:#0868dc}
 #srDialog .sr-ratings .sr-grade {
@@ -1393,10 +1393,23 @@ body:has(#srDialog[open]){overflow:hidden!important}
 #srDialog .sr-counts{margin:17px 0 13px;gap:9px}
 #srDialog .sr-counts .sr-res{border-top:3px solid var(--rating);padding:8px 2px;color:var(--sr-muted);font-size:13px;background:var(--sr-soft)}
 #srDialog .sr-counts b{display:block;font:700 20px/1.4 var(--text);color:var(--sr-ink)}
-/* Keep round and card counts distinct from the total number of ratings. */
+/* In-session timer and grading. */
 #srDialog .sr-round{display:flex;gap:7px;align-items:center;color:var(--sr-muted);font-size:13px;line-height:1.5;font-weight:550;margin-top:15px;font-variant-numeric:tabular-nums}
-#srDialog .sr-round span:first-child{background:var(--rating);color:white;-webkit-text-fill-color:white;padding:2px 9px;border-radius:3px;font-weight:660}
-#srDialog .sr-round span:last-child{margin-left:auto}
+#srDialog .sr-round span:is(.sr-again,.sr-hard){background:var(--rating);color:white;-webkit-text-fill-color:white;padding:2px 9px;border-radius:3px;font-weight:660}
+#srDialog .sr-times{margin-top:8px;display:grid;gap:3px;padding-top:7px;border-top:1px solid var(--sr-line)}
+#srDialog .sr-time-row{display:flex;align-items:baseline;gap:10px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--sr-text)}
+#srDialog .sr-time-row b{min-width:58px;font-weight:680}
+#srDialog .sr-time-row b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--rating)}
+#srDialog .sr-round #srClock{margin-left:auto;color:var(--sr-blue);font-variant-numeric:tabular-nums;font-weight:620;white-space:nowrap}
+#srDialog .sr-ratings .sr-grade.sr-hard,#srDialog .sr-ratings .sr-grade.sr-hard :is(.sr-delay,strong),#srDialog .sr-round span.sr-hard{color:#382706;-webkit-text-fill-color:#382706}
+#srDialog .sr-foot [data-sr=free]{margin-right:auto;border:0;color:var(--sr-muted);padding-inline:0 4px}
+#srDialog .sr-foot :is([data-sr=go],[data-sr=early]){font-variant-numeric:tabular-nums}
+@media(max-width:400px){
+ #srDialog .sr-time-row{font-size:12px;gap:5px;flex-wrap:wrap}
+ #srDialog .sr-round{font-size:12px;gap:5px;flex-wrap:wrap}
+ #srDialog .sr-foot [data-sr=free]{font-size:12px}
+}
+
 #srDialog .sr-round+.sr-label{padding-top:10px}
 #srDialog .sr-empty .sr-tally{margin-top:4px;font-variant-numeric:tabular-nums}
 #srDialog .sr-empty .sr-counts{margin-top:10px}
@@ -6024,11 +6037,12 @@ function srDayLabel(timestamp){
  const date=new Date(timestamp);
  return (date.getFullYear()===new Date().getFullYear()?'':date.getFullYear()+'년 ')+(date.getMonth()+1)+'월 '+date.getDate()+'일 '+String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0')+(timestamp-Date.now()<60000?':'+String(date.getSeconds()).padStart(2,'0'):'');
 }
-// Anki SM-2 review intervals with single-step graduation and a custom retry round.
+// Anki SM-2 review intervals with single-step graduation and timed, in-session retries.
 // https://docs.ankiweb.net/faqs/what-spaced-repetition-algorithm
 // https://docs.ankiweb.net/faqs/due-times-after-a-break
 const srRatings=[['again','다시'],['hard','어려움'],['good','알맞음'],['easy','쉬움']];
 const srMaxDays=36500;
+const srRetryMs={again:60000,hard:300000};
 function srCalendarDay(ms){
  const x=new Date(ms);
  return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;
@@ -6051,12 +6065,12 @@ function srRetryGrade(prev){
 function srPlan(prev,grade,now=Date.now()){
  const base=srInterval(prev),pending=srRetryGrade(prev);
  const ease=Number.isInteger(prev?.ease)&&prev.ease>=130?prev.ease:250;
- // Hard and Again always return in the next pass. Count the ease penalty
+ // Hard and Again repeat until the card is resolved. Count the ease penalty
  // only once on a mature card, even if it takes many attempts to recover.
  if(grade==='again'||grade==='hard'){
   const fail=grade==='again'||pending==='again';
   const penalty=!base?0:!pending?(fail?20:15):pending==='hard'&&fail?5:0;
-  return {repeat:grade,days:fail?0:base,ease:Math.max(130,ease-penalty),caption:'다음 회차'};
+  return {repeat:grade,days:fail?0:base,ease:Math.max(130,ease-penalty),caption:srRetryMs[grade]/60000+'분'};
  }
  if(grade!=='good'&&grade!=='easy')throw new RangeError('지원하지 않는 평가입니다.');
  const easy=grade==='easy';
@@ -6080,8 +6094,10 @@ function srPlan(prev,grade,now=Date.now()){
 function srNext(prev,grade,now=Date.now(),previewAt=now){
  const {repeat,days,ease}=srPlan(prev,grade,previewAt);
  const due=new Date(now);
- // Pending cards remain eligible even if the learner closes or reloads.
- if(!repeat)due.setDate(due.getDate()+days);
+ // On re-entry only elapsed retries are due. Within an active session,
+ // unelapsed retries can be pulled forward when other work runs out.
+ if(repeat)due.setTime(now+srRetryMs[repeat]);
+ else due.setDate(due.getDate()+days);
  const n=Math.min(srSteps.length-1,srSteps.filter(step=>step<=days).length);
  return {...prev,d:due.getTime(),t:now,n,days,ease,repeat};
 }
@@ -6096,7 +6112,7 @@ function srScoped(cards,{kind='mix',chapter='',include=false},records){
   if(!['q','mask'].includes(c.kind)||(kind!=='mix'&&kind!==c.kind))return false;
   if(c.kind==='mask')return true;
   const r=records[c.id];
-  return !!(c.wrong||r?.w||r?.p||(include&&c.bookmark));
+  return !!(c.wrong||r?.w||r?.p||srRetryGrade(r)||(include&&c.bookmark));
  });
 }
 function srShuffle(arr){
@@ -6717,7 +6733,7 @@ const srWorkspace=(()=>{
   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   if(scene!=='card'||!session||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if(session.reveal){
-   if(!session.free&&/^[1-4]$/.test(e.key)){e.preventDefault();act(srRatings[Number(e.key)-1][0]);}
+   if(/^[1-4]$/.test(e.key)){e.preventDefault();act(srRatings[Number(e.key)-1][0]);}
    return;
   }
   if(/^[1-8]$/.test(e.key)){
@@ -6828,8 +6844,8 @@ const srWorkspace=(()=>{
  }
  function setup(){
   if(!host.open||openAs!==srOwner()){close();return;}
-  session=null;scene='setup';host.dataset.scene=scene;
-  const text='<p class="sr-desc">오답과 직접 추가한 문제, 본문·표·도판 가림막을 복습합니다. 한 회차가 끝나면 ‘다시’와 ‘어려움’만 자동으로 반복합니다. ‘알맞음’이나 ‘쉬움’을 누르면 다음 복습일이 정해집니다.</p>';
+  clearTimeout(timer);session=null;scene='setup';host.dataset.scene=scene;
+  const text='<p class="sr-desc">‘다시’는 1분 뒤, ‘어려움’은 5분 뒤에 다시 나옵니다. 다른 카드가 없으면 바로 반복합니다. ‘알맞음’이나 ‘쉬움’을 누르면 해당 카드의 복습이 끝납니다.</p>';
   const targets='<div class="sr-set"><h4>복습 대상</h4><div class="sr-switch">'+
     chip('kind-mix','함께',selection.kind==='mix')+chip('kind-q','문제',selection.kind==='q')+chip('kind-mask','가림막',selection.kind==='mask')+'</div></div>';
   const filters='<div class="sr-set"><label for="srChapter">단원</label><select id="srChapter"></select></div>'+
@@ -6842,7 +6858,7 @@ const srWorkspace=(()=>{
   }
   const body=text+targets+filters+'<div class="sr-stat" aria-live="polite"></div>'+info+
    '<div class="sr-meta"><span>복습 일정은 이 브라우저에 계정별로 저장됩니다.</span>'+b('refresh','새로고침','sr-link')+'</div>';
-  write('간격 복습','',body,b('free','일정 변경 없이 연습','sr-minor','hidden')+b('go','복습 시작','sr-primary','disabled'));
+  write('간격 복습','',body,b('free','기록 없이 연습','sr-minor','hidden')+b('early','지금 복습','sr-primary','hidden')+b('go','복습 시작','sr-primary','disabled'));
   notice(warn||(loadFailed?'일부 자료를 읽을 수 없어 확인된 항목만 표시합니다.':!SR_STUDY&&state.dbStatus==='loading'?'문제은행이 준비되면 새로고침을 눌러 주세요.':''));
   updateOptions();
  }
@@ -6857,113 +6873,172 @@ const srWorkspace=(()=>{
   updateCounts();
  }
  // Never replace the native select or call focus() when its picker closes.
+ function choicesNow(){
+  const view=getList(),{pool,due,records}=view;
+  const pending=pool.filter(c=>srRetryGrade(records[c.id]));
+  // Opening the reader is due-only when possible. An explicit early start
+  // picks short retries first, never mixing in cards due days from now.
+  return {...view,pending,eligible:due.length?due:pending.length?pending:pool};
+ }
  function updateCounts(){
   if(scene!=='setup'||!host?.open)return;
   if(openAs!==srOwner()){close();return;}
-  const {pool,due,records,now}=getList();
-  const q=due.filter(c=>c.kind==='q').length,m=due.length-q;
-  const next=pool.reduce((n,c)=>{const d=records[c.id]?.d;return d>now?Math.min(d,n):n},Infinity);
+  const {pool,due,records,now,pending,eligible}=choicesNow();
+  const q=eligible.filter(c=>c.kind==='q').length,m=eligible.length-q;
+  const next=pool.reduce((min,c)=>{const d=records[c.id]?.d;return d>now?Math.min(min,d):min},Infinity);
   const empty=selection.kind==='mask'?'학습사이트에서 본문이나 표, 도판에 가림막을 만들어 보세요.':'복습할 자료가 없습니다. 문제에서 ‘＋ 복습’을 누르거나 학습사이트에서 가림막을 만들어 보세요.';
-  const summary=due.length?'<strong>'+due.length+'개</strong> 복습 가능'+(selection.kind==='mix'?' <span>문제 '+q+' · 가림막 '+m+'</span>':''):pool.length?'예정된 복습을 마쳤습니다.':empty;
-  pane.querySelector('.sr-stat').innerHTML=summary+(Number.isFinite(next)?'<small>다음 복습 · '+srDayLabel(next)+'</small>':'');
-  const go=foot.querySelector('[data-sr="go"]');
-  go.textContent='복습 시작'+(due.length?' · '+Math.min(limit||due.length,due.length)+'개':'')+' →';
-  go.disabled=!due.length;
-  foot.querySelector('[data-sr="free"]').hidden=due.length===pool.length;
+  let summary=empty;
+  if(pool.length){
+   const line=due.length?'복습 가능':pending.length?'지금 이어서 복습 가능':'미리 복습 가능';
+   summary='<strong>'+eligible.length+'개</strong> '+line+(selection.kind==='mix'?'<span>문제 '+q+' · 가림막 '+m+'</span>':'');
+   const short=['again','hard'].map((key,i)=>{
+    const rows=pending.filter(c=>srRetryGrade(records[c.id])===key);
+    if(!rows.length)return '';
+    const ready=rows.filter(c=>srDue(c,records,now)).length;
+    const time=rows.reduce((min,c)=>{const d=records[c.id].d;return d>now?Math.min(min,d):min},Infinity);
+    const info=[ready?'복습 가능 '+ready+'개':'',time<Infinity?'대기 '+(rows.length-ready)+'개 · '+new Date(time).toTimeString().slice(0,8):''].filter(Boolean);
+    return '<div class="sr-time-row sr-'+key+'"><b>'+srRatings[i][1]+'</b>'+info.join(' / ')+'</div>';
+   }).join('');
+   if(short)summary+='<div class="sr-times">'+short+'</div>';
+   else if(next<Infinity)summary+='<small>다음 예정 · '+srDayLabel(next)+'</small>';
+  }
+  pane.querySelector('.sr-stat').innerHTML=summary;
+  const go=foot.querySelector('[data-sr="go"]'),early=foot.querySelector('[data-sr="early"]');
+  const count=Math.min(limit||eligible.length,eligible.length);
+  const suffix=count?' · '+count+'개':'';
+  go.hidden=!!pool.length&&!due.length;go.disabled=!due.length;
+  go.textContent='복습 시작'+suffix+' →';
+  early.hidden=!!due.length||!pool.length;
+  early.textContent='지금 복습'+suffix+' →';
+  foot.querySelector('[data-sr="free"]').hidden=!pool.length;
   atDue(next,updateCounts);
  }
-
- function begin(practice){
-  const {pool,records}=getList();
-  const cards=srQueue(pool,records,limit||Infinity,practice);
+ function begin(mode){
+  // Re-evaluate at the click, including after waking from sleep.
+  const {pool,due,eligible,records,now}=choicesNow();
+  const free=mode==='free',limitCount=limit||Infinity;
+  const cards=free?srQueue(pool,records,limitCount,true,now):
+   due.length?srQueue(due,records,limitCount,false,now):
+   mode==='early'?srInterleave(eligible,records,limitCount,false,now):[];
   if(!cards.length){updateCounts();return;}
   clearTimeout(timer);
-  const queue=cards.map(item=>({item,stamp:records[item.id]?.t,grade:practice?'':srRetryGrade(records[item.id])}));
-  session={queue,total:queue.length,free:practice,round:1,index:0,reveal:false,skip:0,
-   ratings:{again:0,hard:0,good:0,easy:0},retry:[]};
+  const queue=cards.map(item=>({item,stamp:records[item.id]?.t,grade:free?'':srRetryGrade(records[item.id])}));
+  session={queue,total:queue.length,free,index:0,reveal:false,skip:0,current:null,
+   ratings:{again:0,hard:0,good:0,easy:0},waiting:[]};
   scene='card';host.dataset.scene=scene;notice('');
-  render();
+  present();
  }
- function grades(prev,at){
+ function grades(prev,at,free){
   return '<div class="sr-ratings" role="group" aria-label="기억 정도와 다음 복습 간격">'+
    srRatings.map(([key,name],i)=>{
-    const plan=srPlan(prev,key,at),caption=srEscape(plan.caption);
-    const delay=plan.repeat?'다음 회차에 다시 보기':plan.days+'일 뒤';
-    return b(key,'<span class="sr-delay">'+caption+'</span><strong>'+name+'</strong>','sr-grade sr-'+key,
+    const plan=srPlan(prev,key,at);
+    const caption=free&&!plan.repeat?'완료':plan.caption;
+    const delay=plan.repeat?caption+' 뒤 또는 남은 카드가 없으면 바로':free?'연습 완료':caption+' 뒤';
+    return b(key,'<span class="sr-delay">'+srEscape(caption)+'</span><strong>'+name+'</strong>','sr-grade sr-'+key,
      'aria-keyshortcuts="'+(i+1)+'" aria-label="'+name+' · '+delay+'" title="'+(i+1)+' · '+name+' · '+delay+'"');
    }).join('')+'</div>';
  }
- function advanceRound(a){
-  if(!a.retry.length)return false;
-  const last=a.queue[a.queue.length-1].item.id;
-  const next=a.retry;
-  next.sort((x,y)=>Number(x.grade==='hard')-Number(y.grade==='hard'));
-  // Space out consecutive attempts whenever there is another card to show.
-  if(next.length>1&&next[0].item.id===last)[next[0],next[1]]=[next[1],next[0]];
-  a.queue=next;a.retry=[];a.index=0;a.round++;
-  return true;
+ // Choose only between cards. A timer never touches a selection, scroll or open answer.
+ function takeCard(a,now){
+  const w=a.waiting;
+  let due=-1;
+  for(let i=0;i<w.length;i++){
+   if(w[i].ready<=now&&(due<0||w[i].ready<w[due].ready))due=i;
+  }
+  if(due>=0)return w.splice(due,1)[0];
+  if(a.index<a.queue.length)return a.queue[a.index++];
+  // Drain pending items without a wait, oldest attempt first. A later
+  // five-minute card must never starve behind successive one-minute cards.
+  return w.shift();
+ }
+ function resync(a,row,latest){
+  if(srRetryGrade(latest)){
+   a.waiting.push({item:row.item,grade:latest.repeat,stamp:latest.t,ready:latest.d});
+  }else a.skip++;
+  notice('다른 창에서 바뀐 복습 일정을 반영했습니다.');
+ }
+ function present(){
+  const a=session,records=srSchedule(),now=Date.now();
+  clearTimeout(timer);
+  a.reveal=false;
+  for(;;){
+   const row=takeCard(a,now);
+   if(!row){finish();return;}
+   const latest=records[row.item.id];
+   if(a.free||latest?.t===row.stamp){a.current=row;break;}
+   resync(a,row,latest);
+  }
+  a.current.item.reset?.();
+  render();
+ }
+ function tick(){
+  clearTimeout(timer);
+  if(!host?.open||scene!=='card'||!session||document.hidden)return;
+  if(openAs!==srOwner()){close();return;}
+  const clock=pane.querySelector('#srClock');
+  if(!clock)return;
+  const a=session,now=Date.now(),next=a.waiting.reduce((n,row)=>Math.min(n,row.ready),Infinity);
+  if(next===Infinity)return;
+  if(a.index>=a.queue.length||next<=now){
+   clock.textContent='다음 카드로 재출제';
+   return;
+  }
+  const left=Math.ceil((next-now)/1000);
+  clock.textContent='재출제까지 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  atDue(next-(left-1)*1000,tick);
  }
  function render(){
-  const a=session,r=a.reveal,records=srSchedule();
-  // Check queued snapshots again before displaying them. A different tab
-  // can have changed a card since the last round or since the list opened.
-  if(!r){
-   for(;;){
-    if(a.index>=a.queue.length&&!advanceRound(a)){finish();return;}
-    const row=a.queue[a.index];
-    if(a.free||records[row.item.id]?.t===row.stamp)break;
-    a.skip++;a.index++;
-    notice('다른 창에서 변경한 항목은 건너뛰었습니다.');
-   }
-  }
-  const {item,grade}=a.queue[a.index];
-  if(!r)item.reset?.();
-  const before=records[item.id];
-  const num=(a.index+1)+' / '+a.queue.length;
-  const heading=item.kind==='q'?'문제 복습':'가림막 복습';
-  const detail='<div class="sr-label"><span>'+srEscape(srGetName(item.chapter))+'</span><small>'+srEscape(item.label)+'</small></div>';
-  const bar='<div class="sr-progress"><span style="width:'+100*(a.index+1)/a.queue.length+'%"></span></div>';
+  const a=session,{item,grade}=a.current,r=a.reveal;
   const done=a.ratings.good+a.ratings.easy;
-  const badge=grade?'<div class="sr-round">이전 평가 <span class="sr-'+grade+'">'+(grade==='again'?'다시':'어려움')+'</span><span>완료 '+done+' / '+a.total+'개</span></div>':'';
-  const html=bar+badge+detail+'<article class="sr-content">'+value(r?item.back:item.front)+'</article>';
+  const heading=a.free?'기록 없이 연습':item.kind==='q'?'문제 복습':'가림막 복습';
+  const detail='<div class="sr-label"><span>'+srEscape(srGetName(item.chapter))+'</span><small>'+srEscape(item.label)+'</small></div>';
+  const bar='<div class="sr-progress"><span style="width:'+100*done/a.total+'%"></span></div>';
+  const badge=grade?'이전 평가 <span class="sr-'+grade+'">'+(grade==='again'?'다시':'어려움')+'</span>':'';
+  const clock=a.waiting.length?'<span id="srClock" role="timer"></span>':'';
+  const live=badge||clock?'<div class="sr-round">'+(badge||'반복 대기 '+a.waiting.length+'개')+clock+'</div>':'';
+  const html=bar+live+detail+'<article class="sr-content">'+value(r?item.back:item.front)+'</article>';
   const defer=!grade?b('skip','건너뛰기','sr-minor'):
-   (a.index+1<a.queue.length||a.retry.length?b('skip','다음 회차로','sr-minor'):b('home','나중에 계속','sr-minor'));
+   (a.index<a.queue.length||a.waiting.length?b('skip','뒤로 보내기','sr-minor'):'');
   if(r)a.previewAt=Date.now();
   const controls=!r?defer+b('reveal',item.kind==='mask'?'가림막 열기':'정답 확인','sr-primary'):
-   a.free?b('next',a.index+1===a.queue.length?'마치기':'다음 →','sr-primary'):grades(before,a.previewAt);
-  write(heading,a.free?num+' · 연습':a.round+'회차 · '+num,html,controls);
+   grades(a.free?null:srSchedule()[item.id],a.previewAt,a.free);
+  write(heading,'완료 '+done+' / '+a.total,html,controls);
+  tick();
   const target=pane.querySelector('.sr-content');
   Promise.resolve(item.mount?.(target,r)).catch(()=>{if(target.isConnected)notice('일부 도판을 불러오지 못했습니다.')});
  }
  function finish(){
   const a=session;
+  clearTimeout(timer);
   scene='done';host.dataset.scene=scene;
-  const n=a.free?a.total-a.skip:a.ratings.good+a.ratings.easy;
-  const count=n+a.ratings.again+a.ratings.hard;
-  const results=a.free?'':'<p class="sr-tally">'+a.round+'회차 · 전체 평가 '+count+'회</p><div class="sr-counts">'+
+  const n=a.ratings.good+a.ratings.easy,count=n+a.ratings.again+a.ratings.hard;
+  const results='<p class="sr-tally">전체 평가 '+count+'회 · 반복 '+(count-n)+'회</p><div class="sr-counts">'+
    srRatings.map(([k,label])=>'<div class="sr-res sr-'+k+'"><b>'+a.ratings[k]+'</b>'+label+'</div>').join('')+'</div>';
-  const msg=a.free?'복습 일정을 변경하지 않았습니다.':a.skip?'건너뛴 '+a.skip+'개의 일정은 그대로입니다.':'이번에 선택한 카드를 모두 복습했습니다.';
+  const msg=a.free?'연습 결과는 복습 일정에 반영되지 않습니다.':a.skip?'건너뛴 '+a.skip+'개의 일정은 그대로입니다.':'이번 복습에서 다시 볼 카드가 없습니다.';
   write('복습 결과','','<div class="sr-empty"><strong>'+n+'개 '+(a.free?'연습':'복습')+' 완료</strong>'+results+'<p>'+msg+'</p></div>',
    b('home','복습 설정으로','sr-primary'));
  }
  function move(cmd){
-  const a=session,row=a.queue[a.index],item=row.item;
+  const a=session,row=a.current,item=row.item,now=Date.now();
   if(cmd==='skip'){
-   if(row.grade)a.retry.push(row);else a.skip++;
-  }else if(!a.free){
-   const store=srSchedule(),prev=store[item.id];
-   if(prev?.t!==row.stamp){
-    notice('다른 창에서 이 항목을 변경했습니다. 최신 일정을 유지했습니다.');
-    a.skip++;
+   if(row.grade)a.waiting.push({...row,ready:now+srRetryMs[row.grade]});
+   else a.skip++;
+  }else{
+   const store=a.free?null:srSchedule(),prev=store?.[item.id];
+   if(!a.free&&prev?.t!==row.stamp){
+    resync(a,row,prev);
    }else{
-    const entry=store[item.id]=srNext(prev,cmd,Date.now(),a.previewAt);
-    if(!srStoreSet('schedule',store))notice('저장 공간이 부족합니다. 이번 복습 일정은 이 창에서만 유지됩니다.');
+    const entry=srNext(prev,cmd,now,a.previewAt);
+    if(!a.free){
+     store[item.id]=entry;
+     if(!srStoreSet('schedule',store))notice('저장 공간이 부족합니다. 이번 복습 일정은 이 창에서만 유지됩니다.');
+    }
     a.ratings[cmd]++;
-    if(entry.repeat)a.retry.push({item,stamp:entry.t,grade:cmd});
+    if(entry.repeat)a.waiting.push({item,stamp:entry.t,grade:cmd,ready:entry.d});
    }
   }
-  a.index++;a.reveal=false;
-  render();
+  a.current=null;
+  present();
  }
  function act(cmd){
   if(!host.open||openAs!==srOwner()||cmd==='close'){close();return;}
@@ -6971,7 +7046,7 @@ const srWorkspace=(()=>{
   if(cmd==='home'){setup();return;}
   if(scene==='setup'){
    if(cmd==='extra'){reload(true);return}
-   if(cmd==='go'||cmd==='free'){begin(cmd==='free');return;}
+   if(['go','early','free'].includes(cmd)){begin(cmd);return;}
    const kind=cmd.startsWith('kind-');
    if(kind)selection.kind=cmd.slice(5);
    else if(cmd.startsWith('limit-'))limit=Number(cmd.slice(6));
@@ -6983,7 +7058,7 @@ const srWorkspace=(()=>{
   if(scene!=='card'||!session)return;
   if(cmd==='reveal'&&!session.reveal){session.reveal=true;render();return;}
   const rating=srRatings.some(([id])=>id===cmd);
-  if((!session.reveal&&cmd==='skip')||(session.reveal&&(session.free?cmd==='next':rating)))move(cmd);
+  if((!session.reveal&&cmd==='skip')||(session.reveal&&rating))move(cmd);
  }
 
  document.addEventListener('click',ev=>{
@@ -6993,6 +7068,7 @@ const srWorkspace=(()=>{
  document.addEventListener('visibilitychange',()=>{
   if(!host?.open||document.hidden)return;
   if(scene==='setup')updateCounts();
+  else if(scene==='card')tick();
  });
  return {open,close};
 })();
