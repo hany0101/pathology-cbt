@@ -1295,7 +1295,7 @@ body:has(#accountNotice:not([hidden])) #toastMsg{top:auto;bottom:calc(22px + env
 }
 #srDialog[open]{display:flex;flex-direction:column}
 #srDialog::backdrop{background:rgba(15,32,56,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-#srDialog[data-scene=card],#srDialog[data-scene=manager]{width:min(864px,calc(100vw - 40px))}
+#srDialog[data-scene=card]{width:min(864px,calc(100vw - 40px))}
 #srDialog[data-scene=card]{height:min(820px,calc(100vh - 42px));height:min(820px,calc(100dvh - 42px))}
 #srDialog :where(button,input,select){font-family:inherit;letter-spacing:inherit;touch-action:manipulation}
 #srDialog :is(button,select,summary,label[for],input[type=checkbox]):not(:disabled){cursor:pointer}
@@ -1317,10 +1317,6 @@ body:has(#srDialog[open]){overflow:hidden!important}
 #srDialog .sr-primary{color:var(--sr-on);background:var(--sr-blue);border-color:var(--sr-blue);padding-inline:22px}
 #srDialog .sr-primary:enabled:hover{box-shadow:0 0 0 3px var(--sr-soft)}
 #srDialog .sr-quiet{border:0;padding-inline:9px;color:var(--sr-muted);margin-right:auto}
-#srDialog .sr-tabs{display:flex;gap:24px;margin:0 0 21px;border-bottom:1px solid var(--sr-line)}
-#srDialog .sr-tabs .sr-chip{color:var(--sr-muted);font-size:15px;border:0;border-bottom:3px solid transparent;padding:3px 2px 10px;margin-bottom:-1px}
-#srDialog .sr-tabs .sr-chip[aria-pressed=true]{color:var(--sr-blue);border-bottom-color:var(--sr-blue)}
-#srDialog .sr-tabs .sr-chip:enabled:hover{box-shadow:none;color:var(--sr-blue)}
 #srDialog h3{font:700 18px/1.55 var(--text);color:var(--sr-ink);margin:0 0 5px;letter-spacing:-.035em}
 #srDialog .sr-desc{margin:0 0 19px;color:var(--sr-muted);max-width:52ch;font-size:14px;line-height:1.7}
 #srDialog .sr-set{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:8px;margin-top:12px}
@@ -1341,7 +1337,6 @@ body:has(#srDialog[open]){overflow:hidden!important}
 #srDialog .sr-unavailable{margin-top:12px;color:var(--sr-copper);font-size:13px}
 #srDialog .sr-link{display:inline;padding:4px 1px;min-height:32px;border:0;background:transparent;flex:none;font-size:13px;color:var(--sr-blue);text-decoration:underline;text-underline-offset:3px}
 #srDialog .sr-link:enabled:hover{box-shadow:none}
-#srDialog .sr-manage-btn{color:var(--sr-blue);border-color:var(--sr-blue);margin-bottom:6px}
 #srDialog .sr-empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:36px 0;font-size:14px;color:var(--sr-muted)}
 #srDialog .sr-empty p{margin:0}
 #srDialog .sr-empty strong{font-size:19px;color:var(--sr-blue);font-weight:720}
@@ -1353,13 +1348,12 @@ body:has(#srDialog[open]){overflow:hidden!important}
 #srDialog .sr-content{font-size:calc(17px * var(--reading-scale,1));color:var(--sr-text);line-height:1.76}
 #srDialog .sr-content img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
 @media(max-width:670px),(max-height:560px){
- #srDialog,#srDialog[data-scene=card],#srDialog[data-scene=manager]{width:min(100vw,786px);height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ #srDialog,#srDialog[data-scene=card]{width:min(100vw,786px);height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
  #srDialog .sr-head,#srDialog .sr-foot{padding-block:10px;gap:8px}
  #srDialog .sr-symbol{width:30px;height:30px}
  #srDialog #srTitle{font-size:18px}
  #srDialog .sr-desc{font-size:13.5px}
  #srDialog #srChapter{font-size:16px}
- #srDialog .sr-tabs{gap:18px}
  #srDialog .sr-set{grid-template-columns:84px minmax(0,1fr);gap:6px}
  #srDialog .sr-option{margin-left:90px;min-height:40px}
  #srDialog .sr-btn{padding-inline:10px;font-size:13.5px}
@@ -1375,6 +1369,54 @@ body:has(#srDialog[open]){overflow:hidden!important}
  #srDialog .sr-stat span{display:block;padding:0}
 }
 
+/* Four ratings, with their actual next interval above each label. */
+#srDialog .sr-head .sr-back{margin-left:auto;padding:5px 9px;min-height:38px;font-size:13px;color:var(--sr-blue);border-color:var(--sr-line);flex:none}
+#srDialog .sr-back:not([hidden])+.sr-x{margin-left:0}
+#srDialog .sr-head>div{min-width:0}
+#srDialog .sr-foot:has(.sr-ratings){padding-block:12px}
+#srDialog .sr-ratings,#srDialog .sr-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:clamp(7px,1.45vw,14px)}
+#srDialog .sr-again{--rating:#ad3437}
+#srDialog .sr-hard{--rating:#ae5c00}
+#srDialog .sr-good{--rating:#078123}
+#srDialog .sr-easy{--rating:#0868dc}
+#srDialog .sr-ratings .sr-grade {
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ width:100%;min-width:0;min-height:68px;line-height:1.25;white-space:nowrap;
+ font-variant-numeric:tabular-nums;background:var(--rating);border:1px solid #ffffff24;
+ color:#fff;-webkit-text-fill-color:#fff;font-weight:600;font-size:17px;
+ padding:8px 1px;border-radius:8px!important;touch-action:manipulation;user-select:none;
+}
+#srDialog .sr-ratings .sr-grade .sr-delay{font-size:16px;font-weight:500;line-height:1.2;color:#fff}
+#srDialog .sr-ratings .sr-grade strong{font:inherit;color:inherit}
+#srDialog .sr-ratings .sr-grade:hover{box-shadow:inset 0 0 0 2px #ffffff50}
+#srDialog .sr-ratings .sr-grade:active{box-shadow:inset 0 0 0 3px #0d1b2e55}
+#srDialog .sr-counts{margin:17px 0 13px;gap:9px}
+#srDialog .sr-counts .sr-res{border-top:3px solid var(--rating);padding:8px 2px;color:var(--sr-muted);font-size:13px;background:var(--sr-soft)}
+#srDialog .sr-counts b{display:block;font:700 20px/1.4 var(--text);color:var(--sr-ink)}
+#srDialog #srRetryInfo{font-weight:620;color:var(--sr-blue)}
+@media(max-width:480px){
+ #srDialog .sr-foot:has(.sr-ratings){padding:10px}
+ #srDialog .sr-ratings{gap:7px}
+ #srDialog .sr-ratings .sr-grade{font-size:16px;min-height:62px}
+ #srDialog .sr-ratings .sr-grade .sr-delay{font-size:15px}
+ #srDialog .sr-head>div{column-gap:8px}
+ #srDialog [id=srHint]{white-space:nowrap}
+ #srDialog .sr-counts{gap:5px}
+ #srDialog .sr-head .sr-back{font-size:13px;padding:6px 8px}
+}
+@media(max-width:358px){
+ #srDialog .sr-foot:has(.sr-ratings){padding:9px}
+ #srDialog .sr-ratings{gap:5px}
+ #srDialog .sr-ratings .sr-grade{font-size:15px}
+ #srDialog .sr-ratings .sr-grade .sr-delay{font-size:14px}
+ #srDialog .sr-head{gap:6px}
+ #srDialog[data-scene=card] .sr-symbol{display:none}
+}
+@media(max-height:460px){
+ #srDialog .sr-foot:has(.sr-ratings){padding-block:6px}
+ #srDialog .sr-ratings .sr-grade{min-height:50px;font-size:14px;padding-block:5px;gap:2px}
+ #srDialog .sr-ratings .sr-grade .sr-delay{font-size:13px}
+}
 
 /* The only controls outside the review reader are the small per-question pins. */
 button.sr-qpin{min-height:34px;white-space:nowrap;touch-action:manipulation}
@@ -1438,35 +1480,6 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .sr-body .sr-mask-image .sr-mask-open{background:transparent;outline:2px solid #205890;box-shadow:0 0 0 3px #fff}
 .sr-body .sr-mask-image figcaption,.sr-body .sr-mask-status{font-size:.91em;color:var(--sr-muted);line-height:1.6;text-align:left;margin:11px 0 0}
 @media(max-width:530px){.sr-body .sr-mask-grid :is(td,th){padding:8px;font-size:14px}.sr-body .sr-mask-card{line-height:1.77}}
-
-
-
-/* Only labels and captions use theme colors. The clinical image is left untouched. */
-.sr-he-case,.sr-he-manage{font:inherit;color:var(--sr-ink);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
-.sr-he-case p,.sr-he-manage p{margin:8px 0 14px;white-space:pre-line}
-.sr-he-case .sr-he-prompt{font-size:.94em;margin-top:0;color:var(--sr-muted)}
-.sr-he-case h3,.sr-he-manage h3{margin:0;color:var(--sr-ink);font-size:1.1em;font-weight:680}
-.sr-he-case .sr-he-src,.sr-he-manage .sr-he-reason,.sr-he-manage [role=status]{font-size:.86em;font-weight:630;color:var(--sr-blue);margin:12px 0 6px}
-.sr-he-case .sr-he-answer{background:var(--sr-soft);color:var(--sr-ink);padding:12px 14px;margin-bottom:14px;border-left:3px solid var(--sr-blue)}
-.sr-he-case .sr-he-answer b{color:var(--sr-blue);margin-right:8px}
-.sr-he-manage p,.sr-he-manage strong{font-size:.91em}
-.sr-he-manage p{color:var(--sr-muted)}
-.sr-he-manage strong{display:block;font-weight:620}
-.sr-he-manage .sr-he-nav,.sr-he-manage .sr-he-tabs,.sr-he-manage .sr-he-pager,.sr-he-manage .sr-he-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
-.sr-he-manage :is(.sr-he-nav,.sr-he-tabs,.sr-he-pager,.sr-he-actions) button,.sr-he-manage select{display:block;min-height:42px;min-width:0;border:1px solid var(--sr-line);background:var(--sr-card);font:610 14px/1.5 var(--text);letter-spacing:-.02em;color:var(--sr-ink);padding:7px 13px;cursor:pointer;touch-action:manipulation}
-.sr-he-manage .sr-he-tabs button{flex:1;padding-inline:3px;align-self:stretch}
-.sr-he-manage .sr-he-tabs button[aria-pressed=true],.sr-he-manage button[data-he=back],.sr-he-manage button[data-he=add]{color:var(--sr-blue);background:var(--sr-soft);border-color:currentColor}
-.sr-he-manage .sr-he-pager button{font-size:22px;padding:2px 14px;min-width:40px}
-.sr-he-manage select{font-size:16px;font-weight:500;flex:1;width:100%;text-overflow:ellipsis}
-.sr-he-manage .sr-he-actions{justify-content:flex-end;margin:10px 0}
-.sr-he-manage .sr-he-check{display:flex;align-items:center;gap:10px;font-size:.91em;min-height:42px;cursor:pointer;margin-top:8px}
-.sr-he-manage input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:19px;height:19px;flex:none;margin:0;accent-color:var(--sr-blue)}
-.sr-he-manage button:disabled{cursor:default;opacity:.52}
-.sr-he-manage :is(button,select,input):focus-visible{outline:2px solid var(--sr-blue);outline-offset:2px}
-.sr-he-case .sr-qzoom img,.sr-he-manage .sr-qzoom img{opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
-.sr-he-manage .sr-qzoom[aria-expanded=false] img{max-height:32vh;max-height:32dvh}
-.sr-he-manage .sr-he-empty{padding:20px 16px;background:var(--sr-soft)}
-@media(max-width:490px){.sr-he-manage .sr-he-tabs button{font-size:12px;white-space:normal}.sr-he-manage .sr-he-tabs{gap:4px}.sr-he-manage .sr-he-pager button{padding:1px 9px}}
 
 
 </style>
@@ -5467,7 +5480,7 @@ async function prepareResumeBank(ids){
 }
 function xpTop(){
   const actions=[['free','단원별 출제'],['plan','2027 실전 모의고사'],['year','연도별 기출'],['weak','취약 단원']];
-  return '<div class="dd-actions">'+examDay.control()+'<button type="button" class="sr-open" aria-haspopup="dialog" title="문제 · 가림막 복습 및 H&amp;E 블라인드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8.5 8.5 0 0 0-15-2L3 9m0-5v5h5m-4 7a8.5 8.5 0 0 0 15 2l2-3m0 5v-5h-5M12 8v4l2 1"/></svg>간격 복습</button></div><div class="xp-head"><nav class="xp-nav" aria-label="출제 방식">'+
+  return '<div class="dd-actions">'+examDay.control()+'<button type="button" class="sr-open" aria-haspopup="dialog" title="문제 · 가림막 간격 복습"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8.5 8.5 0 0 0-15-2L3 9m0-5v5h5m-4 7a8.5 8.5 0 0 0 15 2l2-3m0 5v-5h-5M12 8v4l2 1"/></svg>간격 복습</button></div><div class="xp-head"><nav class="xp-nav" aria-label="출제 방식">'+
     actions.map(([k,label])=>'<button type="button" aria-pressed="'+(XP.route===k)+'" onclick="app.plusRoute(\''+k+'\')">'+label+(k==='plan'?' <small>140</small>':'')+'</button>').join('')+
     '<button type="button" class="xp-to-study" onclick="app.plusStudy()">강의 연결 설정</button></nav>'+resumePanel()+'</div>';
 }
@@ -5995,16 +6008,28 @@ function srPin(id){
 function srDayLabel(timestamp){
  if(!timestamp)return '';
  const date=new Date(timestamp);
- return (date.getMonth()+1)+'월 '+date.getDate()+'일 '+String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+ return (date.getMonth()+1)+'월 '+date.getDate()+'일 '+String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0')+(timestamp-Date.now()<60000?':'+String(date.getSeconds()).padStart(2,'0'):'');
+}
+// The due timestamp and level keep their original meaning for existing reviews.
+const srRatings=[['again','다시'],['hard','어려움'],['good','알맞음'],['easy','쉬움']];
+function srPlan(prev,grade){
+ const last=srSteps.length-1;
+ const n=Math.min(last,Math.max(0,Number.isInteger(prev?.n)?prev.n:0));
+ if(grade==='again')return {seconds:30,n:0,caption:'<1분'};
+ if(grade==='hard')return {seconds:540,n:Math.max(0,n-1),caption:'<10분'};
+ if(grade!=='good'&&grade!=='easy')throw new RangeError('지원하지 않는 평가입니다.');
+ const offset=grade==='easy'?1:0;
+ const days=srSteps[n+offset]||srSteps[last]*2;
+ return {days,n:Math.min(last,n+1+offset),caption:days+'일'};
 }
 function srNext(prev,grade,now=Date.now()){
- let n=Math.max(0,Math.min(srSteps.length-1,Number.isInteger(prev?.n)?prev.n:0));
- const days=grade==='good'?srSteps[n]:grade==='tomorrow'?1:0;
+ const plan=srPlan(prev,grade);
  const when=new Date(now);
- if(days)when.setDate(when.getDate()+days);
- else when.setTime(now+10*60000);
- return {...prev,d:when.getTime(),n:grade==='good'?Math.min(n+1,srSteps.length-1):0,t:now};
+ if(plan.days)when.setDate(when.getDate()+plan.days);
+ else when.setTime(now+plan.seconds*1000);
+ return {...prev,d:when.getTime(),n:plan.n,t:now};
 }
+
 function srDue(card,records,now=Date.now()){
  const x=records[card.id]?.d;
  return !Number.isFinite(x)||x<=now;
@@ -6012,8 +6037,7 @@ function srDue(card,records,now=Date.now()){
 function srScoped(cards,{kind='mix',chapter='',include=false},records){
  return cards.filter(c=>{
   if(chapter&&chapter!==c.chapter)return false;
-  if(kind==='he')return c.kind==='he';
-  if(c.kind==='he'||(kind!=='mix'&&kind!==c.kind))return false;
+  if(!['q','mask'].includes(c.kind)||(kind!=='mix'&&kind!==c.kind))return false;
   if(c.kind==='mask')return true;
   const r=records[c.id];
   return !!(c.wrong||r?.w||r?.p||(include&&c.bookmark));
@@ -6587,189 +6611,10 @@ async function srMaskCards(packs=state.packs,marks=progress){
 }
 
 
-/* Only individually inspected question/plate pairs are admitted by default.
-   Signatures tie a reviewed label to a specific Drive file, without copying images.
-   Changing a question's image never transfers the old approval to the new file. */
-const srHeReviewed={
- "Q1576":"4700d8152fe6891abc64f129","Q1577":"4700d8152fe6891abc64f129","Q0601":"a7d7c254e2e3d47087520bb2",
- "Q0606":"26ae6ba53bb79d0db57c97fb","Q1430":"ae4b9dc185a4e4002b061c9b","Q1476":"cb33fa1751f3df67521b6a7f",
- "Q1479":"62f7d458835a827c776cdc95","Q1498":"20e9f3485891dc77b303e24a","Q1500":"5aa59ecf1144cabba61cde65",
- "Q1505":"97f55c31520b1b436f697d91","Q1648":"707017df15ac9405d3deb344","Q1672":"701fd71b4fabea92f204013f",
- "Q1673":"701fd71b4fabea92f204013f","Q0661":"b5d66d6533eadfdd945cae30","Q0687":"7271057bc2ef254bd3c6d565",
- "Q0688":"25c71a99b724d3be388fb417","Q0689":"af9d00cd49717b59e8a6d20b","Q0711":"eef94bcda16d6a913827b5a0",
- "Q0712":"80e80e7d9da836fcbe854194","Q1253":"57846307e1b27b5774edf366","Q1254":"57846307e1b27b5774edf366",
- "Q1319":"5c7c55a16d995b43c3799c5e","Q0772":"3d1de2c105c1b71ad722c4b8","Q0773":"cfbc7845cffd62744ac5d341",
- "Q0774":"bf94bb6dd01e7eca2948891c","Q0789":"8f9722ffb7d97b62ca158da4","Q0816":"43736253e6622213277b835e",
- "Q0817":"43736253e6622213277b835e","Q0836":"a56447116794aa99977d59af","Q0866":"f25b5ee3563a243207e28a4e",
- "Q1987":"35f0d6b093e27f33b38a3f4b","RC4_CH07_Q04":"3f52f9c03dae3f4e8c79d5cb"
-};
-const srHeSuppressed=new Set(["1b561ad53ce8cb57560bec4f","5439a1db4a2912da7965fc5a","3e37108e6462a79208c1ffc9","f2607c01f688ef89f454cd9e","81f9d965949c15631727fcbb","39a768db5c5de8ea5bc0025a","bdb4aeb3fc7ef88fe276ff3e","67ae64070f9d94d18b08b44d","b93492276cb0340fcd06bd20"]);
-function srHeHash(id){return (SR_STUDY?sha256HexSync(id):sha256(id)).slice(0,24)}
-function srHeChoices(){
- const v=srStoreGet('he',{});
- return v&&typeof v==='object'&&!Array.isArray(v)?v:{};
-}
-function srHeState(item,choices){
- if(choices[item.key]===-1)return 'off';
- if(choices[item.key]===1||item.reviewed)return 'on';
- return 'check';
-}
-function srHeHint(v){
- return /(?:^|[^a-z])(?:h\s*(?:&(?:amp;)?|[+])\s*e(?![a-z])|h[ae]+matoxylin\s*(?:&|and|-)\s*eosin|헤마톡실린\s*[-· ]\s*에오신)/i.test(v);
-}
-function srHeIncompatible(v){
- return /(?:육안|면역(?:조직|형광|염색|조직화학|화학)|형광염색|특수\s*염색|은염색|은 염색|항산균|탄력섬유\s*염색|전자\s*현미경|임상\s*사진|방사선|모식도|도식도|도해|흐름도|도표|영상\s*소견|세포진|도말|전기영동|조영증강|골수도말|염색체\s*핵형|이미지\s*없음|조직\s*외관|면역\s*표현형|요약표|(?:^|[^a-z])(?:gross|macroscopic|diagram|schematic|cartoon|algorithm|cytology|smear|radiograph|immuno\w*|electron\s*microscop\w*|screenshot|ct|mri|x-ray|pet|ihc|if|em|sem|fish|pcr|afb|ziehl|gms|pas|pasm|oil\s*red|ig[gam]|reticulin|masson|trichrome|congo\s*red|giemsa|pap|silver\s*stain|cytokeratin|cd\s*\d+[a-z]?|p16|ki[- ]?67)(?![a-z0-9]))/i.test(v);
-}
-async function srHeSource(packs=SR_STUDY?state.packs:[]){
- const owner=srOwner(),map=new Map(),invalid=new Set();
- const live=!SR_STUDY&&state.dbStatus==='ok'&&QUESTIONS.length&&QUESTIONS[0]!==FALLBACK_QUESTIONS[0];
- const board=live?QUESTIONS:await srQBoardStore(owner).catch(()=>null)||[];
- if(srOwner()!==owner)return [];
- const omit=new Set();
- if(!SR_STUDY){
-  for(const v of EXCLUDED||[])if(v?.id)omit.add(v.id);
-  for(const [id,v] of Object.entries(state.uData?.localOverrides||{}))if(!v||v.deleted||v.kind==='E')omit.add(id);
- }
- function add(raw){
-  const id=raw.im.id;
-  if(!/^[A-Za-z0-9_-]{12,220}$/.test(id))return;
-  if(srHeIncompatible(raw.info)){invalid.add(id);return}
-  const hash=srHeHash(id);
-  if(srHeSuppressed.has(hash))return;
-  const reviewed=!!raw.q&&Object.hasOwnProperty.call(srHeReviewed,raw.tag)&&srHeReviewed[raw.tag]===hash;
-  const item={...raw,key:'he:'+hash,reviewed};
-  item.rank=reviewed?3:srHeHint(item.info)?2:srHeHint(item.q?.stem||item.caption||'')?1:0;
-  if(!map.has(id)||map.get(id).rank<item.rank)map.set(id,item);
- }
- function enter(q,chapter,fallback=''){
-  if(!q||q.isOutOfDate===true||/^(1|true|yes)$/i.test(String(q.isOutOfDate||'')))return;
-  const tag=String(q.qid||q.id||fallback).trim().toUpperCase();
-  if(!tag||omit.has(tag))return;
-  const photos=srQImages(q,false);
-  if(!photos.length)return;
-  const decoded=srQDecode(q);if(!decoded)return;
-  photos.forEach((im,i)=>{
-   const orig=(Array.isArray(q.qImgs)?q.qImgs:[]).find(v=>v?.id===im.id);
-   const imageDesc=photos.length===1?(q.imageDescKo||q.image_desc_ko||''):'';
-   const info=[im.label,orig?.stain,orig?.type,orig?.caption,imageDesc].filter(Boolean).join(' ');
-   add({tag,im,q,decoded,chapter:String(chapter||'').toLowerCase(),info,
-    name:tag+' · 도판 '+(i+1),title:im.label||imageDesc||'문항 제시 도판'});
-  });
- }
- for(const q of board)enter(q,q?.chId);
- for(const p of Array.isArray(packs)?packs:[]){
-  if(!p||p.packId==='starter_guide')continue;
-  const ch=String(p.chapterId||String(p.packId||'').split('_')[0]).toLowerCase();
-  for(const q of Array.isArray(p.questions)?p.questions:[])enter(q,ch);
-  if(!board.length)for(const [k,q] of Object.entries(p.boardQuestions||{}))enter(q,q?.chId||ch,k);
-  for(const [k,f] of Object.entries(p.figures||{})){
-   if(!f?.id||f.htmlTable||f.isTable||/^\s*(?:table|표)\s*\d/i.test(String(f.label||k)))continue;
-   const caption=String(f.captionKo||f.caption||'').trim(),title=String(f.title||'').trim();
-   if(!caption&&!title)continue;
-   add({tag:k,chapter:ch,name:String(f.label||k),title:title||String(f.label||k),caption,im:{id:String(f.id),label:''},
-    info:[f.label,f.stain,f.type,title,caption].filter(Boolean).join(' ')});
-  }
- }
- if(!SR_STUDY)for(const q of StudyBank.questions())enter(q,q?.chId);
- return Array.from(map.values()).filter(item=>!invalid.has(item.im.id)).sort((a,b)=>b.rank-a.rank||a.name.localeCompare(b.name));
-}
-function srHeCard(item){
- const {key,im,q,chapter,decoded,title,caption,name}=item;
- const photo=srQMedia([{id:im.id,label:''}],false,false).replace(/문항 도판 1/g,'H&amp;E 도판');
- const note='<p class="sr-he-prompt">조직의 특징을 관찰하고 가능한 진단을 떠올려 보세요.</p>';
- function answer(){
-  const source='<div class="sr-he-src">'+srEscape(name)+' · '+(item.reviewed?'표기와 사진 확인':'직접 확인')+'</div>';
-  if(!q)return source+'<h3>'+srEscape(title)+'</h3><p>'+srQRich(caption)+'</p>';
-  const response=decoded.answers.map(n=>srEscape(decoded.opts[n-1].t)).join(' · ');
-  const explanation=[q.imageDescKo||q.image_desc_ko,q.explanation,q.currentNoteKo||q.current_note_ko].filter(Boolean).map(x=>'<p>'+srQRich(x)+'</p>').join('');
-  return source+'<p>'+srEscape(q.stem)+'</p><div class="sr-he-answer"><b>문항 정답</b> '+response+'</div>'+explanation;
- }
- return {id:key,kind:'he',chapter,label:'H&E',
-  get front(){return '<section class="sr-he-case">'+note+photo+'</section>'},
-  get back(){return '<section class="sr-he-case">'+photo+answer()+'</section>'},
-  mount(root){srQMountPhotos(root)}
- };
-}
-async function srHeCards(packs=SR_STUDY?state.packs:[]){
- const items=await srHeSource(packs),choices=srHeChoices();
- return items.filter(item=>srHeState(item,choices)==='on').map(srHeCard);
-}
-
-
-async function srHeManager(host,refresh,packs=SR_STUDY?state.packs:[]){
- const owner=srOwner();
- host.innerHTML='<section class="sr-he-manage"><div class="sr-he-nav"><h3>H&amp;E 도판 관리</h3><button type="button" data-he="back">완료</button></div>'+
-  '<p>염색 표기와 사진을 확인한 도판만 기본으로 출제합니다. 확인 대기 목록에는 다른 종류의 자료도 있습니다. 선택 내역은 이 브라우저에 자동 저장됩니다.</p>'+
-  '<div data-he="tabs" class="sr-he-tabs"></div><div data-he="stage" aria-busy="true">도판 목록을 확인하고 있습니다.</div><div data-he="msg" role="status"></div></section>';
- const panel=host.querySelector('.sr-he-manage');
- const el=id=>panel.querySelector('[data-he="'+id+'"]');
- el('back').onclick=()=>refresh();
- if(host.closest?.('#srDialog')?.querySelector('[data-sr="heback"]'))el('back').parentElement.hidden=true;
- const items=await srHeSource(packs);
- const valid=()=>host.contains(panel)&&owner===srOwner();
- if(!valid())return;
- const tabs=el('tabs'),stage=el('stage'),msg=el('msg');
- const titles={on:'출제 중',check:'확인 대기',off:'제외'};
- const choices=srHeChoices();
- let key=['on','check','off'].find(k=>items.some(x=>srHeState(x,choices)===k))||'on',index=0;
- stage.setAttribute('aria-busy','false');
- const sources=()=>items.filter(x=>srHeState(x,choices)===key);
- function fill(){
-  if(!valid())return;
-  tabs.innerHTML=Object.entries(titles).map(([v,name])=>'<button type="button" aria-pressed="'+(v===key)+'" data-cat="'+v+'">'+name+' '+items.filter(x=>srHeState(x,choices)===v).length+'</button>').join('');
-  for(const b of tabs.querySelectorAll('button'))b.onclick=()=>{index=0;key=b.dataset.cat;msg.textContent='';fill()};
-  const list=sources();
-  if(!list.length){
-   stage.innerHTML='<p class="sr-he-empty">'+(!items.length?'아직 연결된 도판이 없습니다. CBT 문제은행을 열어 문항을 불러오거나 학습할 단원을 열어 주세요.':key==='on'?'출제 중인 도판이 없습니다. 확인 대기에서 H&amp;E 사진을 추가할 수 있습니다.':key==='check'?'확인할 도판이 없습니다.':'제외한 도판이 없습니다.')+'</p>';
-   return;
-  }
-  index=Math.max(0,Math.min(index,list.length-1));
-  stage.innerHTML='<div class="sr-he-pager"><button type="button" data-he="prev" aria-label="이전 도판">‹</button>'+
-   '<select data-he="choose" aria-label="도판 선택">'+list.map((v,i)=>'<option value="'+i+'">'+(i+1)+' / '+list.length+' · '+srEscape(v.name+' · '+v.title.slice(0,72))+'</option>').join('')+'</select>'+
-   '<button type="button" data-he="next" aria-label="다음 도판">›</button></div><div data-he="plate"></div>';
-  const choose=el('choose');
-  choose.value=String(index);
-  function select(n){index=n;msg.textContent='';choose.value=String(index);view()}
-  el('prev').onclick=()=>select(index-1);
-  el('next').onclick=()=>select(index+1);
-  choose.onchange=()=>select(Number(choose.value));
-  function view(){
-   const v=list[index],plate=el('plate');
-   if(!v||!valid())return;
-   el('prev').disabled=index<1;el('next').disabled=index>=list.length-1;
-   const approved=key==='on';
-   const why=v.reviewed?'염색 표기 및 사진 확인':approved?'직접 확인':key==='off'?'직접 제외':v.rank>0?'H&E 언급 · 사진 확인 필요':'사진 확인 필요';
-   const confirmHtml=approved?'':'<label class="sr-he-check"><input type="checkbox" data-he="confirm" disabled> 사진 전체가 H&amp;E 조직 사진임을 확인했습니다.</label>';
-   const add=approved?'':'<button type="button" data-he="add" disabled>출제에 추가</button>';
-   const remove=key==='off'?'':'<button type="button" data-he="remove">출제 제외</button>';
-   plate.innerHTML='<div class="sr-he-reason">'+srEscape(why)+'</div>'+srQMedia([v.im],false,false).replace(/문항 도판 1/g,'도판')+
-     '<strong>'+srEscape(v.title)+'</strong>'+confirmHtml+'<div class="sr-he-actions">'+remove+add+'</div>';
-   const image=plate.querySelector('img'),confirmBox=el('confirm'),addBtn=el('add');
-   if(addBtn){
-    image.addEventListener('load',()=>{if(image.naturalWidth>0)confirmBox.disabled=false});
-    confirmBox.onchange=()=>{addBtn.disabled=!confirmBox.checked||confirmBox.disabled};
-    addBtn.onclick=()=>{if(image.naturalWidth&&confirmBox.checked&&!confirmBox.disabled)change(v,1)};
-   }
-   if(el('remove'))el('remove').onclick=()=>change(v,-1);
-   srQMountPhotos(plate);
-  }
-  view();
- }
- function change(v,n){
-  if(!valid())return;
-  Object.assign(choices,srHeChoices());choices[v.key]=n;
-  const saved=srStoreSet('he',choices);
-  fill();
-  msg.textContent=(n===1?'출제 목록에 추가했습니다.':'출제에서 제외했습니다.')+(saved?'':' 저장 공간이 부족해 이 창에서만 유지됩니다.');
- }
- fill();
-}
-
-
 /* One review workspace per app. The question player and reader DOM stay mounted beneath it. */
 const srWorkspace=(()=>{
  let host=null, pane=null, foot=null, title=null, hint=null, outside=null;
- let actionId=0, openAs='', scene='', all=[], packs=[], hiddenMasks=0, absent=[], unavailable=0, loadFailed=false, heFetched=false;
+ let actionId=0, openAs='', scene='', all=[], packs=[], hiddenMasks=0, absent=[], unavailable=0, loadFailed=false, timer=null;
  let selection={kind:'mix',chapter:'',include:false}, limit=10, session=null, aborter=null, warn='';
  const studioIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="21" height="21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8.5 8.5 0 0 0-15-2L3 9m0-5v5h5m-4 7a8.5 8.5 0 0 0 15 2l2-3m0 5v-5h-5M12 8v4l2 1"/></svg>';
  const b=(cmd,label,cl='',attrs='')=>'<button type="button" data-sr="'+cmd+'" class="sr-btn '+cl+'" '+attrs+'>'+label+'</button>';
@@ -6777,6 +6622,7 @@ const srWorkspace=(()=>{
  const alive=setup=>host?.open&&openAs===srOwner()&&actionId===setup;
  const value=html=>typeof html==='function'?html():html;
  function write(top,sub,html,controls,focus=true){
+  host.querySelector('.sr-back').hidden=scene!=='card';
   title.textContent=top;
   hint.textContent=sub||'';
   hint.hidden=!sub;
@@ -6789,7 +6635,7 @@ const srWorkspace=(()=>{
  }
  function release(){
   actionId++;aborter?.abort();aborter=null;
-  session=null;all=[];packs=[];scene='';openAs='';heFetched=false;
+  session=null;all=[];packs=[];scene='';openAs='';clearTimeout(timer);
   if(pane){pane.innerHTML='';foot.innerHTML=''}
   if(outside?.isConnected)outside.focus({preventScroll:true});
   outside=null;
@@ -6802,7 +6648,11 @@ const srWorkspace=(()=>{
   if(!host?.open)return;
   if(e.key==='Escape'){e.preventDefault();close();return;}
   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
-  if(scene!=='card'||!session||session.reveal||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(scene!=='card'||!session||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(session.reveal){
+   if(!session.free&&/^[1-4]$/.test(e.key)){e.preventDefault();act(srRatings[Number(e.key)-1][0]);}
+   return;
+  }
   if(/^[1-8]$/.test(e.key)){
    const choice=pane.querySelector('[data-srq-choice="'+e.key+'"]');
    if(choice){e.preventDefault();choice.click();}
@@ -6813,6 +6663,7 @@ const srWorkspace=(()=>{
  function init(){
   host=document.createElement('dialog');host.id='srDialog';host.setAttribute('aria-labelledby','srTitle');
   host.innerHTML='<div class="sr-head"><span class="sr-symbol">'+studioIcon+'</span><div><h2 tabindex="-1" id="srTitle"></h2><span id="srHint"></span></div>'+
+   b('home','목록','sr-back','hidden aria-label="복습 목록으로"')+
    b('close','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>','sr-x','aria-label="닫기"')+
    '</div><div id="srNotice" role="status" hidden></div><div class="sr-body"></div><div class="sr-foot"></div>';
   document.body.appendChild(host);
@@ -6824,10 +6675,13 @@ const srWorkspace=(()=>{
   host.addEventListener('change',ev=>{
    if(scene!=='setup')return;
    const field=ev.target.id;
-   if(field==='srChapter')selection.chapter=ev.target.value;
-   else if(field==='srIncl')selection.include=ev.target.checked;
-   else return;
-   setup(false,'#'+field);
+   if(field==='srChapter'){
+    selection.chapter=ev.target.value;
+    updateCounts();
+   }else if(field==='srIncl'){
+    selection.include=ev.target.checked;
+    updateOptions();
+   }
   });
   host.addEventListener('cancel',ev=>{ev.preventDefault();close()});
   host.addEventListener('close',()=>{if(!host.open&&openAs)release()});
@@ -6854,7 +6708,7 @@ const srWorkspace=(()=>{
   const ticket=++actionId;
   aborter?.abort();aborter=new AbortController();const signal=aborter.signal;
   wait(extra?'선택한 자료를 불러오는 중입니다.':'복습 자료를 확인하고 있습니다.');
-  notice('');session=null;heFetched=false;
+  notice('');session=null;clearTimeout(timer);
   try{
    if(extra){
     const list=absent.slice(),total=list.length;
@@ -6892,128 +6746,136 @@ const srWorkspace=(()=>{
    const other=SR_STUDY?srOtherProgress():state.uData;
    for(const id of Object.keys(other?.wrongNotes||{}))want.add(srQKey(id));
    unavailable=Array.from(want).filter(id=>id&&!ids.has(id)).length;
-   if(selection.kind==='he')await blind();
-   else setup();
-  }catch(_){if(alive(ticket))failure();}
- }
- async function blind(){
-  selection.kind='he';selection.chapter='';
-  if(heFetched){setup();return;}
-  const ticket=++actionId;
-  wait('H&E 도판을 확인하고 있습니다.');
-  try{
-   const photos=await srHeCards(packs);
-   if(!alive(ticket))return;
-   all=all.filter(c=>c.kind!=='he').concat(photos);heFetched=true;
    setup();
   }catch(_){if(alive(ticket))failure();}
  }
- async function manager(){
-  const ticket=++actionId;
-  scene='manager';host.dataset.scene=scene;notice('');
-  write('H&E 도판 관리','', '<div class="sr-manage"></div>',b('heback','블라인드 설정으로'));
-  try{
-   await srHeManager(pane.firstElementChild,()=>{if(alive(ticket)){heFetched=false;blind();}},packs);
-  }catch(_){if(alive(ticket))notice('도판 목록을 불러오지 못했습니다. 다시 시도해 주세요.');}
- }
  function getList(){
   const records=srSchedule();
-  const pool=srScoped(all,selection,records);
-  const due=selection.kind==='he'?pool:pool.filter(c=>srDue(c,records));
-  return {pool,due,records};
+  const pool=srScoped(all,selection,records),now=Date.now();
+  const due=pool.filter(c=>srDue(c,records,now));
+  return {pool,due,records,now};
  }
- function setup(focus=true,selector=''){
+ function atDue(time,refresh){
+  clearTimeout(timer);timer=null;
+  if(Number.isFinite(time))timer=setTimeout(refresh,Math.max(50,Math.min(2147483000,time-Date.now()+30)));
+ }
+ function setup(){
   if(!host.open||openAs!==srOwner()){close();return;}
   session=null;scene='setup';host.dataset.scene=scene;
-  const pos=pane.scrollTop;
-  const he=selection.kind==='he',records=srSchedule(),filter={...selection,kind:he?'he':'mix',chapter:''};
-  const list=srScoped(all,filter,records);
-  const names=Array.from(new Set(list.map(c=>c.chapter).filter(Boolean))).sort();
-  if(!names.includes(selection.chapter))selection.chapter='';
-  const {pool,due}=getList(),k=selection.kind;
-  const q=due.filter(c=>c.kind==='q').length, m=due.filter(c=>c.kind==='mask').length;
-  const next=pool.reduce((n,c)=>{const d=records[c.id]?.d;return d>Date.now()?Math.min(d,n):n},Infinity);
-  const cta=he?'블라인드 시작':'복습 시작';
-  const tabs='<nav class="sr-tabs" aria-label="복습 방식">'+chip('regular','문제 · 가림막',!he)+chip('blind','H&amp;E 블라인드',he)+'</nav>';
-  const headline=he?'H&E 도판을 보고 진단을 떠올려 보세요.':'문제와 가림막을 한 번에 복습하세요.';
-  const desc=he?'사진을 먼저 보고 정답과 해설을 확인합니다. 미확인 사진은 직접 확인해 추가할 수 있습니다.':'오답과 직접 추가한 문제, 본문·표·도판 가림막이 포함됩니다. 기억한 항목은 1일, 3일, 7일, 14일, 30일 간격으로 다시 나옵니다.';
-  const summary=due.length?(he?'출제 가능 <strong>'+due.length+'장</strong>':'<strong>'+due.length+'개</strong> 복습 가능'+(k==='mix'?' <span>문제 '+q+' · 가림막 '+m+'</span>':'')):
-   pool.length?'예정된 복습을 마쳤습니다.':'';
-  const first=he?b('manage','도판 확인 및 관리','sr-manage-btn'):'<div class="sr-set"><h4>복습 대상</h4><div class="sr-switch">'+chip('kind-mix','함께',k==='mix')+chip('kind-q','문제',k==='q')+chip('kind-mask','가림막',k==='mask')+'</div></div>';
-  const filters='<div class="sr-set"><label for="srChapter">단원</label><select id="srChapter"><option value="">전체 단원</option>'+
-    names.map(c=>'<option value="'+srEscape(c)+'" '+(selection.chapter===c?'selected':'')+'>'+srEscape(srGetName(c))+'</option>').join('')+'</select></div>'+
+  const text='<p class="sr-desc">오답과 직접 추가한 문제, 본문·표·도판 가림막을 복습합니다. 정답을 확인한 뒤 기억 정도를 선택하면 다음 복습 시간이 정해집니다.</p>';
+  const targets='<div class="sr-set"><h4>복습 대상</h4><div class="sr-switch">'+
+    chip('kind-mix','함께',selection.kind==='mix')+chip('kind-q','문제',selection.kind==='q')+chip('kind-mask','가림막',selection.kind==='mask')+'</div></div>';
+  const filters='<div class="sr-set"><label for="srChapter">단원</label><select id="srChapter"></select></div>'+
    '<div class="sr-set"><h4>복습 분량</h4><div class="sr-switch">'+[10,20,0].map(n=>chip('limit-'+n,n?n+'개':'전체',limit===n)).join('')+'</div></div>'+
-   (he||k==='mask'?'':'<label class="sr-option"><input id="srIncl" type="checkbox" '+(selection.include?'checked':'')+'>관심문항도 포함</label>');
-  const empty=he?'확인된 H&E 사진이 없습니다. 도판 관리에서 사진을 확인해 주세요.':k==='mask'?'학습사이트에서 본문이나 표, 도판에 가림막을 만들어 보세요.':'복습할 자료가 없습니다. 문제에서 ‘＋ 복습’을 누르거나 학습사이트에서 가림막을 만들어 보세요.';
+   '<label class="sr-option"><input id="srIncl" type="checkbox" '+(selection.include?'checked':'')+'>관심문항도 포함</label>';
   let info='';
-  if(!he&&(hiddenMasks||unavailable||absent.length)){
+  if(hiddenMasks||unavailable||absent.length){
    const missing=[unavailable?'문제 '+unavailable+'개':'',hiddenMasks?'가림막 '+hiddenMasks+'개':''].filter(Boolean).join(' · ');
    info='<div class="sr-unavailable">'+(missing?srEscape(missing)+'의 원자료를 찾지 못했습니다. ':'')+(absent.length?b('extra','관련 단원 '+absent.length+'개 불러오기','sr-link'):'같은 브라우저와 계정으로 '+(SR_STUDY?'CBT 문제은행':'병리 학습사이트')+'을 열고 자료를 동기화해 주세요.')+'</div>';
   }
-  const availability='<div class="sr-stat">'+(summary||empty)+(!he&&isFinite(next)?'<small>다음 복습 · '+srDayLabel(next)+'</small>':'')+'</div>';
-  const body=tabs+'<h3>'+srEscape(headline)+'</h3><p class="sr-desc">'+srEscape(desc)+'</p>'+first+filters+availability+info+
-   '<div class="sr-meta"><span>'+(he?'도판 선택':'복습 일정')+'은 이 브라우저에 계정별로 저장됩니다.</span>'+b('refresh','새로고침','sr-link')+'</div>';
-  const row=(!he&&due.length<pool.length?b('free','일정 변경 없이 연습','sr-minor'):'')+b('go',cta+(due.length?' · '+Math.min(limit||due.length,due.length)+(he?'장':'개'):'')+' →','sr-primary',due.length?'':'disabled');
-  write('간격 복습','',body,row,focus);
-  notice(warn||(loadFailed?'일부 자료를 읽을 수 없어 확인된 항목만 표시합니다.':!SR_STUDY&&state.dbStatus==='loading'?'문제은행의 로딩이 끝나면 새로고침을 눌러 주세요.':''));
-  if(!focus){pane.scrollTop=pos;if(selector)pane.querySelector(selector)?.focus({preventScroll:true});}
+  const body=text+targets+filters+'<div class="sr-stat" aria-live="polite"></div>'+info+
+   '<div class="sr-meta"><span>복습 일정은 이 브라우저에 계정별로 저장됩니다.</span>'+b('refresh','새로고침','sr-link')+'</div>';
+  write('간격 복습','',body,b('free','일정 변경 없이 연습','sr-minor','hidden')+b('go','복습 시작','sr-primary','disabled'));
+  notice(warn||(loadFailed?'일부 자료를 읽을 수 없어 확인된 항목만 표시합니다.':!SR_STUDY&&state.dbStatus==='loading'?'문제은행이 준비되면 새로고침을 눌러 주세요.':''));
+  updateOptions();
  }
+ function updateOptions(){
+  const sel=pane.querySelector('#srChapter');
+  const list=srScoped(all,{...selection,chapter:''},srSchedule());
+  const names=Array.from(new Set(list.map(c=>c.chapter).filter(Boolean))).sort();
+  if(!names.includes(selection.chapter))selection.chapter='';
+  sel.innerHTML='<option value="">전체 단원</option>'+names.map(c=>'<option value="'+srEscape(c)+'">'+srEscape(srGetName(c))+'</option>').join('');
+  sel.value=selection.chapter;
+  pane.querySelector('.sr-option').hidden=selection.kind==='mask';
+  updateCounts();
+ }
+ // Never replace the native select or call focus() when its picker closes.
+ function updateCounts(){
+  if(scene!=='setup'||!host?.open)return;
+  if(openAs!==srOwner()){close();return;}
+  const {pool,due,records,now}=getList();
+  const q=due.filter(c=>c.kind==='q').length,m=due.length-q;
+  const next=pool.reduce((n,c)=>{const d=records[c.id]?.d;return d>now?Math.min(d,n):n},Infinity);
+  const empty=selection.kind==='mask'?'학습사이트에서 본문이나 표, 도판에 가림막을 만들어 보세요.':'복습할 자료가 없습니다. 문제에서 ‘＋ 복습’을 누르거나 학습사이트에서 가림막을 만들어 보세요.';
+  const summary=due.length?'<strong>'+due.length+'개</strong> 복습 가능'+(selection.kind==='mix'?' <span>문제 '+q+' · 가림막 '+m+'</span>':''):pool.length?'예정된 복습을 마쳤습니다.':empty;
+  pane.querySelector('.sr-stat').innerHTML=summary+(Number.isFinite(next)?'<small>다음 복습 · '+srDayLabel(next)+'</small>':'');
+  const go=foot.querySelector('[data-sr="go"]');
+  go.textContent='복습 시작'+(due.length?' · '+Math.min(limit||due.length,due.length)+'개':'')+' →';
+  go.disabled=!due.length;
+  foot.querySelector('[data-sr="free"]').hidden=due.length===pool.length;
+  atDue(next,updateCounts);
+ }
+
  function begin(practice){
   const {pool,records}=getList();
-  const free=practice||selection.kind==='he';
-  const queue=srQueue(pool,records,limit||Infinity,free);
-  if(!queue.length){setup();return;}
-  session={queue,free,index:0,reveal:false,skip:0,again:0,correct:0};
+  const queue=srQueue(pool,records,limit||Infinity,practice);
+  if(!queue.length){updateCounts();return;}
+  clearTimeout(timer);
+  session={queue,free:practice,index:0,reveal:false,skip:0,ratings:{again:0,hard:0,good:0,easy:0},retry:[]};
   scene='card';host.dataset.scene=scene;notice('');
   render();
  }
+ function grades(prev){
+  return '<div class="sr-ratings" role="group" aria-label="기억 정도와 다음 복습 간격">'+
+   srRatings.map(([key,name],i)=>{
+    const plan=srPlan(prev,key),caption=srEscape(plan.caption);
+    const delay=plan.days?plan.days+'일':plan.seconds<60?plan.seconds+'초':plan.seconds/60+'분';
+    return b(key,'<span class="sr-delay">'+caption+'</span><strong>'+name+'</strong>','sr-grade sr-'+key,
+     'aria-keyshortcuts="'+(i+1)+'" aria-label="'+name+' · '+delay+' 뒤" title="'+(i+1)+' · '+name+' · '+delay+' 뒤"');
+   }).join('')+'</div>';
+ }
  function render(){
-  const a=session,item=a.queue[a.index],he=item.kind==='he',r=a.reveal;
+  const a=session,item=a.queue[a.index],r=a.reveal;
   if(!r)item.reset?.();
   const before=srSchedule()[item.id];
   if(!r)a.stamp=before?.t;
-  const label=he?'H&E 블라인드':item.label;
   const num=(a.index+1)+' / '+a.queue.length;
-  const heading=he?'H&E 블라인드':item.kind==='q'?'문제 복습':'가림막 복습';
-  const detail='<div class="sr-label"><span>'+srEscape(he&&!r?'H&E':srGetName(item.chapter))+'</span>'+(!he?'<small>'+srEscape(label)+'</small>':'')+'</div>';
+  const heading=item.kind==='q'?'문제 복습':'가림막 복습';
+  const detail='<div class="sr-label"><span>'+srEscape(srGetName(item.chapter))+'</span><small>'+srEscape(item.label)+'</small></div>';
   const bar='<div class="sr-progress"><span style="width:'+100*(a.index+1)/a.queue.length+'%"></span></div>';
-  const format=r?item.back:item.front;
-  const html=bar+detail+'<article class="sr-content">'+value(format)+'</article>';
-  let row=b('home','목록','sr-quiet');
-  if(!r)row+=b('skip','건너뛰기','sr-minor')+b('reveal',he?'정답 · 해설 보기':item.kind==='mask'?'가림막 열기':'정답 확인','sr-primary');
-  else if(a.free)row+=b('next',a.index+1===a.queue.length?'마치기':'다음 →','sr-primary');
-  else{
-   const wrong=item.isCorrect?.()===false;
-   const days=srSteps[Math.min(srSteps.length-1,Math.max(0,before?.n||0))]||1;
-   row+=b('again','다시 <span>10분 뒤</span>','sr-minor')+
-    (wrong?b('tomorrow','내일 다시','sr-primary'):b('good','기억남 <span>'+days+'일 뒤</span>','sr-primary'));
-  }
-  write(heading,num+(a.free&&!he?' · 연습':''),html,row);
+  const html=bar+detail+'<article class="sr-content">'+value(r?item.back:item.front)+'</article>';
+  const row=!r?b('skip','건너뛰기','sr-minor')+b('reveal',item.kind==='mask'?'가림막 열기':'정답 확인','sr-primary'):
+   a.free?b('next',a.index+1===a.queue.length?'마치기':'다음 →','sr-primary'):grades(before);
+  write(heading,num+(a.free?' · 연습':''),html,row);
   const target=pane.querySelector('.sr-content');
   Promise.resolve(item.mount?.(target,r)).catch(()=>{if(target.isConnected)notice('일부 도판을 불러오지 못했습니다.')});
  }
  function finish(){
   const a=session,n=a.queue.length-a.skip;
   scene='done';host.dataset.scene=scene;
-  const results=[];
-  if(!a.free)results.push('다시 보기 '+a.again+'개','기억남 '+(n-a.again)+'개');
-  if(a.skip)results.push('건너뜀 '+a.skip+'개');
-  const msg=a.free?'복습 일정을 변경하지 않았습니다.':a.skip?'건너뛴 항목은 일정을 변경하지 않았습니다.':'응답에 따라 다음 복습일을 정했습니다.';
-  write('복습 결과','','<div class="sr-empty"><strong>'+n+'개를 확인했습니다.</strong><p>'+results.join(' · ')+'</p><p>'+msg+'</p></div>',b('close','닫기','sr-minor')+b('home','복습 설정으로','sr-primary'));
-  session=null;
+  const results=a.free?[]:srRatings.map(([k,label])=>'<div class="sr-res sr-'+k+'"><b>'+a.ratings[k]+'</b>'+label+'</div>');
+  const msg=a.free?'복습 일정을 변경하지 않았습니다.':a.skip?'건너뛴 '+a.skip+'개는 일정을 변경하지 않았습니다.':'응답에 따라 다음 복습 시간을 정했습니다.';
+  write('복습 결과','','<div class="sr-empty"><strong>'+n+'개를 확인했습니다.</strong>'+(results.length?'<div class="sr-counts">'+results.join('')+'</div>':'')+'<p>'+msg+'</p><p id="srRetryInfo" role="status"></p></div>',
+   b('home','복습 설정으로','sr-minor')+b('retry','다시 복습','sr-primary','hidden'));
+  if(a.retry.length)refreshRetry();
+ }
+ function retries(){
+  const records=srSchedule(),now=Date.now();
+  const rows=session.retry.filter(v=>records[v.item.id]?.t===v.stamp);
+  return {due:rows.filter(v=>v.d<=now).map(v=>v.item),next:rows.reduce((min,v)=>v.d>now?Math.min(v.d,min):min,Infinity)};
+ }
+ function refreshRetry(){
+  if(!host?.open||scene!=='done'||!session)return;
+  if(openAs!==srOwner()){close();return;}
+  const {due,next}=retries();
+  const el=foot.querySelector('[data-sr="retry"]');
+  el.hidden=!due.length;el.textContent='다시 복습 · '+due.length+'개 →';
+  pane.querySelector('#srRetryInfo').textContent=Number.isFinite(next)?'다음 복습 · '+srDayLabel(next):'';
+  atDue(next,refreshRetry);
  }
  function move(cmd){
   const a=session,item=a.queue[a.index];
-  if(cmd==='skip'){a.skip++;}
+  if(cmd==='skip')a.skip++;
   else if(!a.free){
    const store=srSchedule(),prev=store[item.id];
    if(prev?.t!==a.stamp){
     notice('다른 창에서 이 항목을 변경했습니다. 최신 일정을 유지했습니다.');
     a.skip++;
    }else{
-    store[item.id]=srNext(prev,cmd);
+    const entry=store[item.id]=srNext(prev,cmd);
     if(!srStoreSet('schedule',store))notice('저장 공간이 부족합니다. 이번 복습 일정은 이 창에서만 유지됩니다.');
-    if(cmd!=='good')a.again++;
+    a.ratings[cmd]++;
+    if(cmd==='again'||cmd==='hard')a.retry.push({item,d:entry.d,stamp:entry.t});
    }
   }
   a.index++;a.reveal=false;
@@ -7022,25 +6884,39 @@ const srWorkspace=(()=>{
  function act(cmd){
   if(!host.open||openAs!==srOwner()||cmd==='close'){close();return;}
   if(cmd==='refresh'){warn='';reload();return}
-  if(cmd==='heback'){heFetched=false;blind();return;}
   if(cmd==='home'){setup();return;}
+  if(cmd==='retry'&&scene==='done'&&session){
+   const {due}=retries();
+   if(!due.length){refreshRetry();return;}
+   clearTimeout(timer);
+   session={queue:due,free:false,index:0,reveal:false,skip:0,ratings:{again:0,hard:0,good:0,easy:0},retry:[]};
+   scene='card';host.dataset.scene=scene;notice('');render();return;
+  }
   if(scene==='setup'){
    if(cmd==='extra'){reload(true);return}
-   if(cmd==='blind'){if(selection.kind!=='he')blind();return;}
-   if(cmd==='manage'){manager();return;}
    if(cmd==='go'||cmd==='free'){begin(cmd==='free');return;}
-   if(cmd==='regular'){if(selection.kind==='he'){selection.kind='mix';selection.chapter='';}}
-   else if(cmd.startsWith('kind-'))selection.kind=cmd.slice(5);
+   const kind=cmd.startsWith('kind-');
+   if(kind)selection.kind=cmd.slice(5);
    else if(cmd.startsWith('limit-'))limit=Number(cmd.slice(6));
-   setup(false,'[data-sr="'+cmd+'"]');return;
+   else return;
+   for(const btn of pane.querySelectorAll(kind?'[data-sr^="kind-"]':'[data-sr^="limit-"]'))btn.setAttribute('aria-pressed',String(btn.dataset.sr===cmd));
+   if(kind)updateOptions();else updateCounts();
+   return;
   }
   if(scene!=='card'||!session)return;
   if(cmd==='reveal'&&!session.reveal){session.reveal=true;render();return;}
-  if((!session.reveal&&cmd==='skip')||(session.reveal&&['good','tomorrow','again','next'].includes(cmd)))move(cmd);
+  const rating=srRatings.some(([id])=>id===cmd);
+  if((!session.reveal&&cmd==='skip')||(session.reveal&&(session.free?cmd==='next':rating)))move(cmd);
  }
+
  document.addEventListener('click',ev=>{
   const button=ev.target?.closest?.('button.sr-open');
   if(button){ev.preventDefault();open(button);}
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(!host?.open||document.hidden)return;
+  if(scene==='setup')updateCounts();
+  else if(scene==='done')refreshRetry();
  });
  return {open,close};
 })();
