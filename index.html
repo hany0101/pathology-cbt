@@ -1136,9 +1136,343 @@ body:has(.modal-bg.show,.lb-bg.show){overflow:hidden}
 :root:not([data-read-theme="dark"]) #viewRoot .xp-target {background-color:var(--bc-tint);color:var(--bc-nav);border-color:var(--bc-border)}
 :root:not([data-read-theme="dark"]) .grid-setup :is(.ch-item,.mode-card,.pill,.sbtn):not(:disabled):is(:focus-visible,:hover) {border-color:var(--bc-nav)}
 }
+/* Account pane · Blue & Copper */
+.account-dialog, #accountNotice {
+ --au-text:var(--ink);--au-ink:var(--navy-dark,var(--ink));--au-muted:var(--muted,var(--mut));
+ --au-edge:var(--border,var(--line));--au-bg:var(--card);--au-soft:var(--desk);
+ --au-blue:var(--bc-nav);--au-bluebg:var(--bc-nav-bg,var(--bc-tint));
+ --au-on:var(--bc-on-blue,var(--inverse));--au-cu:var(--bc-pencil,var(--bc-copper));
+ --au-error:var(--crimson,var(--err));--au-ok:var(--green,var(--ok));
+ font-family:var(--text);letter-spacing:-.018em;color:var(--au-text);word-break:keep-all;overflow-wrap:anywhere;
+}
+#settingsModal .account-dialog,#modalBox .account-dialog{background:var(--au-bg);text-align:left;line-height:1.5;position:relative;padding:25px 28px 24px;border-radius:0}
+#settingsModal .account-dialog {width:min(100%,464px);max-width:464px;overscroll-behavior:contain;max-height:min(92vh,calc(100dvh - 32px))}
+#modalBox:has(>.account-dialog){width:min(100%,464px);max-width:464px}
+.account-dialog [hidden]{display:none!important}
+.account-dialog .au-head {display:flex;align-items:center;gap:10px;min-height:36px;margin-bottom:15px}
+.account-dialog .au-mark {display:grid;place-items:center;width:35px;height:35px;flex:none;background:var(--au-bluebg);color:var(--au-blue)}
+.account-dialog .au-name {font-size:13px;font-weight:690;color:var(--au-blue)}
+.account-dialog .au-close {width:40px;height:40px;display:grid;place-items:center;flex:none;margin-left:auto;margin-right:-8px;color:var(--au-muted);background:transparent;border:0;cursor:pointer}
+.account-dialog .au-close:hover,.account-dialog .au-close:focus-visible{color:var(--au-blue);background:var(--au-bluebg)}
+.account-dialog #auHeading{font:750 24px/1.35 var(--text);color:var(--au-ink)!important;margin:0 0 7px;letter-spacing:-.045em;}
+.account-dialog .au-copy{font-size:13.5px;color:var(--au-muted);line-height:1.65;margin:0 0 19px}
+.account-dialog .au-modes {display:flex;align-items:stretch;gap:0;margin:0 0 19px;padding:0;border-bottom:1px solid var(--au-edge);background:transparent}
+.account-dialog .au-modes button {flex:1;display:block;min-width:0;min-height:42px;border:0;background:transparent;font:600 14px/1.4 var(--text);color:var(--au-muted);padding:9px 4px;margin:0;cursor:pointer}
+.account-dialog .au-modes :is(button[aria-pressed=true],button.active) {background:var(--au-bluebg);color:var(--au-blue);font-weight:710;box-shadow:inset 0 -2px currentColor}
+.account-dialog .au-field{margin-top:15px}
+.account-dialog .au-field label {display:block;color:var(--au-ink);margin-bottom:6px;font-size:13.5px;font-weight:660;line-height:1.5}
+.account-dialog .au-field label span{margin-left:7px;font-size:12px;color:var(--au-muted);font-weight:460}
+.account-dialog .au-input-wrap{position:relative}
+#auForm input {width:100%;min-width:0;height:47px;margin:0;display:block;font:450 16px/1.45 var(--text);padding:10px 12px;letter-spacing:-.01em;color:var(--au-text);background:var(--au-bg);border:1px solid var(--outline,var(--line-s));border-radius:0;outline:0}
+#auForm input::placeholder{font-size:14px;color:var(--au-muted);opacity:.84}
+#auForm input:focus{border-color:var(--au-blue);box-shadow:0 0 0 2px var(--au-bluebg)}
+#auForm .au-input-wrap input{padding-right:75px}
+.account-dialog #auEye {position:absolute;right:2px;top:2px;min-height:43px;min-width:53px;border:0;background:transparent;color:var(--au-blue);font:640 13px/1.4 var(--text);cursor:pointer}
+.account-dialog #auMsg {margin:12px 0 0;color:var(--au-error);font:550 13px/1.55 var(--text);white-space:pre-wrap}
+.account-dialog #auMsg:empty {display:none}
+.account-dialog #auForm[aria-busy=true] #auMsg{color:var(--au-blue)}
+#settingsModal #auForm #btnSubmitAuth,#modalBox #auForm #btnSubmitAuth {
+ display:flex;align-items:center;justify-content:center;gap:9px;margin:20px 0 0;padding:11px 14px;
+ width:100%;min-height:47px;font:690 15px/1.4 var(--text);color:var(--au-on);background:var(--au-blue)!important;
+ border:1px solid var(--au-blue);box-shadow:none;cursor:pointer
+}
+#auForm[aria-busy=true] #btnSubmitAuth:before{content:"";width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%!important;animation:account-busy .78s linear infinite}
+@keyframes account-busy{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#auForm[aria-busy=true] #btnSubmitAuth:before{animation:none}}
+.account-dialog button:disabled{cursor:wait;opacity:.7}
+.account-dialog button:focus-visible,.account-dialog summary:focus-visible{outline:2px solid var(--au-blue);outline-offset:2px}
+.account-dialog .au-note{display:flex;align-items:center;gap:7px;margin-top:13px;font-size:12.5px;line-height:1.55;color:var(--au-muted)}
+.account-dialog .au-note svg{flex:none;color:var(--au-cu)}
+.account-dialog .au-profile{padding:14px;background:var(--au-soft);border:1px solid var(--au-edge);margin:18px 0 14px}
+.account-dialog .au-profile strong{font-size:17px;line-height:1.55;color:var(--au-ink)}
+.account-dialog .au-profile small{display:block;margin:5px 0 14px;font-size:13px;color:var(--au-muted)}
+.account-dialog .au-profile .row{flex-wrap:wrap;gap:8px}
+.account-dialog .au-back{display:inline-flex;align-items:center;min-height:42px;color:var(--au-blue);background:transparent;border:0;padding:4px 0;font:650 13.5px var(--text);cursor:pointer}
+.account-dialog .au-tools {margin-top:20px;padding-top:12px;border-top:1px solid var(--au-edge);font-size:13px;color:var(--au-muted)}
+.account-dialog .au-tools summary{min-height:31px;padding:4px 0;cursor:pointer;color:var(--au-muted);font-size:13px;font-weight:590}
+.account-dialog .au-tools>summary::marker{color:var(--au-cu)}
+.account-dialog .au-tools>div{margin-top:10px}
+#settingsModal .au-tools .chip-btn {white-space:normal;min-height:38px}
+#settingsModal #loggedInPanel {background:var(--au-soft)!important;border:1px solid var(--au-edge)!important}
+#settingsModal #acctLabel{color:var(--au-ink)!important}
+#settingsModal #acctLastPos{color:var(--au-muted)!important}
+#settingsModal #paneMyAcct .stat-grid{margin-top:10px}
+#settingsModal #acctStatGrid .stat-cell{background:var(--au-bg);font-size:12px;line-height:1.5;padding:10px}
+#settingsModal #acctStatGrid .stat-cell b{font-size:17px}
+#settingsModal .account-dialog .modal-top-tabs{margin:14px 0}
+#settingsModal .account-dialog .modal-top-tabs[hidden]{display:none!important}
+#settingsModal .account-dialog .modal-top-tabs button{font-size:13px}
+#settingsModal .account-dialog .modal-top-tabs button.active{color:var(--au-blue);border-color:var(--au-blue)}
+#accountNotice {position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);display:flex;gap:12px;align-items:center;z-index:510;width:max-content;max-width:calc(100vw - 30px);padding:13px 21px 13px 14px;background:var(--au-bg);border:1px solid var(--au-edge);border-left:3px solid var(--au-ok);box-shadow:0 6px 24px #102f5324;pointer-events:none}
+#accountNotice[hidden]{display:none!important}
+#accountNotice svg {flex:none;color:var(--au-ok)}
+#accountNotice strong{color:var(--au-ok);font-size:14px;line-height:1.45;display:block}
+#accountNotice span{display:block;font-size:13px;line-height:1.5;overflow-wrap:anywhere;color:var(--au-text);margin-top:2px}
+body:has(#accountNotice:not([hidden])) #toastMsg{top:auto;bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+#mainApp #acctBar button.au-online {background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd);font-weight:650}
+#mainApp #acctBar button.au-online::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%!important;background:currentColor;margin:0 7px 1px 0}
+@media(max-width:530px),(max-height:640px){
+ #settingsModal .account-dialog,#modalBox .account-dialog{padding:17px 18px 16px}
+ .account-dialog #auHeading{font-size:21px}
+ .account-dialog .au-mark{width:31px;height:31px}
+ .account-dialog .au-copy{margin-bottom:12px;font-size:13px}
+ .account-dialog .au-head{margin-bottom:9px!important}
+ .account-dialog .au-modes{margin-bottom:13px}
+ .account-dialog .au-field{margin-top:12px}
+ #settingsModal #auForm #btnSubmitAuth,#modalBox #auForm #btnSubmitAuth{margin-top:15px}
+ .account-dialog .au-tools{margin-top:15px;padding-top:9px}
+ #settingsModal #acctStatGrid .stat-cell{font-size:11px;padding:7px}
+}
+@media(max-height:480px){.account-dialog .au-copy,.account-dialog .au-note{display:none}}
+
+
+#auHeading:focus{outline:none}
+#auForm{margin:0}
+#settingsModal .au-tools>div{background:var(--au-soft)!important;border-radius:0!important}
+#settingsModal .au-tools>div>div>div{flex-wrap:wrap}
+#settingsModal .au-tools #inputApiUrl{min-width:0}
+#settingsModal .account-dialog .modal-top-tabs button{white-space:normal}
+#settingsModal .account-dialog #loggedInPanel .btn-top{color:var(--au-on);min-height:38px}
+#settingsModal .account-dialog #loggedInPanel button[onclick*="logout"]{color:var(--au-text)}
+#settingsModal #auForm .au-modes .auth-tab{background:transparent!important;color:var(--au-muted)!important;border:0!important}
+#settingsModal #auForm .au-modes .auth-tab.active{background:var(--au-bluebg)!important;color:var(--au-blue)!important}
+.account-dialog .au-profile .au-back{font-weight:650}
+.account-dialog .au-id{color:var(--au-muted);font-size:13px}
+.account-dialog .au-profile .sbtn{min-height:40px}
+.account-dialog .au-modes button,.account-dialog .au-close,.account-dialog .au-back,.account-dialog #auEye{touch-action:manipulation}
+#settingsModal #auForm #btnSubmitAuth:hover,#modalBox #auForm #btnSubmitAuth:hover{box-shadow:0 0 0 3px var(--au-bluebg)}
+
+
+/* Shared exam date and quick actions */
+.dd-account,.dd-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
+.dd-account>span{overflow-wrap:anywhere;line-height:1.65}
+.dd-actions>button:where(#ddOpen,.sr-open){display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font:650 13px/1.4 var(--text);letter-spacing:-.015em;padding:7px 12px;min-height:38px;background:rgba(18,39,64,.9);border:1px solid #a8bfd084;color:#f2f7ff;cursor:pointer;touch-action:manipulation}
+.dd-actions>button:where(#ddOpen,.sr-open) svg{flex:none;width:17px;height:17px}
+.dd-actions>button#ddOpen{font-variant-numeric:tabular-nums}
+.dd-actions>button#ddOpen svg{color:#efbc95}
+.dd-actions>button.sr-open{color:#163f64;background:#e4effb;border-color:#c8dcef}
+:root[data-read-theme=dark] .dd-actions>button.sr-open{background:#293b4c;color:#c6e2fa;border-color:#7195b5}
+@media(prefers-color-scheme:dark){
+ :root:not([data-read-theme=light]) .dd-actions>button.sr-open{background:#293b4c;color:#c6e2fa;border-color:#7195b5}
+}
+.dd-actions>button:where(#ddOpen,.sr-open):is(:hover,:focus-visible){outline:2px solid #e0a679;outline-offset:1px}
+.grid-setup>.dd-actions{z-index:1;position:relative;grid-row:1;grid-column:1/-1;align-self:center;justify-self:end;margin-inline-end:clamp(20px,3vw,40px)}
+@media(max-width:640px){
+ .grid-setup>.dd-actions{flex-direction:column;align-items:stretch;gap:6px;margin-inline-end:12px}
+ .grid-setup>.dd-actions>button:where(#ddOpen,.sr-open){font-size:12.5px;padding:6px 10px;min-height:39px;gap:6px}
+}
+@media(max-width:350px){
+ .grid-setup>.dd-actions{margin-inline-end:8px}
+ .grid-setup>.dd-actions>button:where(#ddOpen,.sr-open){padding-inline:7px}
+ .grid-setup>.dd-actions>button:where(#ddOpen,.sr-open) svg{display:none}
+}
+#readingSettings .dd-settings{margin:15px 0 0;padding-top:14px;border-top:1px solid var(--border,var(--line))}
+#readingSettings .dd-field{display:flex;align-items:center;gap:8px;margin-top:8px}
+#readingSettings #ddCount{font:700 14px/1.4 var(--text);font-variant-numeric:tabular-nums;color:var(--bc-pencil,var(--bc-copper))}
+#readingSettings #ddExamDate,#readingSettings #ddRemove{display:flex;align-items:center;min-height:42px;margin:0;padding:8px 11px;background:var(--card);border:1px solid var(--outline,var(--line-s));border-radius:0;color:var(--ink)}
+#readingSettings #ddExamDate{flex:1 1 auto;width:100%;min-width:0;font:500 16px/1.35 var(--text);font-variant-numeric:tabular-nums;cursor:pointer}
+#readingSettings #ddExamDate::-webkit-date-and-time-value{text-align:left;min-height:1.35em}
+#readingSettings #ddRemove{flex:none;font-size:13px}
+#readingSettings #ddRemove:disabled{opacity:.5}
+#readingSettings #ddRemove:enabled:hover{background:var(--surface)}
+#readingSettings .dd-field :focus-visible{outline:2px solid var(--bc-nav);outline-offset:1px}
+#readingSettings #ddHint{color:var(--muted,var(--mut));font-size:12.5px;line-height:1.55;word-break:keep-all;margin:6px 0 0}
+#readingSettings #ddHint.dd-alert{color:var(--crimson,var(--err))}
+@media(max-height:610px){#readingSettings .dd-settings{padding-top:10px;margin-top:10px}}
+
+/* Interval review · type and surfaces follow the reading theme. */
+#srDialog {
+ --sr-ink:var(--ink);--sr-text:var(--txt,var(--ink));--sr-card:var(--card);
+ --sr-soft:var(--bc-current,var(--bc-selected,var(--surface)));--sr-blue:var(--bc-nav);
+ --sr-muted:var(--muted,var(--mut));--sr-line:var(--border,var(--line));
+ --sr-on:var(--bc-on-blue,var(--inverse));--sr-copper:var(--bc-pencil,var(--bc-copper));
+ --sr-pad:clamp(18px,3.3vw,32px);
+ color:var(--sr-ink);background:var(--sr-card);font:15px/1.6 var(--text);
+ position:fixed;inset:0;margin:auto;border-radius:0;padding:0;
+ border:1px solid var(--sr-line);box-shadow:0 22px 68px #08192f30;
+ height:fit-content;max-height:calc(100vh - 42px);max-height:calc(100dvh - 42px);width:min(588px,calc(100vw - 40px));max-width:none;
+ letter-spacing:-.018em;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;
+}
+#srDialog[open]{display:flex;flex-direction:column}
+#srDialog::backdrop{background:rgba(15,32,56,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#srDialog[data-scene=card],#srDialog[data-scene=manager]{width:min(864px,calc(100vw - 40px))}
+#srDialog[data-scene=card]{height:min(820px,calc(100vh - 42px));height:min(820px,calc(100dvh - 42px))}
+#srDialog :where(button,input,select){font-family:inherit;letter-spacing:inherit;touch-action:manipulation}
+#srDialog :is(button,select,summary,label[for],input[type=checkbox]):not(:disabled){cursor:pointer}
+#srDialog [hidden]{display:none!important}
+#srDialog :focus-visible{outline:2px solid var(--sr-blue);outline-offset:2px}
+body:has(#srDialog[open]){overflow:hidden!important}
+#srDialog .sr-head,#srDialog .sr-foot{display:flex;align-items:center;flex-shrink:0;gap:12px;padding:15px var(--sr-pad);border-bottom:1px solid var(--sr-line)}
+#srDialog .sr-head>div{display:flex;gap:15px;align-items:baseline;flex-wrap:wrap;row-gap:0}
+#srDialog .sr-symbol{display:inline-grid;place-items:center;width:36px;height:36px;color:var(--sr-blue);background:var(--sr-soft);flex-shrink:0}
+#srDialog #srTitle{font:735 20px/1.35 var(--text);letter-spacing:-.045em;color:var(--sr-ink);outline:0;margin:0}
+#srDialog #srHint{color:var(--sr-muted);font-size:14px;font-variant-numeric:tabular-nums}
+#srDialog #srNotice{border-bottom:1px solid var(--sr-line);padding:9px var(--sr-pad);font-size:13px;line-height:1.5;color:var(--sr-copper)}
+#srDialog .sr-body{overflow:auto;min-height:0;padding:21px var(--sr-pad);overscroll-behavior:contain;flex:auto;-webkit-overflow-scrolling:touch}
+#srDialog .sr-foot{padding-block:14px;border-bottom:0;border-top:1px solid var(--sr-line);gap:10px;justify-content:flex-end}
+#srDialog .sr-btn{border:1px solid var(--sr-line);background:var(--sr-card);font:640 14px/1.45 var(--text);color:var(--sr-text);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:43px;padding:8px 15px;margin:0;border-radius:0;white-space:normal;box-shadow:none}
+#srDialog .sr-btn:disabled{opacity:.54;cursor:default}
+#srDialog .sr-btn:enabled:hover{box-shadow:inset 0 0 0 1px var(--sr-blue)}
+#srDialog .sr-x{margin-left:auto;margin-right:-9px;padding:10px;color:var(--sr-muted);border:0}
+#srDialog .sr-primary{color:var(--sr-on);background:var(--sr-blue);border-color:var(--sr-blue);padding-inline:22px}
+#srDialog .sr-primary:enabled:hover{box-shadow:0 0 0 3px var(--sr-soft)}
+#srDialog .sr-quiet{border:0;padding-inline:9px;color:var(--sr-muted);margin-right:auto}
+#srDialog .sr-tabs{display:flex;gap:24px;margin:0 0 21px;border-bottom:1px solid var(--sr-line)}
+#srDialog .sr-tabs .sr-chip{color:var(--sr-muted);font-size:15px;border:0;border-bottom:3px solid transparent;padding:3px 2px 10px;margin-bottom:-1px}
+#srDialog .sr-tabs .sr-chip[aria-pressed=true]{color:var(--sr-blue);border-bottom-color:var(--sr-blue)}
+#srDialog .sr-tabs .sr-chip:enabled:hover{box-shadow:none;color:var(--sr-blue)}
+#srDialog h3{font:700 18px/1.55 var(--text);color:var(--sr-ink);margin:0 0 5px;letter-spacing:-.035em}
+#srDialog .sr-desc{margin:0 0 19px;color:var(--sr-muted);max-width:52ch;font-size:14px;line-height:1.7}
+#srDialog .sr-set{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:8px;margin-top:12px}
+#srDialog .sr-set :is(h4,label){font-size:14px;color:var(--sr-text);font-weight:650;margin:0}
+#srDialog .sr-switch{display:flex}
+#srDialog .sr-switch .sr-chip{flex:1;padding:9px 4px;margin-left:-1px}
+#srDialog .sr-switch .sr-chip:first-child{margin-left:0}
+#srDialog .sr-switch .sr-chip[aria-pressed=true]{color:var(--sr-blue);background:var(--sr-soft);border-color:var(--sr-blue);z-index:1}
+#srDialog #srChapter{height:44px;max-width:100%;width:100%;min-width:0;font-size:15px;border-radius:0;padding:7px;color:var(--sr-text);background-color:var(--sr-card);border:1px solid var(--sr-line);text-overflow:ellipsis}
+#srDialog .sr-option{display:flex;align-items:center;gap:8px;width:fit-content;font-size:13px;margin:8px 0 3px 108px;min-height:36px;cursor:pointer;color:var(--sr-muted)}
+#srDialog .sr-option input{accent-color:var(--sr-blue);width:17px;height:17px;appearance:auto;-webkit-appearance:checkbox;margin:0}
+#srDialog .sr-stat{padding:13px 16px;background:var(--sr-soft);border-left:2px solid var(--sr-blue);color:var(--sr-text);margin-top:16px;font-size:14px}
+#srDialog .sr-stat strong{font-weight:745;font-size:17px;color:var(--sr-blue)}
+#srDialog .sr-stat span{padding-left:14px}
+#srDialog .sr-stat :is(small,span){font-size:13px;color:var(--sr-muted)}
+#srDialog .sr-stat small{display:block;margin-top:3px}
+#srDialog .sr-meta{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:9px;color:var(--sr-muted);font-size:12.5px}
+#srDialog .sr-unavailable{margin-top:12px;color:var(--sr-copper);font-size:13px}
+#srDialog .sr-link{display:inline;padding:4px 1px;min-height:32px;border:0;background:transparent;flex:none;font-size:13px;color:var(--sr-blue);text-decoration:underline;text-underline-offset:3px}
+#srDialog .sr-link:enabled:hover{box-shadow:none}
+#srDialog .sr-manage-btn{color:var(--sr-blue);border-color:var(--sr-blue);margin-bottom:6px}
+#srDialog .sr-empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:36px 0;font-size:14px;color:var(--sr-muted)}
+#srDialog .sr-empty p{margin:0}
+#srDialog .sr-empty strong{font-size:19px;color:var(--sr-blue);font-weight:720}
+#srDialog .sr-label{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;color:var(--sr-blue);font-size:14px;font-weight:680;padding:17px 0 22px}
+#srDialog .sr-label small{color:var(--sr-muted);font-size:13px;font-weight:570}
+#srDialog .sr-progress{margin:calc(-1 * 21px) calc(-1 * var(--sr-pad)) 0;height:3px;background:var(--sr-soft)}
+#srDialog .sr-progress span{display:block;height:100%;background:var(--sr-blue)}
+#srDialog .sr-foot .sr-btn span{font-size:.92em;font-weight:530}
+#srDialog .sr-content{font-size:calc(17px * var(--reading-scale,1));color:var(--sr-text);line-height:1.76}
+#srDialog .sr-content img{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+@media(max-width:670px),(max-height:560px){
+ #srDialog,#srDialog[data-scene=card],#srDialog[data-scene=manager]{width:min(100vw,786px);height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ #srDialog .sr-head,#srDialog .sr-foot{padding-block:10px;gap:8px}
+ #srDialog .sr-symbol{width:30px;height:30px}
+ #srDialog #srTitle{font-size:18px}
+ #srDialog .sr-desc{font-size:13.5px}
+ #srDialog #srChapter{font-size:16px}
+ #srDialog .sr-tabs{gap:18px}
+ #srDialog .sr-set{grid-template-columns:84px minmax(0,1fr);gap:6px}
+ #srDialog .sr-option{margin-left:90px;min-height:40px}
+ #srDialog .sr-btn{padding-inline:10px;font-size:13.5px}
+ #srDialog .sr-stat span{padding-left:6px}
+ #srDialog .sr-foot .sr-primary{flex:1}
+ #srDialog .sr-foot .sr-quiet{padding-inline:6px}
+ #srDialog .sr-content{font-size:calc(16px * var(--reading-scale,1))}
+}
+@media(max-width:400px){
+ #srDialog .sr-foot .sr-btn:has(span){flex:1;flex-direction:column;line-height:1.1;gap:4px}
+ #srDialog .sr-foot .sr-btn span{font-size:12px}
+ #srDialog .sr-label{font-size:13.5px;padding:13px 0}
+ #srDialog .sr-stat span{display:block;padding:0}
+}
+
+
+/* The only controls outside the review reader are the small per-question pins. */
+button.sr-qpin{min-height:34px;white-space:nowrap;touch-action:manipulation}
+button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge,var(--bc-border));background:var(--bc-nav-bg,var(--bc-tint))}
+.sr-body .sr-qcard{font-size:1em;line-height:1.73;color:var(--sr-ink);overflow-wrap:anywhere}
+.sr-body .sr-qdesc,.sr-body .sr-qcount{font-size:.84em;color:var(--sr-muted);font-weight:570;line-height:1.5}
+.sr-body .sr-qcount{margin:9px 0 0}
+.sr-body .sr-qstem{margin:7px 0 16px;font-weight:630;white-space:pre-wrap}
+.sr-body .sr-qopts{display:grid;gap:8px}
+.sr-body .sr-qopt{font:inherit;line-height:1.55;letter-spacing:inherit;text-align:left;cursor:pointer;text-transform:none;white-space:normal;display:flex;align-items:flex-start;justify-content:flex-start;gap:11px;padding:11px 14px;min-height:46px;min-width:0;width:100%;background:var(--sr-card);color:var(--sr-ink);border:1px solid var(--sr-line);touch-action:manipulation}
+.sr-body .sr-qopt:disabled{cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
+.sr-body .sr-qopt>span:first-child{font-weight:680;min-width:1.5em;line-height:1.5;text-align:center;color:var(--sr-muted);background:var(--sr-soft)}
+.sr-body .sr-qopt>span+span{min-width:0;white-space:pre-wrap}
+.sr-body .sr-qopt[aria-pressed=true]{color:var(--sr-blue);border-color:currentColor;background:var(--sr-soft);box-shadow:inset 3px 0 currentColor}
+.sr-body .sr-qopt[aria-pressed=true]>span:first-child{background:var(--sr-blue);color:var(--bc-on-blue,var(--inverse))}
+.sr-body .sr-qopt.sr-qerror,.sr-body .sr-qresult.sr-qmiss{color:var(--crimson,var(--err));border-color:currentColor}
+.sr-body .sr-qopt.sr-qanswer,.sr-body .sr-qresult{background:var(--sr-soft);color:var(--green,var(--ok));font-weight:650;border-color:currentColor}
+.sr-body .sr-qopt small,.sr-body .sr-qresult small{font-weight:550;display:inline-block;font-size:.83em;margin-left:9px}
+.sr-body .sr-qresult{padding:10px 14px;margin-bottom:15px;border-left:3px solid;font-size:.98em}
+.sr-body .sr-qex{margin-top:17px;text-align:left}
+.sr-body .sr-qex p{margin:10px 0;white-space:pre-line}
+.sr-body .sr-qex strong{color:var(--sr-blue);font-weight:680}
+.sr-body .sr-qex details{margin-top:12px;color:var(--sr-ink);border-top:1px solid var(--sr-line)}
+.sr-body .sr-qex summary{color:var(--sr-blue);font-weight:640;cursor:pointer;padding:12px 0}
+.sr-body .sr-qex details>div{overflow:auto;line-height:1.75;font-size:.94em}
+.sr-body .sr-qex :is(ul,ol){padding-left:1.4em}
+.sr-body .sr-qex table{border-collapse:collapse;width:100%;margin:8px 0}
+.sr-body .sr-qex :is(th,td){border:1px solid var(--sr-line);color:var(--sr-ink);padding:7px;min-width:5em}
+.sr-body .sr-qex th{background:var(--sr-soft)}
+.sr-body .sr-qplate{margin:12px 0 15px}
+.sr-body .sr-qzoom{display:block;overflow:auto;max-height:62vh;max-height:62dvh;width:100%;border:1px solid var(--sr-line);padding:0;background:var(--sr-soft);cursor:zoom-in}
+.sr-body .sr-qzoom[hidden]{display:none}
+.sr-body .sr-qzoom img{width:auto;height:auto;max-width:100%;max-height:48vh;max-height:48dvh;display:block;margin:auto;filter:none!important;opacity:1!important;mix-blend-mode:normal!important;object-fit:contain}
+.sr-body .sr-qzoom[aria-expanded=true]{cursor:zoom-out}
+.sr-body .sr-qzoom[aria-expanded=true] img{max-height:none;max-width:none;min-width:130%;height:auto}
+.sr-body .sr-qcap{font-size:.8em;color:var(--sr-muted);margin-top:5px}
+.sr-body .sr-qcap span{color:var(--sr-blue);margin-left:4px}
+@media(max-width:520px){
+ .sr-body .sr-qopt{gap:7px;padding:10px}
+ .sr-body .sr-qresult small{display:block;margin:2px 0 0}
+}
+
+/* Scope all recall-only styles so no reader layers or images are altered. */
+.sr-body .sr-mask-card{line-height:1.88;word-break:keep-all;overflow-wrap:anywhere;color:var(--sr-ink)}
+.sr-body .sr-mask-prose{white-space:pre-line}
+.sr-body .sr-mask-hint{color:var(--sr-muted);font-size:.9em;line-height:1.6;margin:0 0 12px}
+.sr-body .sr-mask-cue{font-size:.92em;font-weight:680;color:var(--sr-muted);line-height:1.55;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--sr-line)}
+.sr-body .sr-mask-gap{display:inline-block;vertical-align:-.16em;width:4.35em;max-width:100%;height:1.1em;background:var(--sr-blue);border:1px solid var(--sr-blue);border-radius:2px}
+.sr-body .sr-mask-repeat{color:var(--sr-muted);font-weight:750}
+.sr-body .sr-mask-answer{font-weight:710;color:var(--sr-blue);background:var(--sr-soft);border-bottom:2px solid var(--sr-blue);padding:.08em .16em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sr-body .sr-mask-grid{overflow-x:auto;max-width:100%;margin:0}
+.sr-body .sr-mask-grid table{border-collapse:collapse;width:100%;font-size:.95em;text-align:left}
+.sr-body .sr-mask-grid :is(td,th){border:1px solid var(--sr-line);padding:11px 13px;line-height:1.65;color:var(--sr-ink);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;vertical-align:top;background:var(--sr-card)}
+.sr-body .sr-mask-grid th{color:var(--sr-blue);font-weight:670;background:var(--sr-soft)}
+.sr-body .sr-mask-grid :is(th,td).sr-mask-cell{box-shadow:inset 3px 0 var(--sr-blue)}
+.sr-body .sr-mask-image{margin:0 auto;text-align:center;width:100%;max-width:880px}
+.sr-body .sr-mask-frame{position:relative;display:block;padding:0;margin:0;width:100%;border:0;line-height:0}
+.sr-body .sr-mask-frame[hidden],.sr-body .sr-mask-status[hidden]{display:none!important}
+.sr-body .sr-mask-frame img{display:block!important;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+.sr-body .sr-mask-image .sr-mask-patch{position:absolute;box-sizing:border-box;display:block;pointer-events:none;background:#1e3555;outline:1px solid #edf4ff}
+.sr-body .sr-mask-image .sr-mask-open{background:transparent;outline:2px solid #205890;box-shadow:0 0 0 3px #fff}
+.sr-body .sr-mask-image figcaption,.sr-body .sr-mask-status{font-size:.91em;color:var(--sr-muted);line-height:1.6;text-align:left;margin:11px 0 0}
+@media(max-width:530px){.sr-body .sr-mask-grid :is(td,th){padding:8px;font-size:14px}.sr-body .sr-mask-card{line-height:1.77}}
+
+
+
+/* Only labels and captions use theme colors. The clinical image is left untouched. */
+.sr-he-case,.sr-he-manage{font:inherit;color:var(--sr-ink);line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sr-he-case p,.sr-he-manage p{margin:8px 0 14px;white-space:pre-line}
+.sr-he-case .sr-he-prompt{font-size:.94em;margin-top:0;color:var(--sr-muted)}
+.sr-he-case h3,.sr-he-manage h3{margin:0;color:var(--sr-ink);font-size:1.1em;font-weight:680}
+.sr-he-case .sr-he-src,.sr-he-manage .sr-he-reason,.sr-he-manage [role=status]{font-size:.86em;font-weight:630;color:var(--sr-blue);margin:12px 0 6px}
+.sr-he-case .sr-he-answer{background:var(--sr-soft);color:var(--sr-ink);padding:12px 14px;margin-bottom:14px;border-left:3px solid var(--sr-blue)}
+.sr-he-case .sr-he-answer b{color:var(--sr-blue);margin-right:8px}
+.sr-he-manage p,.sr-he-manage strong{font-size:.91em}
+.sr-he-manage p{color:var(--sr-muted)}
+.sr-he-manage strong{display:block;font-weight:620}
+.sr-he-manage .sr-he-nav,.sr-he-manage .sr-he-tabs,.sr-he-manage .sr-he-pager,.sr-he-manage .sr-he-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
+.sr-he-manage :is(.sr-he-nav,.sr-he-tabs,.sr-he-pager,.sr-he-actions) button,.sr-he-manage select{display:block;min-height:42px;min-width:0;border:1px solid var(--sr-line);background:var(--sr-card);font:610 14px/1.5 var(--text);letter-spacing:-.02em;color:var(--sr-ink);padding:7px 13px;cursor:pointer;touch-action:manipulation}
+.sr-he-manage .sr-he-tabs button{flex:1;padding-inline:3px;align-self:stretch}
+.sr-he-manage .sr-he-tabs button[aria-pressed=true],.sr-he-manage button[data-he=back],.sr-he-manage button[data-he=add]{color:var(--sr-blue);background:var(--sr-soft);border-color:currentColor}
+.sr-he-manage .sr-he-pager button{font-size:22px;padding:2px 14px;min-width:40px}
+.sr-he-manage select{font-size:16px;font-weight:500;flex:1;width:100%;text-overflow:ellipsis}
+.sr-he-manage .sr-he-actions{justify-content:flex-end;margin:10px 0}
+.sr-he-manage .sr-he-check{display:flex;align-items:center;gap:10px;font-size:.91em;min-height:42px;cursor:pointer;margin-top:8px}
+.sr-he-manage input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:19px;height:19px;flex:none;margin:0;accent-color:var(--sr-blue)}
+.sr-he-manage button:disabled{cursor:default;opacity:.52}
+.sr-he-manage :is(button,select,input):focus-visible{outline:2px solid var(--sr-blue);outline-offset:2px}
+.sr-he-case .sr-qzoom img,.sr-he-manage .sr-qzoom img{opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+.sr-he-manage .sr-qzoom[aria-expanded=false] img{max-height:32vh;max-height:32dvh}
+.sr-he-manage .sr-he-empty{padding:20px 16px;background:var(--sr-soft)}
+@media(max-width:490px){.sr-he-manage .sr-he-tabs button{font-size:12px;white-space:normal}.sr-he-manage .sr-he-tabs{gap:4px}.sr-he-manage .sr-he-pager button{padding:1px 9px}}
+
+
 </style>
 </head>
 <body>
+<div id="accountNotice" role="status" aria-live="polite" aria-atomic="true" hidden><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12.2 2.8 2.8 5.9-6"/></svg><div><strong id="auNoticeTitle"></strong><span id="auWelcome"></span></div></div>
 <!-- Runtime Error Banner (Anti-White-Screen Diagnostics) -->
 <div id="errBanner"></div>
 
@@ -1238,6 +1572,14 @@ body:has(.modal-bg.show,.lb-bg.show){overflow:hidden}
    <div><h3 id="rsPhotoTitle">사진 집중 모드</h3>
     <p id="rsPhotoInfo">도판을 크게 표시합니다. 넓은 화면에서는 도판과 선지를 나란히 볼 수 있습니다.</p></div>
    <button type="button" id="rsPhoto" role="switch" aria-labelledby="rsPhotoTitle" aria-describedby="rsPhotoInfo" aria-checked="false"><span>끔</span></button>
+  </div>
+  <div class="rs-section dd-settings">
+   <div class="rs-split"><label for="ddExamDate">시험일</label><output id="ddCount" for="ddExamDate" aria-live="polite">D-day 미설정</output></div>
+   <div class="dd-field">
+    <input type="date" id="ddExamDate" min="0001-01-01" max="9999-12-31" autocomplete="off" aria-describedby="ddHint">
+    <button type="button" id="ddRemove" aria-label="시험일 지우기" disabled>지우기</button>
+   </div>
+   <p id="ddHint" role="status">홈에 시험일까지 남은 일수를 표시합니다.</p>
   </div>
   <p class="rs-notice" id="rsNotice" role="status">선택한 설정은 이 브라우저에 자동 저장됩니다.</p>
  </div>
@@ -1776,6 +2118,7 @@ const portalGate = (() => {
     }, 1000);
   }
   function lockApp(remote) {
+ if(document.getElementById('srDialog')?.open)srWorkspace.close();
     resumeFlush();state.session=null;
     stopExamTimer();
     portalGate.lock(remote===true);
@@ -1980,6 +2323,7 @@ const portalGate = (() => {
           if (eObj) loadedE.push(eObj);
         }
         RAW_QUESTIONS = loadedQ.length ? loadedQ : FALLBACK_QUESTIONS.slice();
+        if(loadedQ.length)srCacheBoard(loadedQ);
         RAW_EXCLUDED = loadedE;
         rebuildWithOverrides();
         var hasAny = false;
@@ -2189,6 +2533,7 @@ const portalGate = (() => {
   function recordGrading(qObj, picked, isOk) {
     state.uData.solved[qObj.id] = { ok: isOk, picked: picked.slice(), ts: Date.now() };
     if (!isOk) {
+      srQNotifyMiss(srQKey(qObj.id));
       var prev = state.uData.wrongNotes[qObj.id];
       state.uData.wrongNotes[qObj.id] = {
         wrongCount: (prev ? (prev.wrongCount || 1) + 1 : 1),
@@ -2199,6 +2544,109 @@ const portalGate = (() => {
   }
 
   /* ===== RENDERING: HEADER & STATUS BAR ===== */
+// A date has no time zone. Use the local calendar day and UTC day ordinals for subtraction.
+const examDay = (() => {
+ const el = id => document.getElementById(id);
+ const field = el('ddExamDate'), clear = el('ddRemove'), panel = el('readingSettings');
+ const scratch = new Map();
+ let clock=null, editorKey=null, returnButton=null;
+ function key(){
+  const user=state.user;
+  return 'pathology_exam_date_v1:'+(user?.id?'user:'+String(user.id):'guest');
+ }
+ function valid(value){
+  if(typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000'))return false;
+  const day=new Date(value+'T00:00:00Z');
+  return Number.isFinite(+day) && day.toISOString().slice(0,10)===value;
+ }
+ function read(k){
+  let val=scratch.get(k);
+  if(val===undefined)try{val=localStorage.getItem(k);}catch(_){}
+  return valid(val)?val:'';
+ }
+ function count(value){
+  const now=new Date();
+  const diff=(Date.parse(value+'T00:00:00Z')-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000;
+  return diff===0?'D-day':diff>0?'D-'+diff:'D+'+(-diff);
+ }
+ function title(value){
+  return value?'시험일 '+value.replace(/-/g,'. ')+' · '+count(value)+' · 변경':'시험일 설정';
+ }
+ function control(){
+  const value=read(key()), hint=title(value);
+  return '<button type="button" id="ddOpen" aria-controls="readingSettings" aria-haspopup="dialog" title="'+hint+'" aria-label="'+hint+'">'+
+   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>'+
+   '<span id="ddBadge">'+(value?count(value):'D-day 설정')+'</span></button>';
+ }
+ function note(message,warn){
+  const box=el('ddHint');
+  if(box){box.textContent=message;box.classList?.toggle('dd-alert',!!warn);}
+ }
+ function refresh(force=false){
+  const k=key(), value=read(k), label=value?count(value):'';
+  const badge=el('ddBadge'), button=el('ddOpen');
+  if(badge)badge.textContent=label||'D-day 설정';
+  if(button){button.title=title(value);button.setAttribute?.('aria-label',button.title);}
+  if(!field||!clear)return;
+  const newEditor=editorKey!==k;
+  editorKey=k;
+  if(force||newEditor||document.activeElement!==field)field.value=value;
+  clear.disabled=!value;
+  if(el('ddCount'))el('ddCount').textContent=label||'D-day 미설정';
+  if(scratch.has(k))note('저장 공간이 제한되어 이 화면에서만 적용됩니다.',true);
+  else note(value?(k==='pathology_exam_date_v1:guest'?'이 브라우저에서 두 사이트의 비로그인 화면에 표시됩니다.':'이 브라우저에서 같은 계정으로 두 사이트에 표시됩니다.'):'시험일을 선택하면 홈에 남은 일수가 표시됩니다.',false);
+ }
+ function save(val){
+  const k=key();
+  if(k!==editorKey){refresh(true);return;}
+  if(val!==''&&!valid(val)){note('올바른 시험일을 선택해 주세요.',true);return;}
+  try{
+   if(val)localStorage.setItem(k,val);else localStorage.removeItem(k);
+   scratch.delete(k);
+  }catch(_){scratch.set(k,val);}
+  refresh(true);
+ }
+ // Schedule calendar rollover, including local days shorter or longer than 24 hours.
+ function tick(){
+  clearTimeout(clock);
+  refresh();
+  const now=new Date(), next=new Date(now);
+  next.setHours(24,0,0,0);
+  clock=setTimeout(tick,Math.max(500,next-now+100));
+ }
+ if(field && clear && panel){
+  field.addEventListener('change',()=>{
+   if(field.validity?.badInput){note('연도와 월, 일을 모두 입력해 주세요.',true);return;}
+   save(field.value);
+  });
+  clear.addEventListener('click',()=>{save('');field.focus({preventScroll:true});});
+  el('btnReadingSettings')?.addEventListener('click',()=>refresh(true));
+  document.addEventListener('click',ev=>{
+   const trigger=ev.target?.closest?.('#ddOpen');
+   if(!trigger)return;
+   returnButton=trigger;
+   el('btnReadingSettings')?.click();
+   if(panel.open||panel.hasAttribute?.('open')){
+    field.focus({preventScroll:true});
+    panel.scrollTop=panel.scrollHeight;
+   }
+  });
+  panel.addEventListener('close',()=>{
+   const target=returnButton;
+   returnButton=null;
+   if(target)Promise.resolve().then(()=>{if(target.isConnected)target.focus({preventScroll:true});});
+  });
+  window.addEventListener('storage',ev=>{
+   const k=key();
+   if(ev.key===k||ev.key===null){scratch.delete(k);refresh(true);}
+  });
+  window.addEventListener('pageshow',tick);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+  tick();
+ }
+ return {control};
+})();
+
   function renderHeader() {
     var nav = document.getElementById('navTabs');
     var acct = document.getElementById('acctBar');
@@ -2220,7 +2668,7 @@ const portalGate = (() => {
         '<button type="button" class="sbtn adm" onclick="app.openAdminServerModal()">⚙️ 편집서버 설정</button>';
     }
     var userBtn = state.user
-      ? '<button type="button" class="sbtn" onclick="app.openAuthModal()">👤 ' + esc(state.user.nickname) + ' (@' + esc(state.user.id) + ')</button>'
+      ? '<button type="button" class="sbtn au-online" onclick="app.openAuthModal()">' + esc(state.user.nickname) + ' (@' + esc(state.user.id) + ')</button>'
       : '<button type="button" class="sbtn on" onclick="app.openAuthModal()">👤 로그인 · 회원가입</button>';
 
     acct.innerHTML = admHtml + userBtn +
@@ -2412,7 +2860,7 @@ const pencilNumber = (() => {
     return '<div class="card pad">' +
       '<div class="row" style="justify-content:space-between;margin-bottom:8px;">' +
         '<div class="row">' + badges + '</div>' +
-        '<div class="row">' + starBtn + renderBookmarkBtn(q.id) + renderAdminEditBtn(q.id, 'Q') + '</div>' +
+        '<div class="row">' + starBtn + (mode==='exam'&&!isSubmitted||q.invalidKey?'':srQPinButton(srQKey(q.id),'sbtn')) + renderBookmarkBtn(q.id) + renderAdminEditBtn(q.id, 'Q') + '</div>' +
       '</div>' +
       '<div class="q-stem">' + esc(q.stem) + '</div>' +
       renderImgsHtml(q.qImgs, '문항 제시 자료') +
@@ -2714,59 +3162,161 @@ const pencilNumber = (() => {
   function renderAll() { renderHeader(); renderMain(); }
 
   /* ===== MODALS: AUTH, SUBMIT CONFIRM, ADMIN SERVER, ADMIN DUAL-POOL EDITOR ===== */
+// Account dialog. A cancelled request cannot replace a newer login.
+var accountJob=null, accountBannerTimer=null, accountReturn=null;
+function accountEl(id){return document.getElementById(id)}
+function accountFeedback(text){
+ const f=accountEl('auMsg');
+ if(f)f.textContent=text||'';
+}
+function accountClearNotice(){
+ clearTimeout(accountBannerTimer);
+ const n=accountEl('accountNotice');
+ if(n){n.hidden=true;accountEl('auWelcome').textContent='';}
+}
+function accountWelcome(name,mode){
+ const n=accountEl('accountNotice');
+ if(!n)return;
+ accountClearNotice();
+ accountEl('auNoticeTitle').textContent=mode==='register'?'회원가입 및 로그인 완료':'로그인 완료';
+ n.hidden=false;
+ accountEl('auWelcome').textContent=String(name||'사용자')+'님, 반갑습니다.';
+ accountBannerTimer=setTimeout(accountClearNotice,3800);
+}
+function accountMask(reset){
+ const input=accountEl('authPw')||accountEl('auPw'),toggle=accountEl('auEye');
+ if(!input)return;
+ const visible=!reset && input.type==='password';
+ input.type=visible?'text':'password';
+ if(toggle){
+  toggle.textContent=visible?'숨기기':'표시';
+  toggle.setAttribute('aria-pressed',String(visible));
+  toggle.setAttribute('aria-label',visible?'비밀번호 숨기기':'비밀번호 표시');
+ }
+}
+function accountModeLabel(mode){return mode==='register'?'회원가입 완료':'로그인'}
+function accountWait(mode,on){
+ const f=accountEl('auForm'),b=accountEl('btnSubmitAuth');
+ if(f){
+  f.setAttribute('aria-busy',String(on));
+  for(const input of f.querySelectorAll('input'))input.readOnly=on;
+  for(const btn of f.querySelectorAll('button'))btn.disabled=on;
+ }
+ for(const id of ['mTabMyAcct','mTabSwitch','auBack']){
+  const btn=accountEl(id);if(btn)btn.disabled=on;
+ }
+ if(b){b.disabled=on;b.textContent=on?(mode==='register'?'가입 처리 중…':'로그인 중…'):accountModeLabel(mode)}
+}
+function accountBegin(mode){
+ const job={mode:mode};
+ accountJob=job;accountMask(true);accountWait(mode,true);accountFeedback('');
+ job.slow=setTimeout(()=>{
+  if(accountJob===job)accountFeedback('서버 응답을 기다리고 있습니다. 연결 상태를 확인해 주세요.');
+ },10000);
+ return job;
+}
+function accountFinish(job,message){
+ if(!job||job!==accountJob)return;
+ clearTimeout(job.slow);accountJob=null;
+ accountWait(job.mode,false);accountFeedback(message||'');
+}
+function accountFocus(first){
+ const dialog=accountEl('auDialog');
+ if(!dialog)return;
+ const pane=dialog.parentElement;
+ if(pane&&pane.id==='modalBox')pane.scrollTop=0;
+ dialog.scrollTop=0;
+ if(first)accountReturn=document.activeElement;
+ const head=accountEl('auHeading');
+ if(head)head.focus({preventScroll:true});
+}
+function accountBlur(){
+ const a=document.activeElement;
+ if(a&&accountEl('auDialog')?.contains(a))a.blur();
+}
+function accountRestore(){
+ const prev=accountReturn;accountReturn=null;
+ if(prev?.isConnected&&prev.getClientRects?.().length)prev.focus({preventScroll:true});
+}
+document.addEventListener('keydown',function accountKeys(e){
+ const dialog=accountEl('auDialog');
+ if(!dialog||!dialog.getClientRects?.().length)return;
+ if(e.key==='Escape'&&!e.isComposing){
+  e.stopPropagation();e.preventDefault();accountEl('auClose').click();return;
+ }
+ if(e.key!=='Tab')return;
+ const nodes=[...dialog.querySelectorAll('button:not(:disabled),input:not(:disabled),summary,a[href],select')].filter(el=>el.getClientRects().length);
+ const focus=document.activeElement;
+ const first=nodes[0],last=nodes[nodes.length-1];
+ if(!first)return;
+ if(e.shiftKey&&(focus===first||!nodes.includes(focus))){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&(focus===last||!nodes.includes(focus))){e.preventDefault();first.focus()}
+},true);
   function openModal(html, isWide) {
     var bg = document.getElementById('modalBg');
     var box = document.getElementById('modalBox');
+    if(box.querySelector?.('#auDialog')&&!html.includes('id="auDialog"'))closeModal();
     box.className = 'modal-box' + (isWide ? ' wide' : '');
     box.innerHTML = html;
     bg.classList.add('show');
   }
   function closeModal() {
+    const box=accountEl('modalBox');
+    const auth=box.querySelector?.('#auDialog')||accountJob;
+    if(auth){accountBlur();accountFinish(accountJob);}
     document.getElementById('modalBg').classList.remove('show');
+    if(auth){box.innerHTML='';accountRestore();}
   }
 
   function openAuthModal(mode) {
-    var m = mode || 'login';
-    var loggedHtml = '';
-    if (state.user) {
-      loggedHtml = '<div class="ed-sec stack" style="margin-bottom:12px;">' +
-        '<div style="font-weight:900;">현재 로그인: 👤 ' + esc(state.user.nickname) + ' (@' + esc(state.user.id) + ') ' + (isAdmin() ? '<span class="bdg b-adm">ADMIN</span>' : '') + '</div>' +
-        '<div style="font-size:12px;color:var(--mut);">오답노트 ' + Object.keys(state.uData.wrongNotes).length + '문항 · 관심문항 ' + state.uData.bookmarks.length + '문항 · 풀이완료 ' + Object.keys(state.uData.solved).length + '문항</div>' +
-        '<div class="row">' +
-          '<button type="button" class="sbtn" onclick="app.exportStudyJson()">📥 학습기록 JSON 내보내기</button>' +
-          '<label class="sbtn" style="cursor:pointer;">📤 JSON 불러오기<input type="file" accept=".json,application/json" style="display:none;" onchange="app.importStudyJson(this)"></label>' +
-          '<button type="button" class="sbtn err" onclick="app.logout()">로그아웃</button>' +
-        '</div></div>';
+    if(accountJob)return;
+    const prior=accountEl('modalBox').querySelector?.('#auDialog');
+    const prev=prior?.querySelector('#auId')?.value||'';
+    const mine=state.user&&!mode, reg=mode==='register';
+    let html="<div class=\"account-dialog\" id=\"auDialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"auHeading\">\n <div class=\"au-head\"><span class=\"au-mark\"><svg viewBox=\"0 0 24 24\" width=\"21\" height=\"21\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" aria-hidden=\"true\"><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M8 4H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M7.5 11l1.2 1.3 2.2-2.6M13 11h3.5M7.5 16l1.2 1.3 2.2-2.6M13 16h3.5\"/></svg></span><span class=\"au-name\">병리과 전문의시험 문제은행</span>\n <button class=\"au-close\" id=\"auClose\" aria-label=\"닫기\" type=\"button\" onclick=\"app.closeModal()\"><svg viewBox=\"0 0 24 24\" width=\"21\" height=\"21\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"m6 6 12 12M18 6 6 18\"/></svg></button></div>\n <h2 id=\"auHeading\" tabindex=\"-1\">로그인</h2>\n";
+    if(mine){
+      html+='<div class="au-profile"><strong>'+esc(state.user.nickname||state.user.id)+'</strong> <span class="au-id">@'+esc(state.user.id)+'</span> '+(isAdmin()?'<span class="bdg b-adm">ADMIN</span>':'')+
+        '<small>풀이 완료 '+Object.keys(state.uData.solved).length+'문항 · 오답 '+Object.keys(state.uData.wrongNotes).length+'문항 · 관심 '+state.uData.bookmarks.length+'문항</small>'+
+        '<div class="au-note">'+esc(state.syncState||'동기화 상태 확인 중')+'</div></div>'+
+        '<div class="row" style="justify-content:space-between;flex-wrap:wrap"><button type="button" class="au-back" onclick="app.openAuthModal(\'login\')">다른 계정으로 로그인</button>'+
+        '<button type="button" class="sbtn err" onclick="app.logout()">로그아웃</button></div>'+
+        '<details class="au-tools"><summary>학습기록 백업</summary><div class="row">'+
+        '<button type="button" class="sbtn" onclick="app.exportStudyJson()">JSON 내보내기</button>'+
+        '<button type="button" class="sbtn" onclick="document.getElementById(\'auImport\').click()">JSON 불러오기</button>'+
+        '<input id="auImport" type="file" accept=".json,application/json" hidden onchange="app.importStudyJson(this)"></div></details>';
+    }else{
+      html+=reg?"<p class=\"au-copy\">병리 학습사이트와 같은 계정을 사용합니다.</p>\n <form id=\"auForm\" aria-busy=\"false\" onsubmit=\"event.preventDefault();app.submitAuth('register')\" novalidate>\n <div class=\"au-modes auth-tabs\" role=\"group\" aria-label=\"계정 메뉴\"><button type=\"button\" id=\"tabLogin\" class=\"auth-tab\" aria-pressed=\"false\" onclick=\"app.openAuthModal('login')\">로그인</button><button type=\"button\" id=\"tabRegister\" class=\"auth-tab active\" aria-pressed=\"true\" onclick=\"app.openAuthModal('register')\">회원가입</button></div>\n <div class=\"au-field\"><label for=\"auId\">아이디 <span>2자 이상</span></label><input class=\"txt-in\" id=\"auId\" type=\"text\" placeholder=\"아이디 입력\" autocomplete=\"username\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\" aria-describedby=\"auMsg\" required></div>\n <div class=\"au-field\"><label for=\"auPw\">비밀번호</label><div class=\"au-input-wrap\"><input class=\"txt-in\" id=\"auPw\" type=\"password\" placeholder=\"비밀번호 입력\" autocomplete=\"new-password\" aria-describedby=\"auMsg\" required><button type=\"button\" onclick=\"app.accountMask(false)\" id=\"auEye\" aria-pressed=\"false\" aria-label=\"비밀번호 표시\">표시</button></div></div>\n <div class=\"au-field\" id=\"nickWrap\"><label for=\"auNick\">닉네임 <span>선택</span></label><input class=\"txt-in\" id=\"auNick\" type=\"text\" placeholder=\"화면에 표시할 이름\" autocomplete=\"nickname\"></div>\n <div id=\"auMsg\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></div>\n <button class=\"cta-btn\" type=\"submit\" id=\"btnSubmitAuth\">회원가입 완료</button>\n </form>\n <div class=\"au-note\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M20.5 11a8.5 8.5 0 0 0-14.3-5L3.5 9m0-5v5h5M3.5 13a8.5 8.5 0 0 0 14.3 5l2.7-3m0 5v-5h-5\"/></svg><span>풀이 기록과 오답노트를 기기 간에 동기화합니다.</span></div>":"<p class=\"au-copy\">병리 학습사이트와 같은 계정을 사용합니다.</p>\n <form id=\"auForm\" aria-busy=\"false\" onsubmit=\"event.preventDefault();app.submitAuth('login')\" novalidate>\n <div class=\"au-modes auth-tabs\" role=\"group\" aria-label=\"계정 메뉴\"><button type=\"button\" id=\"tabLogin\" class=\"auth-tab active\" aria-pressed=\"true\" onclick=\"app.openAuthModal('login')\">로그인</button><button type=\"button\" id=\"tabRegister\" class=\"auth-tab\" aria-pressed=\"false\" onclick=\"app.openAuthModal('register')\">회원가입</button></div>\n <div class=\"au-field\"><label for=\"auId\">아이디 <span>2자 이상</span></label><input class=\"txt-in\" id=\"auId\" type=\"text\" placeholder=\"아이디 입력\" autocomplete=\"username\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\" aria-describedby=\"auMsg\" required></div>\n <div class=\"au-field\"><label for=\"auPw\">비밀번호</label><div class=\"au-input-wrap\"><input class=\"txt-in\" id=\"auPw\" type=\"password\" placeholder=\"비밀번호 입력\" autocomplete=\"current-password\" aria-describedby=\"auMsg\" required><button type=\"button\" onclick=\"app.accountMask(false)\" id=\"auEye\" aria-pressed=\"false\" aria-label=\"비밀번호 표시\">표시</button></div></div>\n \n <div id=\"auMsg\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></div>\n <button class=\"cta-btn\" type=\"submit\" id=\"btnSubmitAuth\">로그인</button>\n </form>\n <div class=\"au-note\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M20.5 11a8.5 8.5 0 0 0-14.3-5L3.5 9m0-5v5h5M3.5 13a8.5 8.5 0 0 0 14.3 5l2.7-3m0 5v-5h-5\"/></svg><span>풀이 기록과 오답노트를 기기 간에 동기화합니다.</span></div>";
+      if(state.user)html+='<button type="button" id="auBack" class="au-back" onclick="app.openAuthModal()">내 계정으로 돌아가기</button>';
     }
-    openModal(
-      '<div class="card-hd"><span style="font-weight:900;">👤 클라우드 계정 로그인 · 회원가입</span>' +
-      '<button type="button" class="sbtn" onclick="app.closeModal()">✕</button></div>' +
-      '<div class="pad stack">' +
-        loggedHtml +
-        '<div class="row">' +
-          '<button type="button" class="pill ' + (m === 'login' ? 'on' : '') + '" onclick="app.openAuthModal(\'login\')">로그인</button>' +
-          '<button type="button" class="pill ' + (m === 'register' ? 'on' : '') + '" onclick="app.openAuthModal(\'register\')">새 계정 회원가입</button>' +
-        '</div>' +
-        '<div><label class="ed-lbl">아이디</label><input id="auId" class="txt-in" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="영문/숫자 아이디"></div>' +
-        '<div><label class="ed-lbl">비밀번호</label><input id="auPw" type="password" class="txt-in" placeholder="비밀번호 입력"></div>' +
-        (m === 'register' ? '<div><label class="ed-lbl">닉네임</label><input id="auNick" class="txt-in" placeholder="표시할 이름"></div>' : '') +
-        '<div id="auMsg" style="font-size:12px;color:#be123c;font-weight:800;"></div>' +
-        '<button type="button" class="cta-btn" onclick="app.submitAuth(\'' + m + '\')">' + (m === 'login' ? '로그인 및 동기화' : '회원가입 완료') + '</button>' +
-      '</div>', false
-    );
+    openModal(html+'</div>',false);
+    accountEl('auHeading').textContent=mine?'내 계정':reg?'회원가입':state.user?'다른 계정으로 로그인':'로그인';
+    if(!mine)accountEl('auId').value=prev;
+    accountFocus(!prior);
   }
 
   function submitAuth(mode) {
-    var ticket=++resumeAuthToken;
+    if(accountJob||!accountEl('auPw'))return;
+    var ticket=++resumeAuthToken, job=null;
     function authCall(payload,done){
-      callSyncServer(payload,function(r){if(ticket===resumeAuthToken)done(r);});
+      if(!job)job=accountBegin(mode);
+      function failure(){
+        if(job===accountJob)accountFinish(job,'계정 정보를 확인하지 못했습니다. 다시 시도해 주세요.');
+        else if(state.user&&state.user.id===uid)showToast('학습기록을 다시 확인해 주세요.');
+      }
+      try{
+        callSyncServer(payload,function(r){
+          if(job!==accountJob)return;
+          if(ticket!==resumeAuthToken){accountFinish(job,'계정이 변경되었습니다. 다시 시도해 주세요.');return;}
+          try{done(r)}catch(e){failure()}
+        });
+      }catch(e){failure();}
     }
+
     var uid = (document.getElementById('auId').value || '').trim();
     var pw = (document.getElementById('auPw').value || '');
     var nickEl = document.getElementById('auNick');
     var nick = nickEl ? (nickEl.value || '').trim() : uid;
     var msg = document.getElementById('auMsg');
-    msg.style.color = '#be123c';
     if (uid.length < 2 || !pw) { msg.textContent = '아이디(2자 이상)와 비밀번호를 입력해 주세요.'; return; }
 
     if (uid.toLowerCase() === 'admin') {
@@ -2779,7 +3329,6 @@ const pencilNumber = (() => {
       }
       var derivedToken = sha256('PATH_CBT_ADMIN_V1:' + pw);
       var initAdminData = normalizeUserData(parseJsonSafe(safeGet('path_cbt_udata_admin'), defaultUserData()));
-      msg.style.color = '#4f46e5';
       msg.textContent = '관리자 인증 확인됨. 클라우드 계정 확인 및 자동 연결 중...';
 
       authCall({ action: 'login', userId: 'admin', pwHash: inputHash }, function(res) {
@@ -2809,28 +3358,28 @@ const pencilNumber = (() => {
     }
 
     var pwHash = sha256(pw);
-    msg.style.color = '#4f46e5';
     msg.textContent = '서버 통신 중...';
     authCall({ action: mode, userId: uid, pwHash: pwHash, nickname: nick || uid, data: mode==='register'?defaultUserData():undefined }, function(res) {
       if (!res || !res.ok) {
-        msg.style.color = '#be123c';
-        msg.textContent = (res && res.error) ? res.error : '인증에 실패했습니다.';
+        accountFinish(job,(res && res.error) ? res.error : '인증에 실패했습니다. 아이디와 비밀번호를 확인해 주세요.');
         return;
       }
+      if(!res.user||!res.user.id){accountFinish(job,'로그인한 계정을 확인할 수 없습니다. 다시 시도해 주세요.');return;}
       finalizeLogin(res.user.id, res.user.nickname, pwHash, '', res.data);
     });
   }
 
   function finalizeLogin(id, nickname, pwHash, admTok, cloudData) {
+    const loginMode=accountJob?.mode;
     resumeUseAccount({id:id,nickname:nickname||id,pwHash:pwHash,adminToken:admTok||''},cloudData);
     state.adminToken = admTok || '';
     safeSet('path_cbt_active_user', JSON.stringify(state.user));
+    closeModal();accountWelcome(nickname||id,loginMode);
+    if(state.dbStatus==='ok')srCacheBoard(RAW_QUESTIONS);
     saveLocalUserCache();
     rebuildWithOverrides();
     state.syncState = resumeDirty?'기기에 저장 · 동기화 중':'클라우드 동기화됨';
-    closeModal();
     renderAll();
-    showToast(nickname + '님 로그인되었습니다.');
   }
 
   function openSubmitConfirm() {
@@ -3512,6 +4061,7 @@ const pencilNumber = (() => {
 
     /* Auth & Study JSON Backup */
     openAuthModal: openAuthModal,
+    accountMask: accountMask,
     submitAuth: submitAuth,
     exportStudyJson: function() {
       var blob = new Blob([JSON.stringify(state.uData, null, 2)], { type: 'application/json' });
@@ -3543,7 +4093,7 @@ const pencilNumber = (() => {
       reader.readAsText(inp.files[0]);
     },
     logout: function() {
-      resumeReset();
+      accountClearNotice();resumeReset();
       state.user = null;
       state.adminToken = '';
       safeRemove('path_cbt_active_user');
@@ -4547,7 +5097,7 @@ const xpDateLabels={"Q0006":"2013-3","Q0007":"2018-3","Q0009":"2011-2","Q0010":"
       return Object.assign(status(),{imported:valid.length,rejected:input.length-valid.length});
     }
     return Object.freeze({
-      load,hydrate,importData,status,
+      load,hydrate,importData,status,endpoint,
       questions:()=>Array.from(byId.values()),
       find:value=>byId.get(keyFor(value))||null,
       metaFor:value=>(refIndex.get(keyFor(typeof value==='object'&&value?value.id:value))||[]).map(m=>({...m}))
@@ -4917,7 +5467,7 @@ async function prepareResumeBank(ids){
 }
 function xpTop(){
   const actions=[['free','단원별 출제'],['plan','2027 실전 모의고사'],['year','연도별 기출'],['weak','취약 단원']];
-  return '<div class="xp-head"><nav class="xp-nav" aria-label="출제 방식">'+
+  return '<div class="dd-actions">'+examDay.control()+'<button type="button" class="sr-open" aria-haspopup="dialog" title="문제 · 가림막 복습 및 H&amp;E 블라인드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8.5 8.5 0 0 0-15-2L3 9m0-5v5h5m-4 7a8.5 8.5 0 0 0 15 2l2-3m0 5v-5h-5M12 8v4l2 1"/></svg>간격 복습</button></div><div class="xp-head"><nav class="xp-nav" aria-label="출제 방식">'+
     actions.map(([k,label])=>'<button type="button" aria-pressed="'+(XP.route===k)+'" onclick="app.plusRoute(\''+k+'\')">'+label+(k==='plan'?' <small>140</small>':'')+'</button>').join('')+
     '<button type="button" class="xp-to-study" onclick="app.plusStudy()">강의 연결 설정</button></nav>'+resumePanel()+'</div>';
 }
@@ -5376,6 +5926,1151 @@ Object.assign(window.app,{
     observer.observe(view,{childList:true});
   }
 })();
+
+/* Account-scoped interval review. Stored separately from source annotations and exam results. */
+const SR_STUDY=false;
+const srSteps=[1,3,7,14,30];
+const srMemory=new Map(),srFallback=new Set();
+function srMe(){return SR_STUDY?currentUser:state.user}
+function srOwner(){const me=srMe();return me?.id?'user:'+encodeURIComponent(me.id):'guest'}
+function srKey(part){return 'pathology_sr_v1:'+srOwner()+':'+part}
+function srRead(key,otherwise){
+ try{
+  const value=srFallback.has(key)?srMemory.get(key):localStorage.getItem(key);
+  return value==null?otherwise:JSON.parse(value)??otherwise;
+ }catch(_){return otherwise}
+}
+function srStoreGet(part,otherwise){return srRead(srKey(part),otherwise)}
+function srStoreSet(part,value){
+ if(part==='schedule')srPins=null;
+ const key=srKey(part);
+ const text=JSON.stringify(value);
+ try{
+  localStorage.setItem(key,text);
+  srFallback.delete(key);srMemory.delete(key);
+  return true;
+ }catch(_){
+  srMemory.set(key,text);srFallback.add(key);
+  return false;
+ }
+}
+function srSchedule(){
+ const raw=srStoreGet('schedule',{});
+ return (raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
+}
+function srOtherProgress(){
+ if(SR_STUDY){
+  const id=srMe()?.id;
+  const v=id?srRead('path_cbt_udata_'+id,{}):{};
+  return {wrongNotes:v.wrongNotes||{},bookmarks:v.bookmarks||[]};
+ }
+ const r=srRead('robbins_progress_v4:checked:'+srOwner(),{})?.progress||{};
+ return {textAnnotations:r.textAnnotations||{},customOcclusions:r.customOcclusions||{},wrongNotes:r.wrongNotes||{},bookmarks:r.bookmarks||{}};
+}
+function srMiss(id){
+ if(!/^q:.+/.test(id))return;
+ const store=srSchedule(),prev=store[id]||{};
+ store[id]={p:prev.p||0,w:1,n:0,d:0,t:Date.now()};
+ srStoreSet('schedule',store);
+}
+let srPins=null;
+function srPinned(id){
+ const owner=srOwner();
+ if(!srPins||srPins.owner!==owner){
+  srPins={owner,store:srSchedule()};
+  Promise.resolve().then(()=>{srPins=null});
+ }
+ return !!srPins.store[id]?.p;
+}
+function srPin(id){
+ if(!/^q:.+/.test(id))return false;
+ const store=srSchedule();
+ const prev=store[id]||{},p=prev.p?0:1;
+ if(!p&&!prev.w)delete store[id];
+ else store[id]={...prev,p,t:Date.now()};
+ const saved=srStoreSet('schedule',store);
+ showToast((p?'간격 복습에 추가했습니다.':'직접 추가 표시를 해제했습니다.')+(saved?'':' 저장 공간이 부족해 이 창에만 유지됩니다.'));
+ return !!p;
+}
+function srDayLabel(timestamp){
+ if(!timestamp)return '';
+ const date=new Date(timestamp);
+ return (date.getMonth()+1)+'월 '+date.getDate()+'일 '+String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+}
+function srNext(prev,grade,now=Date.now()){
+ let n=Math.max(0,Math.min(srSteps.length-1,Number.isInteger(prev?.n)?prev.n:0));
+ const days=grade==='good'?srSteps[n]:grade==='tomorrow'?1:0;
+ const when=new Date(now);
+ if(days)when.setDate(when.getDate()+days);
+ else when.setTime(now+10*60000);
+ return {...prev,d:when.getTime(),n:grade==='good'?Math.min(n+1,srSteps.length-1):0,t:now};
+}
+function srDue(card,records,now=Date.now()){
+ const x=records[card.id]?.d;
+ return !Number.isFinite(x)||x<=now;
+}
+function srScoped(cards,{kind='mix',chapter='',include=false},records){
+ return cards.filter(c=>{
+  if(chapter&&chapter!==c.chapter)return false;
+  if(kind==='he')return c.kind==='he';
+  if(c.kind==='he'||(kind!=='mix'&&kind!==c.kind))return false;
+  if(c.kind==='mask')return true;
+  const r=records[c.id];
+  return !!(c.wrong||r?.w||r?.p||(include&&c.bookmark));
+ });
+}
+function srShuffle(arr){
+ const list=arr.slice();
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ return list;
+}
+function srQueue(cards,records,count,free=false,now=Date.now()){
+ const items=free?cards:cards.filter(c=>srDue(c,records,now));
+ const order=a=>srShuffle(a).sort((x,y)=>free?0:(records[x.id]?.d||now)-(records[y.id]?.d||now));
+ const masks=order(items.filter(x=>x.kind==='mask')),questions=order(items.filter(x=>x.kind!=='mask'));
+ // Alternate each type when both are present, including in a short session.
+ const result=[];
+ let i=0,j=0;
+ while((i<masks.length||j<questions.length)&&result.length<count){
+  if(j<questions.length)result.push(questions[j++]);
+  if(i<masks.length&&result.length<count)result.push(masks[i++]);
+ }
+ return result;
+}
+function srEscape(text){return String(text??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))}
+function srGetName(c){
+ if(!c)return '단원 미지정';
+ const part=c.match(/^ch0?([1-9]\d?)$/i);
+ if(!part)return ({fo01:'법의학',cy01:'부인과 세포병리',cy02:'비부인과 세포병리',prac:'실무'})[c]||c;
+ const id='ch'+part[1].padStart(2,'0');
+ const name=SR_STUDY?getChapterCatalogEntry(id)?.ko:CH_MAP[id];
+ return 'Ch '+id.slice(2)+(name?' · '+String(name).replace(/^\s*Ch\s*\d+\.?\s*/i,''):'');
+}
+// Read only the lesson bank, never credentials from the companion app.
+function srReadDb(dbName,store,key){
+ return new Promise(resolve=>{
+  let db,done=false;
+  function finish(value){if(done)return;done=true;clearTimeout(timer);try{db?.close?.()}catch(_){}resolve(value)}
+  const timer=setTimeout(()=>finish(null),4000);
+  try{
+   const r=indexedDB.open(dbName);
+   r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(_){}};
+   r.onerror=r.onblocked=()=>finish(null);
+   r.onsuccess=()=>{
+    db=r.result;
+    if(done){db?.close?.();return}
+    try{
+     const cache=db.transaction(store,'readonly').objectStore(store);
+     const op=key==null?cache.getAll():cache.get(key);
+     op.onsuccess=()=>finish(op.result);op.onerror=()=>finish(null);
+    }catch(_){finish(null)}
+   };
+  }catch(_){finish(null)}
+ });
+}
+const srExtraPacks=new Map();
+function srMergeLessons(...lists){
+ const out=new Map();
+ for(const arr of lists)if(Array.isArray(arr))for(const p of arr){
+  if(p&&p.packId&&p.packId!=='starter_guide'&&Array.isArray(p.cards))out.set(p.packId,p);
+ }
+ return Array.from(out.values());
+}
+async function srLoadPacks(){
+ if(SR_STUDY)return srMergeLessons(state.packs,Array.from(srExtraPacks.values()));
+ const [packs]=await Promise.all([srReadDb('RobbinsPackCacheDB','packs'),StudyBank.hydrate().catch(()=>null)]);
+ return srMergeLessons(srRead('robbins_packs_v8',[]),packs,Array.from(srExtraPacks.values()));
+}
+function srAbsent(packs,marks,records){
+ const ids=new Set(packs.map(p=>p.packId));
+ const list=SR_STUDY?state.packsMeta:srRead('robbins_manifest_v1',[]);
+ const have=new Set(packs.map(p=>String(p.chapterId||'').toLowerCase()));
+ const lacking=new Set((Array.isArray(list)?list:[]).filter(m=>m?.packId&&!ids.has(m.packId)).map(m=>String(m.chapterId||'').toLowerCase()));
+ const keys=Object.keys(marks?.wrongNotes||{}).concat(Object.keys(marks?.bookmarks||{}),Object.keys(records));
+ const wanted=new Set(srMaskChapters(marks));
+ for(const k of keys){
+  const part=k.match(/^(?:q:)?(?:PX:)?(?:RC4[_:-])?ch(\d{1,2})\b|^(?:q:)?(?:PX:)?(?:RC4[_:-])?ch(\d{1,2})[_:-]/i);
+  if(part)wanted.add('ch'+(part[1]||part[2]).padStart(2,'0'));
+ }
+ return Array.from(wanted).filter(c=>/^ch\d{2}$/.test(c)&&(lacking.has(c)||!have.has(c)));
+}
+async function srLoadExtra(ch,signal){
+ if(!/^ch\d{2}$/.test(ch))return false;
+ const api=SR_STUDY?getEffectiveApiUrl():StudyBank.endpoint;
+ if(!api)return false;
+ const url=api+(api.includes('?')?'&':'?')+'action=chapter&chapterId='+encodeURIComponent(ch);
+ const response=await fetch(url,{signal});
+ if(!response.ok)return false;
+ const data=await response.json();
+ if(!data?.ok||!Array.isArray(data.packs))return false;
+ let found=false;
+ for(const p of data.packs){
+  if(p?.packId&&String(p.chapterId||'').toLowerCase()===ch&&Array.isArray(p.cards)){
+   srExtraPacks.set(p.packId,p);found=true;
+  }
+ }
+ return found;
+}
+
+
+/* Shared question review. The regular exam and its grades stay independent. */
+function srQText(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function srQRich(value){
+ // None of the source markup is executable. Only reconstruct a few typography/table tags.
+ return srQText(String(value??'').replace(/\[\[([^\]|]+)\|[a-z]+\]\]/gi,'$1'))
+  .replace(/&lt;(\/?)(b|i|strong|em|sub|sup|u|br|p|ul|ol|li|table|tr|td|th|tbody|thead|tfoot|caption|div)\b((?:(?!&gt;|&lt;).)*)&gt;/gi,(_,close,tag,attrs)=>{
+   tag=tag.toLowerCase();
+   if(tag==='div')return close?'<br>':'';
+   if(close)return tag==='br'?'':'</'+tag+'>';
+   let s='';
+   if(tag==='td'||tag==='th')for(const [_,n,k] of attrs.matchAll(/\s(colspan|rowspan)\s*=\s*(?:&quot;|&#39;)?([1-9][0-9]?)(?!\d)/gi))s+=' '+n.toLowerCase()+'="'+k+'"';
+   return '<'+tag+s+'>';
+  })
+  .replace(/&amp;(lt|gt|amp|nbsp|quot|#39|le|ge|micro|alpha|beta|gamma|delta|kappa|mu|times|rarr);/gi,'&$1;')
+  .replace(/!!([^\n!]+?)!!|\{\{([^}]+)\}\}|\*\*([^*]+)\*\*/g,'<strong>$1$2$3</strong>')
+  .replace(/&lt;&lt;([^<>\n]*?)&gt;&gt;/g,'$1');
+}
+function srQKey(qid,fromPack=false){
+ const raw=String(qid??'').trim();
+ if(!raw||raw.length>240||/[\x00-\x1f]/.test(raw))return '';
+ return 'q:'+(fromPack&&!/^(?:RC4[_:-]|PX:|Q\d{4,}$)/i.test(raw)?'PX:':'')+raw;
+}
+function srQNotifyMiss(id){
+ if(id)try{srMiss(id)}catch(_){}
+}
+function srQBoardAttempt(qid){
+ const q=findBoardQuestionById(qid),raw=state.boardModalPicks[qid];
+ const a=Array.isArray(raw)?raw:raw?[raw]:[];
+ if(!state.boardModalSubmitted[qid]||!q||!a.length||q.invalidKey||!q.answers)return;
+ const key=[].concat(q.answers).map(Number);
+ if(a.length!==key.length||!key.every(n=>a.includes(n)))srQNotifyMiss(srQKey(qid));
+}
+function srQBatch(){
+ if(state.cbtExamSubmitted)return;
+ for(const q of (getActivePack()?.questions||[])){
+  if(state.cbtSourceFilter!=='all'&&state.cbtSourceFilter!==getQuestionSourceType(q))continue;
+  if(state.cbtFilter==='wrong'&&!progress.wrongNotes[q.qid])continue;
+  if(state.cbtFilter==='bookmark'&&!progress.bookmarks[q.qid])continue;
+  const n=state.cbtPicks[q.qid];
+  if(n!=null&&Number(q.answer)!==n)srQNotifyMiss(srQKey(q.qid,true));
+ }
+}
+function srQPinButton(id,css){
+ if(!id)return '';
+ let pinned=false;
+ try{pinned=srPinned(id)}catch(_){}
+ const title=pinned?'간격 복습에서 직접 추가한 표시 해제':'간격 복습에 추가';
+ return '<button type="button" class="'+css+' sr-qpin" data-srq-pin="'+srQText(id)+'" aria-pressed="'+!!pinned+'" title="'+title+'">'+(pinned?'✓ 복습':'＋ 복습')+'</button>';
+}
+document.addEventListener('click',function(e){
+ const b=e.target?.closest?.('button[data-srq-pin]');
+ if(!b)return;
+ e.stopPropagation();
+ const id=b.getAttribute('data-srq-pin');
+ if(!id?.startsWith('q:'))return;
+ const yes=srPin(id);
+ for(const el of document.querySelectorAll('button[data-srq-pin]')){
+  if(el.getAttribute('data-srq-pin')!==id)continue;
+  el.setAttribute('aria-pressed',String(!!yes));
+  el.textContent=yes?'✓ 복습':'＋ 복습';
+  el.title=yes?'간격 복습에서 직접 추가한 표시 해제':'간격 복습에 추가';
+ }
+},true);
+function srQImages(q,back){
+ const list=Array.isArray(back?q.expImgs:q.qImgs)?(back?q.expImgs:q.qImgs).slice():[];
+ if(!back&&(q.imageDriveId||q.image_drive_id))list.push({id:q.imageDriveId||q.image_drive_id});
+ const used=new Set(),result=[];
+ for(const im of list){
+  const raw=String(typeof im==='string'?im:im?.id||im?.imageDriveId||im?.url||'').trim();
+  const id=raw.match(/^https:\/\/(?:drive\.google\.com|lh3\.googleusercontent\.com)\/(?:file\/d\/|d\/|[^?#]*\?(?:[^#]*&)?id=)([\w-]{12,220})(?=[/?&#=]|$)/)?.[1]||raw;
+  if(!/^[\w-]{12,220}$/.test(id)||used.has(id))continue;
+  used.add(id);result.push({id,label:String(im?.label||'')});
+ }
+ return result;
+}
+function srQMedia(photos,answer,reveal){
+ return photos.map((im,i)=>{
+  const text=(answer?'해설 도판 ':'문항 도판 ')+(i+1);
+  return '<div class="sr-qplate"><button type="button" class="sr-qzoom" aria-expanded="false" aria-label="'+text+' 확대"><img alt="'+text+'" referrerpolicy="no-referrer" data-srq-img="'+im.id+'"></button><div class="sr-qcap">'+(reveal&&im.label?srQText(im.label):text)+' <span>눌러서 확대</span></div></div>';
+ }).join('');
+}
+function srQMountPhotos(root){
+ for(const el of root.querySelectorAll('img[data-srq-img]')){
+  const id=el.getAttribute('data-srq-img'),btn=el.parentElement,cap=btn.nextElementSibling;
+  const missing=()=>{btn.hidden=true;cap.textContent=el.alt+'을 불러오지 못했습니다. 연결 상태를 확인해 주세요.';};
+  btn.addEventListener('click',()=>{
+   const large=btn.getAttribute('aria-expanded')!=='true';
+   btn.setAttribute('aria-expanded',String(large));btn.setAttribute('aria-label',el.alt+(large?' 축소':' 확대'));
+   cap.querySelector('span').textContent=large?'눌러서 축소':'눌러서 확대';
+  });
+  if(SR_STUDY){loadDriveImage(el,id,{id},missing).catch(missing);}
+  else{
+   const urls=['https://lh3.googleusercontent.com/d/'+id+'=w2000','https://drive.google.com/thumbnail?id='+id+'&sz=w2000','https://drive.google.com/uc?export=view&id='+id];
+   el.onerror=()=>{if(urls.length)el.src=urls.shift();else missing()};
+   el.src=urls.shift();
+  }
+ }
+}
+function srQDecode(q){
+ if(!q||q.kind==='E'||q.invalidKey||typeof q.stem!=='string'||!q.stem.trim()||!Array.isArray(q.options)||q.options.length<2)return null;
+ const opts=q.options.map(o=>typeof o==='string'?{t:o}:{t:String(o?.t||o?.text||''),letter:String(o?.letter||''),r:!!o?.r,src:String(o?.src||'')});
+ if(opts.some(o=>!o.t.trim()))return null;
+ const answers=[].concat(q.answers??q.answer??'').flatMap(a=>String(a).split(/[,;|]/)).map(x=>{
+  const token=x.trim().toUpperCase();
+  if(/^\d+$/.test(token))return Number(token);
+  if(!/^[A-Z]$/.test(token))return 0;
+  return opts.some(o=>o.letter)?opts.findIndex(o=>o.letter.toUpperCase()===token)+1:token.charCodeAt(0)-64;
+ }).sort((a,b)=>a-b);
+ if(!answers.length||new Set(answers).size!==answers.length||answers.some(n=>!n||n>opts.length)||Number(q.requiredCount)>0&&Number(q.requiredCount)!==answers.length)return null;
+ return {answers,opts};
+}
+function srQCard(q,id,chapter,wrong,bookmark){
+ const details=srQDecode(q);
+ if(!details||!id)return null;
+ const {answers,opts}=details,sourceQid=id.slice(2),multi=answers.length>1;
+ const type=sourceQid.startsWith('PX:')?'Robbins 예상':/^RC4[_:-]/i.test(sourceQid)?'Robbins Review':'CBT';
+ const picked=[];
+ const isCorrect=()=>!picked.length?null:picked.length===answers.length&&answers.every(a=>picked.includes(a));
+ function draw(reveal){
+  const selected=picked.length,correct=isCorrect();
+  const result=reveal?'<div class="sr-qresult'+(correct===false?' sr-qmiss':'')+'">'+(correct===true?'정답입니다 · ':correct===false?'오답입니다 · ':'')+'정답 '+answers.map(n=>n+'번'+(opts[n-1].letter?' ('+srQText(opts[n-1].letter)+')':'')).join(', ')+(selected?' <small>내 선택 '+picked.slice().sort((a,b)=>a-b).join(', ')+'번</small>':'')+'</div>':'';
+  const choices=opts.map((o,i)=>{
+   const n=i+1,yes=reveal&&answers.includes(n),on=picked.includes(n);
+   const badges=reveal?[(o.r?'복원 보완':''),o.src,(yes?'정답':on?'내 선택':'')].filter(Boolean).map(x=>'<small>'+srQText(x)+'</small>').join(''):'';
+   return '<button type="button" class="sr-qopt'+(yes?' sr-qanswer':reveal&&on?' sr-qerror':'')+'" aria-pressed="'+on+'" data-srq-choice="'+n+'"'+(reveal?' disabled':'')+'><span>'+srQText(o.letter||n)+'</span><span>'+srQText(o.t)+badges+'</span></button>';
+  }).join('');
+  const descriptor=multi?'R형 · '+answers.length+'개 선택':'한 개 선택';
+  const explanation=[q.imageDescKo||q.image_desc_ko,q.explanation,q.currentNoteKo||q.current_note_ko].filter(Boolean).map(t=>'<p>'+srQRich(t)+'</p>').join('');
+  const back=reveal?'<section class="sr-qex">'+explanation+srQMedia(srQImages(q,true),true,true)+(q.conceptsHtml?'<details><summary>관련 개념</summary><div>'+srQRich(q.conceptsHtml)+'</div></details>':'')+'</section>':'';
+  return '<article class="sr-qcard">'+result+'<div class="sr-qdesc">'+descriptor+(q.isOutOfDate?' · 구판 기준 주의':'')+(q.editionNote?' · '+srQText(q.editionNote):'')+'</div><div class="sr-qstem">'+srQText(q.stem)+'</div>'+srQMedia(srQImages(q,false),false,reveal)+'<div class="sr-qopts">'+choices+'</div>'+(!reveal&&multi?'<div class="sr-qcount" aria-live="polite">'+selected+' / '+answers.length+'개 선택</div>':'')+back+'</article>';
+ }
+ return {
+  id,kind:'q',chapter:String(chapter||'').toLowerCase(),label:type+' · '+sourceQid.replace(/^PX:/,''),sourceQid,wrong:!!wrong,bookmark:!!bookmark,
+  get front(){return draw(false)},get back(){return draw(true)},
+  picked,isCorrect,reset(){picked.length=0;},
+  mount(root,revealed){
+   srQMountPhotos(root);
+   if(revealed)return;
+   const buttons=root.querySelectorAll('button[data-srq-choice]'),status=root.querySelector('.sr-qcount');
+   for(const btn of buttons)btn.addEventListener('click',()=>{
+    const n=Number(btn.getAttribute('data-srq-choice')),idx=picked.indexOf(n);
+    if(idx>=0)picked.splice(idx,1);
+    else if(!multi)picked.splice(0,picked.length,n);
+    else if(picked.length<answers.length)picked.push(n);
+    else {if(status)status.textContent='이미 '+answers.length+'개를 골랐습니다. 선택한 선지를 다시 누르면 해제됩니다.';return;}
+    for(const el of buttons)el.setAttribute('aria-pressed',String(picked.includes(Number(el.getAttribute('data-srq-choice')))));
+    if(status)status.textContent=picked.length+' / '+answers.length+'개 선택';
+   });
+  }
+ };
+}
+/* Cache public board content only. Never copy credentials, notes, overrides, or the editing state. */
+function srQBoardStore(owner,rows){
+ return new Promise(resolve=>{
+  if(typeof indexedDB==='undefined'||!owner||owner!==srOwner())return resolve(null);
+  let db,tx,ended=false,timer;
+  function finish(v){
+   if(ended)return;
+   ended=true;clearTimeout(timer);
+   try{db?.close()}catch(_){}
+   resolve(owner===srOwner()?v:null);
+  }
+  timer=setTimeout(()=>{try{tx?.abort()}catch(_){}finish(null)},3900);
+  try{
+   const request=indexedDB.open('PathologyRecallContentV1',1);
+   request.onupgradeneeded=e=>{
+    if(!rows||owner!==srOwner()){try{e.target.transaction.abort()}catch(_){}return}
+    e.target.result.createObjectStore('questions');
+   };
+   request.onerror=request.onblocked=()=>finish(null);
+   request.onsuccess=e=>{
+    db=e.target.result;
+    if(ended){try{db.close()}catch(_){}return}
+    if(owner!==srOwner())return finish(null);
+    try{
+     tx=db.transaction('questions',rows?'readwrite':'readonly');
+     const store=tx.objectStore('questions');
+     tx.onerror=tx.onabort=()=>finish(null);
+     if(rows){
+      store.put(rows,owner);tx.oncomplete=()=>finish(true);
+     }else{
+      const r=store.get(owner);
+      r.onerror=()=>finish(null);
+      r.onsuccess=()=>finish(Array.isArray(r.result)?r.result:null);
+     }
+    }catch(_){finish(null)}
+   };
+  }catch(_){finish(null)}
+ });
+}
+function srCacheBoard(data){
+ try{
+  if(!Array.isArray(data)||!data.length||data===FALLBACK_QUESTIONS||data[0]===FALLBACK_QUESTIONS[0])return;
+  const owner=srOwner();
+  Promise.resolve().then(()=>{
+   if(owner!==srOwner())return;
+   const rows=[];
+   for(const row of data){
+    if(!row?.id||row.kind!=='Q')continue;
+    const decoded=srQDecode(row);
+    if(!decoded)continue;
+    const {id,chId,isOutOfDate,stem,explanation,conceptsHtml}=row;
+    rows.push({id,chId,isOutOfDate,stem,explanation,conceptsHtml,options:decoded.opts,answers:decoded.answers,qImgs:srQImages(row,false),expImgs:srQImages(row,true)});
+   }
+   if(rows.length&&owner===srOwner())return srQBoardStore(owner,rows);
+  }).catch(()=>{});
+ }catch(_){}
+}
+async function srQuestionCards(packs=SR_STUDY?state.packs:[]){
+ const owner=srOwner();
+ const live=!SR_STUDY&&state.dbStatus==='ok'&&QUESTIONS.length&&QUESTIONS[0]!==FALLBACK_QUESTIONS[0];
+ const [other,cached]=await Promise.all([
+  Promise.resolve().then(()=>srOtherProgress()).catch(()=>null),
+  live?null:srQBoardStore(owner).catch(()=>null),
+  SR_STUDY?null:Promise.resolve().then(()=>StudyBank.hydrate()).catch(()=>null)
+ ]);
+ if(srOwner()!==owner)return [];
+ const reader=(SR_STUDY?progress:other)||{},board=(SR_STUDY?other:state.uData)||{};
+ const bm=v=>new Set(Array.isArray(v)?v:Object.keys(v||{}).filter(k=>v[k]));
+ const readerBm=bm(reader.bookmarks),boardBm=bm(board.bookmarks);
+ const rows=new Map(),omit=new Set();
+ if(!SR_STUDY){
+  for(const q of EXCLUDED||[])omit.add(srQKey(q.id));
+  for(const [id,patch] of Object.entries(board.localOverrides||{}))if(!patch||patch.deleted||patch.kind==='E')omit.add(srQKey(id));
+ }
+ function enter(q,id,chapter){
+  if(!id||rows.has(id)||omit.has(id))return;
+  const boardKey=id.slice(2),link=boardKey.replace(/^PX:/,'');
+  const wrong=board.wrongNotes?.[boardKey]||reader.wrongNotes?.[link];
+  const starred=boardBm.has(boardKey)||readerBm.has(link);
+  const item=srQCard(q,id,chapter,wrong,starred);
+  if(item)rows.set(id,item);
+ }
+ const official=live?QUESTIONS:(cached||[]);
+ for(const q of official)if(q?.id)enter(q,srQKey(q.id),q.chId);
+ for(const p of Array.isArray(packs)?packs:[]){
+  if(!p||p.packId==='starter_guide')continue;
+  const chapter=p.chapterId||String(p.packId||'').split('_')[0];
+  for(const q of Array.isArray(p.questions)?p.questions:[]){
+   if(q?.qid||q?.id)enter(q,srQKey(q.qid||q.id,true),chapter);
+  }
+  if(!official.length)for(const [key,q] of Object.entries(p.boardQuestions||{}))if(q)enter(q,srQKey(Array.isArray(p.boardQuestions)?q.id:key),q.chId||chapter);
+ }
+ if(!SR_STUDY)for(const q of StudyBank.questions())enter(q,srQKey(q.id),q.chId);
+ return [...rows.values()];
+}
+
+// Read-only recall view. The reader's original mask visibility and DOM never change.
+function srMaskChapter(key){
+ const ref=String(key);
+ const slot=/^(?:c|tbl|ddx|cmp|sc):/.test(ref)?ref.split(':')[1]:ref;
+ const matches=/^(?:ch|fig(?:ure)?[-_. ]?|table[-_. ]?|tbl[-_. ]?)(\d{1,2})(?=$|[-_. :])/i.exec(slot);
+ return matches&&Number(matches[1])?'ch'+matches[1].padStart(2,'0'):'';
+}
+function srMaskChapters(marks=progress){
+ const out=new Set();
+ for(const [k,ann] of Object.entries(marks?.textAnnotations||{})){
+  if(Array.isArray(ann)&&ann.some(a=>a?.type==='mask'))out.add(srMaskChapter(k));
+ }
+ for(const [k,boxes] of Object.entries(marks?.customOcclusions||{})){
+  if(Array.isArray(boxes)&&boxes.length)out.add(srMaskChapter(k));
+ }
+ return Array.from(out).filter(Boolean).sort();
+}
+
+async function srMaskCards(packs=state.packs,marks=progress){
+ const chapterOf=p=>String(p.chapterId||String(p.packId||'').split('_')[0]||'ch01').toLowerCase();
+ const escapeHtml=raw=>String(raw||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ // Same transformations as the reader's formatBodyHtml, without any rendered
+ // wrappers except sub and sup. This also works in the standalone CBT site.
+ function srMaskBody(raw){
+  return escapeHtml(String(raw||'')
+   .replace(/<sub>(.*?)<\/sub>/gi,'\u0001SUB\u0002$1\u0001/SUB\u0002')
+   .replace(/<sup>(.*?)<\/sup>/gi,'\u0001SUP\u0002$1\u0001/SUP\u0002')
+   .replace(/\[\[([^\]|]+)\|([a-z]+)\]\]/g,'$1'))
+   .replace(/\u0001SUB\u0002(.*?)\u0001\/SUB\u0002/g,'<sub>$1</sub>')
+   .replace(/\u0001SUP\u0002(.*?)\u0001\/SUP\u0002/g,'<sup>$1</sup>')
+   .replace(/!!([^\n!]+?)!!/g,'<span>$1</span>')
+   .replace(/\{\{([^}]+)\}\}/g,'<span>$1</span>')
+   .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+   .replace(/&lt;&lt;([\s\S]*?)&gt;&gt;/g,'$1');
+ }
+ const list=v=>Array.isArray(v)?v:[];
+ const rows=[],wanted=new Map(),seen=new Set(),blocks=new Map(),pictures=new Map();
+ const keyFor=(type,k,a,i)=>'mask:'+type+':'+(a.id!=null&&String(a.id)!==''?String(a.id):JSON.stringify([k,i]));
+ for(const [type,entries,target] of [['t',marks?.textAnnotations,blocks],['f',marks?.customOcclusions,pictures]]){
+  for(const [k,arr] of Object.entries(entries||{})){
+   const values=[];
+   list(arr).forEach((a,i)=>{
+    if(!a||(type==='t'&&a.type!=='mask'))return;
+    const id=keyFor(type,k,a,i);
+    wanted.set(id,srMaskChapter(k));values.push({id,a});
+   });
+   if(values.length)target.set(k,values);
+  }
+ }
+ // Match the UTF-16 offsets of the original block's textContent, including the
+ // bullet before a summary point. Preserve sub/superscripts in both views.
+ const plain=v=>String(v||'').replace(/\r\n?/g,'\n').replace(/\u0000/g,'\uFFFD');
+ function body(raw,prefix='',literal=false){
+  let text=prefix,style='';
+  const parts=[];
+  if(prefix)parts.push({start:0,end:text.length,style:''});
+  const html=literal?escapeHtml(raw):srMaskBody(raw);
+  for(const part of plain(html).split(/(<\/?(?:strong|sub|sup|span)(?: class="(?:blk-b|exam-red)")?>)/gi)){
+   if(!part)continue;
+   if(part.startsWith('<')){
+    if(/^<(?:sub|sup)>$/i.test(part))style=part.slice(1,-1).toLowerCase();
+    else if(/^<\/(?:sub|sup)>$/i.test(part))style='';
+    continue;
+   }
+   const start=text.length;
+   text+=part.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+   parts.push({start,end:text.length,style});
+  }
+  const span=(l,r)=>parts.map(p=>{
+   const start=Math.max(l,p.start),end=Math.min(r,p.end);
+   if(end<=start)return '';
+   const value=escapeHtml(text.slice(start,end));
+   return p.style?'<'+p.style+'>'+value+'</'+p.style+'>':value;
+  }).join('');
+  return {text,span};
+ }
+ const blank='<span class="sr-mask-gap" role="img" aria-label="가린 부분"></span>';
+ function add(card){
+  if(seen.has(card.id))return;
+  rows.push(card);seen.add(card.id);
+ }
+ function textMasks(pack,key,raw,opts){
+  if(!blocks.has(key))return;
+  const block=body(raw,opts.prefix||'',opts.literal);
+  for(const {id,a} of blocks.get(key)){
+   if(seen.has(id))continue;
+   const {start,end}=a;
+   if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<=start||end>block.text.length)continue;
+   const answer=block.text.slice(start,end).trim().replace(/^•\s*/,'');
+   if(!answer)continue;
+   const useHint=!!opts.hint&&!opts.table&&
+     (block.text.slice(0,start)+block.text.slice(end)).replace(/[\s•,.;:!?-]/g,'').length<4;
+   function display(show){
+    // Remove verbatim repetitions from the prompt and neighboring cells, too.
+    function context(src,l=0,r=src.text.length){
+     if(show)return src.span(l,r);
+     let rendered='',at=l;
+     const re=new RegExp(answer.replace(/[.*+?^$()|[\]\\]/g,'\\$&'),'gi');
+     re.lastIndex=l;
+     let hit;
+     while((hit=re.exec(src.text))&&hit.index+hit[0].length<=r){
+      if(answer.length<3&&/^[A-Za-z0-9]+$/.test(answer)&&
+        (/[a-z0-9]/i.test(src.text[hit.index-1]||'')||/[a-z0-9]/i.test(src.text[re.lastIndex]||'')))continue;
+      rendered+=src.span(at,hit.index)+'<span class="sr-mask-repeat" aria-label="같은 답">…</span>';
+      at=re.lastIndex;
+     }
+     return rendered+src.span(at,r);
+    }
+    const cue=opts.title?'<p class="sr-mask-cue">'+context(body(opts.title))+'</p>':'';
+    const hint=useHint?'<p class="sr-mask-hint">'+context(body(opts.hint))+'</p>':'';
+    const filled=context(block,0,start)+(show?'<mark class="sr-mask-answer">'+block.span(start,end)+'</mark>':blank)+context(block,end);
+    return '<div class="sr-mask-card">'+cue+hint+(opts.table?opts.table(filled,context):'<div class="sr-mask-prose">'+filled+'</div>')+'</div>';
+   }
+   add({id,kind:'mask',chapter:chapterOf(pack),label:opts.label,front:()=>display(false),back:()=>display(true)});
+  }
+ }
+ // A narrow table excerpt keeps the row name and column heading visible on a phone.
+ function tableMasks(pack,table,title,label,blockKey,plainData=false){
+  const head=list(table?.headers),data=list(table?.rows);
+  function row(values,ri){
+   list(values).forEach((raw,ci)=>{
+    const key=blockKey(ri,ci);
+    if(!blocks.has(key))return;
+    const count=Math.max(values.length,head.length);
+    const cols=ci===0?Array.from({length:Math.min(3,count)},(_,i)=>i):[0,ci];
+    const rowIds=ri==='head'?[0,1]:count<=1?[ri-1,ri,ri+1]:[ri];
+    function table(filled,context){
+     function tr(items,idx){
+      if(!Array.isArray(items)||!items.length)return '';
+      const tag=idx==='head'?'th':'td';
+      return '<tr>'+cols.map(j=>{
+       const isTarget=idx===ri&&j===ci;
+       const value=isTarget?filled:context(body(items[j],'',idx==='head'||plainData));
+       return '<'+tag+(isTarget?' class="sr-mask-cell"':'')+'>'+value+'</'+tag+'>';
+      }).join('')+'</tr>';
+     }
+     return '<div class="sr-mask-grid"><table><thead>'+tr(head,'head')+'</thead><tbody>'+
+       rowIds.map(i=>tr(data[i],i)).join('')+'</tbody></table></div>';
+    }
+    textMasks(pack,key,raw,{title,label,table,literal:ri==='head'||plainData});
+   });
+  }
+  row(head,'head');data.forEach(row);
+ }
+ function imageMasks(pack,fid,fig){
+  const masks=pictures.get(fid);
+  if(!masks||!fig)return;
+  for(const {id,a} of masks){
+   if(seen.has(id))continue;
+   const {x,y,w,h}=a;
+   if(![x,y,w,h].every(Number.isFinite)||x<0||y<0||w<=0||h<=0||x>=100||y>=100||x+w>100.001||y+h>100.001)continue;
+   const pos='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+   function display(show){
+    const caption=show?'<figcaption>'+escapeHtml([fig.label,fig.title].filter(Boolean).join(' · '))+'</figcaption>':'';
+    return '<figure class="sr-mask-image"><div class="sr-mask-status" role="status">도판을 불러오는 중입니다.</div>'+
+     '<div class="sr-mask-frame" hidden><img alt="'+(show?'가림막을 연 원본':'가림막이 있는 도판')+'" referrerpolicy="no-referrer">'+
+     '<span aria-hidden="true" class="sr-mask-patch'+(show?' sr-mask-open':'')+'" style="'+pos+'"></span></div>'+caption+'</figure>';
+   }
+   async function mount(root,revealed){
+    const frame=root.querySelector('.sr-mask-frame'),image=frame?.querySelector('img'),status=root.querySelector('.sr-mask-status');
+    if(!frame||!image||!status)return;
+    const fail=()=>{
+     frame.hidden=true;status.hidden=false;status.textContent='도판을 불러오지 못했습니다. 연결 상태를 확인해 주세요.';
+    };
+    image.addEventListener('load',()=>{frame.hidden=false;status.hidden=true});
+    image.addEventListener('error',()=>{
+     // The reader retries a failed Drive image with its thumbnail URL.
+     if(!image.onerror||image.src.includes('thumbnail'))fail();
+    });
+    try{
+     await loadDriveImage(image,fid,fig);
+     if(!image.getAttribute('src'))fail();
+    }catch(_){fail()}
+   }
+   add({id,kind:'mask',chapter:chapterOf(pack),label:fig.htmlTable?'표 원본 가림막':'도판 가림막',front:()=>display(false),back:()=>display(true),mount});
+  }
+ }
+ const compareKeys=new Set([...blocks.keys()].filter(k=>k.startsWith('cmp:')).map(k=>k.split(':')[1]));
+ for(const pack of list(packs)){
+  if(seen.size===wanted.size)break;
+  if(!pack?.packId||pack.packId==='starter_guide')continue;
+  const pid=pack.packId;
+  for(const c of list(pack.cards)){
+   if(!c)continue;
+   const k='c:'+c.cardId+':';
+   const addText=(suffix,raw,label)=>textMasks(pack,k+suffix,raw,{label,title:c.title||c.section,hint:c.section!==c.title?c.section:pack.partTitle});
+   addText('trans',c.translationKo,'국문 직역 가림막');
+   addText('intro',c.intro,'본문 가림막');
+   addText('exam',c.examSummary,'시험 포인트 가림막');
+   list(c.explanationParagraphs).forEach((p,i)=>addText('p:'+i,p,'본문 가림막'));
+   list(c.summaryBullets).forEach((p,i)=>addText('b:'+i,p,'절 마무리 가림막'));
+  }
+  for(const [fid,fig] of Object.entries(pack.figures||{})){
+   imageMasks(pack,fid,fig);
+   if(fig?.htmlTable)tableMasks(pack,fig.htmlTable,fig.title||fig.label,'표 가림막',(r,c)=>['tbl',pid,fid,r,c].join(':'));
+  }
+  list(pack.ddxSets).forEach((d,i)=>{
+   if(d)tableMasks(pack,d,d.title,'비교표 가림막',(r,c)=>['ddx',pid,d.id||i,r,c].join(':'));
+  });
+  const cmp='cmp:'+encodeURIComponent(pid)+':';
+  const fields=['entity','category','clinical','morphology','ihcMolecular'];
+  const labels=['항목','분류','핵심 내용','구조 · 특징','세부 기전'];
+  for(const s of list(pack.summaryCards)){
+   if(!s)continue;
+   const k='sc:'+pid+':'+s.id+':';
+   const summary=(field,raw)=>textMasks(pack,k+field,raw,{title:s.entity,hint:s.category||pack.partTitle,label:'핵심 요약 가림막',prefix:'• '});
+   if(list(s.points).length)list(s.points).forEach((raw,i)=>summary('pt'+i,raw));
+   else [s.clinical,s.morphology,s.ihcMolecular].forEach((raw,i)=>{if(raw)summary('c'+(i+1),raw)});
+   if(!compareKeys.has(encodeURIComponent(pid)))continue;
+   const entity='entity:'+encodeURIComponent(s.id??s.entity);
+   const contents=fields.map((key,i)=>i<2?s[key]||'':body(s[key]||list(s.points)[i-2]).text);
+   const table={headers:[labels[0],contents[0]],rows:labels.slice(1).map((h,i)=>[h,contents[i+1]])};
+   tableMasks(pack,table,'','항목 비교 가림막',(r,c)=>cmp+(c?entity:'label')+':'+fields[r==='head'?0:r+1],true);
+  }
+ }
+ const unresolved=[...wanted].filter(([id])=>!seen.has(id));
+ Object.defineProperties(rows,{
+  total:{value:wanted.size},
+  missing:{value:unresolved.length},
+  missingChapters:{value:[...new Set(unresolved.map(([,chapter])=>chapter).filter(Boolean))].sort()}
+ });
+ return rows;
+}
+
+
+/* Only individually inspected question/plate pairs are admitted by default.
+   Signatures tie a reviewed label to a specific Drive file, without copying images.
+   Changing a question's image never transfers the old approval to the new file. */
+const srHeReviewed={
+ "Q1576":"4700d8152fe6891abc64f129","Q1577":"4700d8152fe6891abc64f129","Q0601":"a7d7c254e2e3d47087520bb2",
+ "Q0606":"26ae6ba53bb79d0db57c97fb","Q1430":"ae4b9dc185a4e4002b061c9b","Q1476":"cb33fa1751f3df67521b6a7f",
+ "Q1479":"62f7d458835a827c776cdc95","Q1498":"20e9f3485891dc77b303e24a","Q1500":"5aa59ecf1144cabba61cde65",
+ "Q1505":"97f55c31520b1b436f697d91","Q1648":"707017df15ac9405d3deb344","Q1672":"701fd71b4fabea92f204013f",
+ "Q1673":"701fd71b4fabea92f204013f","Q0661":"b5d66d6533eadfdd945cae30","Q0687":"7271057bc2ef254bd3c6d565",
+ "Q0688":"25c71a99b724d3be388fb417","Q0689":"af9d00cd49717b59e8a6d20b","Q0711":"eef94bcda16d6a913827b5a0",
+ "Q0712":"80e80e7d9da836fcbe854194","Q1253":"57846307e1b27b5774edf366","Q1254":"57846307e1b27b5774edf366",
+ "Q1319":"5c7c55a16d995b43c3799c5e","Q0772":"3d1de2c105c1b71ad722c4b8","Q0773":"cfbc7845cffd62744ac5d341",
+ "Q0774":"bf94bb6dd01e7eca2948891c","Q0789":"8f9722ffb7d97b62ca158da4","Q0816":"43736253e6622213277b835e",
+ "Q0817":"43736253e6622213277b835e","Q0836":"a56447116794aa99977d59af","Q0866":"f25b5ee3563a243207e28a4e",
+ "Q1987":"35f0d6b093e27f33b38a3f4b","RC4_CH07_Q04":"3f52f9c03dae3f4e8c79d5cb"
+};
+const srHeSuppressed=new Set(["1b561ad53ce8cb57560bec4f","5439a1db4a2912da7965fc5a","3e37108e6462a79208c1ffc9","f2607c01f688ef89f454cd9e","81f9d965949c15631727fcbb","39a768db5c5de8ea5bc0025a","bdb4aeb3fc7ef88fe276ff3e","67ae64070f9d94d18b08b44d","b93492276cb0340fcd06bd20"]);
+function srHeHash(id){return (SR_STUDY?sha256HexSync(id):sha256(id)).slice(0,24)}
+function srHeChoices(){
+ const v=srStoreGet('he',{});
+ return v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+}
+function srHeState(item,choices){
+ if(choices[item.key]===-1)return 'off';
+ if(choices[item.key]===1||item.reviewed)return 'on';
+ return 'check';
+}
+function srHeHint(v){
+ return /(?:^|[^a-z])(?:h\s*(?:&(?:amp;)?|[+])\s*e(?![a-z])|h[ae]+matoxylin\s*(?:&|and|-)\s*eosin|헤마톡실린\s*[-· ]\s*에오신)/i.test(v);
+}
+function srHeIncompatible(v){
+ return /(?:육안|면역(?:조직|형광|염색|조직화학|화학)|형광염색|특수\s*염색|은염색|은 염색|항산균|탄력섬유\s*염색|전자\s*현미경|임상\s*사진|방사선|모식도|도식도|도해|흐름도|도표|영상\s*소견|세포진|도말|전기영동|조영증강|골수도말|염색체\s*핵형|이미지\s*없음|조직\s*외관|면역\s*표현형|요약표|(?:^|[^a-z])(?:gross|macroscopic|diagram|schematic|cartoon|algorithm|cytology|smear|radiograph|immuno\w*|electron\s*microscop\w*|screenshot|ct|mri|x-ray|pet|ihc|if|em|sem|fish|pcr|afb|ziehl|gms|pas|pasm|oil\s*red|ig[gam]|reticulin|masson|trichrome|congo\s*red|giemsa|pap|silver\s*stain|cytokeratin|cd\s*\d+[a-z]?|p16|ki[- ]?67)(?![a-z0-9]))/i.test(v);
+}
+async function srHeSource(packs=SR_STUDY?state.packs:[]){
+ const owner=srOwner(),map=new Map(),invalid=new Set();
+ const live=!SR_STUDY&&state.dbStatus==='ok'&&QUESTIONS.length&&QUESTIONS[0]!==FALLBACK_QUESTIONS[0];
+ const board=live?QUESTIONS:await srQBoardStore(owner).catch(()=>null)||[];
+ if(srOwner()!==owner)return [];
+ const omit=new Set();
+ if(!SR_STUDY){
+  for(const v of EXCLUDED||[])if(v?.id)omit.add(v.id);
+  for(const [id,v] of Object.entries(state.uData?.localOverrides||{}))if(!v||v.deleted||v.kind==='E')omit.add(id);
+ }
+ function add(raw){
+  const id=raw.im.id;
+  if(!/^[A-Za-z0-9_-]{12,220}$/.test(id))return;
+  if(srHeIncompatible(raw.info)){invalid.add(id);return}
+  const hash=srHeHash(id);
+  if(srHeSuppressed.has(hash))return;
+  const reviewed=!!raw.q&&Object.hasOwnProperty.call(srHeReviewed,raw.tag)&&srHeReviewed[raw.tag]===hash;
+  const item={...raw,key:'he:'+hash,reviewed};
+  item.rank=reviewed?3:srHeHint(item.info)?2:srHeHint(item.q?.stem||item.caption||'')?1:0;
+  if(!map.has(id)||map.get(id).rank<item.rank)map.set(id,item);
+ }
+ function enter(q,chapter,fallback=''){
+  if(!q||q.isOutOfDate===true||/^(1|true|yes)$/i.test(String(q.isOutOfDate||'')))return;
+  const tag=String(q.qid||q.id||fallback).trim().toUpperCase();
+  if(!tag||omit.has(tag))return;
+  const photos=srQImages(q,false);
+  if(!photos.length)return;
+  const decoded=srQDecode(q);if(!decoded)return;
+  photos.forEach((im,i)=>{
+   const orig=(Array.isArray(q.qImgs)?q.qImgs:[]).find(v=>v?.id===im.id);
+   const imageDesc=photos.length===1?(q.imageDescKo||q.image_desc_ko||''):'';
+   const info=[im.label,orig?.stain,orig?.type,orig?.caption,imageDesc].filter(Boolean).join(' ');
+   add({tag,im,q,decoded,chapter:String(chapter||'').toLowerCase(),info,
+    name:tag+' · 도판 '+(i+1),title:im.label||imageDesc||'문항 제시 도판'});
+  });
+ }
+ for(const q of board)enter(q,q?.chId);
+ for(const p of Array.isArray(packs)?packs:[]){
+  if(!p||p.packId==='starter_guide')continue;
+  const ch=String(p.chapterId||String(p.packId||'').split('_')[0]).toLowerCase();
+  for(const q of Array.isArray(p.questions)?p.questions:[])enter(q,ch);
+  if(!board.length)for(const [k,q] of Object.entries(p.boardQuestions||{}))enter(q,q?.chId||ch,k);
+  for(const [k,f] of Object.entries(p.figures||{})){
+   if(!f?.id||f.htmlTable||f.isTable||/^\s*(?:table|표)\s*\d/i.test(String(f.label||k)))continue;
+   const caption=String(f.captionKo||f.caption||'').trim(),title=String(f.title||'').trim();
+   if(!caption&&!title)continue;
+   add({tag:k,chapter:ch,name:String(f.label||k),title:title||String(f.label||k),caption,im:{id:String(f.id),label:''},
+    info:[f.label,f.stain,f.type,title,caption].filter(Boolean).join(' ')});
+  }
+ }
+ if(!SR_STUDY)for(const q of StudyBank.questions())enter(q,q?.chId);
+ return Array.from(map.values()).filter(item=>!invalid.has(item.im.id)).sort((a,b)=>b.rank-a.rank||a.name.localeCompare(b.name));
+}
+function srHeCard(item){
+ const {key,im,q,chapter,decoded,title,caption,name}=item;
+ const photo=srQMedia([{id:im.id,label:''}],false,false).replace(/문항 도판 1/g,'H&amp;E 도판');
+ const note='<p class="sr-he-prompt">조직의 특징을 관찰하고 가능한 진단을 떠올려 보세요.</p>';
+ function answer(){
+  const source='<div class="sr-he-src">'+srEscape(name)+' · '+(item.reviewed?'표기와 사진 확인':'직접 확인')+'</div>';
+  if(!q)return source+'<h3>'+srEscape(title)+'</h3><p>'+srQRich(caption)+'</p>';
+  const response=decoded.answers.map(n=>srEscape(decoded.opts[n-1].t)).join(' · ');
+  const explanation=[q.imageDescKo||q.image_desc_ko,q.explanation,q.currentNoteKo||q.current_note_ko].filter(Boolean).map(x=>'<p>'+srQRich(x)+'</p>').join('');
+  return source+'<p>'+srEscape(q.stem)+'</p><div class="sr-he-answer"><b>문항 정답</b> '+response+'</div>'+explanation;
+ }
+ return {id:key,kind:'he',chapter,label:'H&E',
+  get front(){return '<section class="sr-he-case">'+note+photo+'</section>'},
+  get back(){return '<section class="sr-he-case">'+photo+answer()+'</section>'},
+  mount(root){srQMountPhotos(root)}
+ };
+}
+async function srHeCards(packs=SR_STUDY?state.packs:[]){
+ const items=await srHeSource(packs),choices=srHeChoices();
+ return items.filter(item=>srHeState(item,choices)==='on').map(srHeCard);
+}
+
+
+async function srHeManager(host,refresh,packs=SR_STUDY?state.packs:[]){
+ const owner=srOwner();
+ host.innerHTML='<section class="sr-he-manage"><div class="sr-he-nav"><h3>H&amp;E 도판 관리</h3><button type="button" data-he="back">완료</button></div>'+
+  '<p>염색 표기와 사진을 확인한 도판만 기본으로 출제합니다. 확인 대기 목록에는 다른 종류의 자료도 있습니다. 선택 내역은 이 브라우저에 자동 저장됩니다.</p>'+
+  '<div data-he="tabs" class="sr-he-tabs"></div><div data-he="stage" aria-busy="true">도판 목록을 확인하고 있습니다.</div><div data-he="msg" role="status"></div></section>';
+ const panel=host.querySelector('.sr-he-manage');
+ const el=id=>panel.querySelector('[data-he="'+id+'"]');
+ el('back').onclick=()=>refresh();
+ if(host.closest?.('#srDialog')?.querySelector('[data-sr="heback"]'))el('back').parentElement.hidden=true;
+ const items=await srHeSource(packs);
+ const valid=()=>host.contains(panel)&&owner===srOwner();
+ if(!valid())return;
+ const tabs=el('tabs'),stage=el('stage'),msg=el('msg');
+ const titles={on:'출제 중',check:'확인 대기',off:'제외'};
+ const choices=srHeChoices();
+ let key=['on','check','off'].find(k=>items.some(x=>srHeState(x,choices)===k))||'on',index=0;
+ stage.setAttribute('aria-busy','false');
+ const sources=()=>items.filter(x=>srHeState(x,choices)===key);
+ function fill(){
+  if(!valid())return;
+  tabs.innerHTML=Object.entries(titles).map(([v,name])=>'<button type="button" aria-pressed="'+(v===key)+'" data-cat="'+v+'">'+name+' '+items.filter(x=>srHeState(x,choices)===v).length+'</button>').join('');
+  for(const b of tabs.querySelectorAll('button'))b.onclick=()=>{index=0;key=b.dataset.cat;msg.textContent='';fill()};
+  const list=sources();
+  if(!list.length){
+   stage.innerHTML='<p class="sr-he-empty">'+(!items.length?'아직 연결된 도판이 없습니다. CBT 문제은행을 열어 문항을 불러오거나 학습할 단원을 열어 주세요.':key==='on'?'출제 중인 도판이 없습니다. 확인 대기에서 H&amp;E 사진을 추가할 수 있습니다.':key==='check'?'확인할 도판이 없습니다.':'제외한 도판이 없습니다.')+'</p>';
+   return;
+  }
+  index=Math.max(0,Math.min(index,list.length-1));
+  stage.innerHTML='<div class="sr-he-pager"><button type="button" data-he="prev" aria-label="이전 도판">‹</button>'+
+   '<select data-he="choose" aria-label="도판 선택">'+list.map((v,i)=>'<option value="'+i+'">'+(i+1)+' / '+list.length+' · '+srEscape(v.name+' · '+v.title.slice(0,72))+'</option>').join('')+'</select>'+
+   '<button type="button" data-he="next" aria-label="다음 도판">›</button></div><div data-he="plate"></div>';
+  const choose=el('choose');
+  choose.value=String(index);
+  function select(n){index=n;msg.textContent='';choose.value=String(index);view()}
+  el('prev').onclick=()=>select(index-1);
+  el('next').onclick=()=>select(index+1);
+  choose.onchange=()=>select(Number(choose.value));
+  function view(){
+   const v=list[index],plate=el('plate');
+   if(!v||!valid())return;
+   el('prev').disabled=index<1;el('next').disabled=index>=list.length-1;
+   const approved=key==='on';
+   const why=v.reviewed?'염색 표기 및 사진 확인':approved?'직접 확인':key==='off'?'직접 제외':v.rank>0?'H&E 언급 · 사진 확인 필요':'사진 확인 필요';
+   const confirmHtml=approved?'':'<label class="sr-he-check"><input type="checkbox" data-he="confirm" disabled> 사진 전체가 H&amp;E 조직 사진임을 확인했습니다.</label>';
+   const add=approved?'':'<button type="button" data-he="add" disabled>출제에 추가</button>';
+   const remove=key==='off'?'':'<button type="button" data-he="remove">출제 제외</button>';
+   plate.innerHTML='<div class="sr-he-reason">'+srEscape(why)+'</div>'+srQMedia([v.im],false,false).replace(/문항 도판 1/g,'도판')+
+     '<strong>'+srEscape(v.title)+'</strong>'+confirmHtml+'<div class="sr-he-actions">'+remove+add+'</div>';
+   const image=plate.querySelector('img'),confirmBox=el('confirm'),addBtn=el('add');
+   if(addBtn){
+    image.addEventListener('load',()=>{if(image.naturalWidth>0)confirmBox.disabled=false});
+    confirmBox.onchange=()=>{addBtn.disabled=!confirmBox.checked||confirmBox.disabled};
+    addBtn.onclick=()=>{if(image.naturalWidth&&confirmBox.checked&&!confirmBox.disabled)change(v,1)};
+   }
+   if(el('remove'))el('remove').onclick=()=>change(v,-1);
+   srQMountPhotos(plate);
+  }
+  view();
+ }
+ function change(v,n){
+  if(!valid())return;
+  Object.assign(choices,srHeChoices());choices[v.key]=n;
+  const saved=srStoreSet('he',choices);
+  fill();
+  msg.textContent=(n===1?'출제 목록에 추가했습니다.':'출제에서 제외했습니다.')+(saved?'':' 저장 공간이 부족해 이 창에서만 유지됩니다.');
+ }
+ fill();
+}
+
+
+/* One review workspace per app. The question player and reader DOM stay mounted beneath it. */
+const srWorkspace=(()=>{
+ let host=null, pane=null, foot=null, title=null, hint=null, outside=null;
+ let actionId=0, openAs='', scene='', all=[], packs=[], hiddenMasks=0, absent=[], unavailable=0, loadFailed=false, heFetched=false;
+ let selection={kind:'mix',chapter:'',include:false}, limit=10, session=null, aborter=null, warn='';
+ const studioIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="21" height="21" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8.5 8.5 0 0 0-15-2L3 9m0-5v5h5m-4 7a8.5 8.5 0 0 0 15 2l2-3m0 5v-5h-5M12 8v4l2 1"/></svg>';
+ const b=(cmd,label,cl='',attrs='')=>'<button type="button" data-sr="'+cmd+'" class="sr-btn '+cl+'" '+attrs+'>'+label+'</button>';
+ const chip=(cmd,label,on)=>b(cmd,label,'sr-chip','aria-pressed="'+!!on+'"');
+ const alive=setup=>host?.open&&openAs===srOwner()&&actionId===setup;
+ const value=html=>typeof html==='function'?html():html;
+ function write(top,sub,html,controls,focus=true){
+  title.textContent=top;
+  hint.textContent=sub||'';
+  hint.hidden=!sub;
+  pane.innerHTML=html;foot.innerHTML=controls;
+  foot.hidden=!controls;pane.scrollTop=0;
+  if(focus)title.focus({preventScroll:true});
+ }
+ function notice(t){
+  const bar=host.querySelector('#srNotice');bar.textContent=t;bar.hidden=!t;
+ }
+ function release(){
+  actionId++;aborter?.abort();aborter=null;
+  session=null;all=[];packs=[];scene='';openAs='';heFetched=false;
+  if(pane){pane.innerHTML='';foot.innerHTML=''}
+  if(outside?.isConnected)outside.focus({preventScroll:true});
+  outside=null;
+ }
+ function close(){
+  if(!host?.open)return;
+  host.close();release();
+ }
+ function keys(e){
+  if(!host?.open)return;
+  if(e.key==='Escape'){e.preventDefault();close();return;}
+  if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(scene!=='card'||!session||session.reveal||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(/^[1-8]$/.test(e.key)){
+   const choice=pane.querySelector('[data-srq-choice="'+e.key+'"]');
+   if(choice){e.preventDefault();choice.click();}
+  }else if((e.key==='Enter'||e.key===' ')&&e.target.tagName!=='BUTTON'){
+   e.preventDefault();act('reveal');
+  }
+ }
+ function init(){
+  host=document.createElement('dialog');host.id='srDialog';host.setAttribute('aria-labelledby','srTitle');
+  host.innerHTML='<div class="sr-head"><span class="sr-symbol">'+studioIcon+'</span><div><h2 tabindex="-1" id="srTitle"></h2><span id="srHint"></span></div>'+
+   b('close','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>','sr-x','aria-label="닫기"')+
+   '</div><div id="srNotice" role="status" hidden></div><div class="sr-body"></div><div class="sr-foot"></div>';
+  document.body.appendChild(host);
+  pane=host.querySelector('.sr-body');foot=host.querySelector('.sr-foot');title=host.querySelector('#srTitle');hint=host.querySelector('#srHint');
+  host.addEventListener('click',ev=>{
+   const el=ev.target.closest?.('[data-sr]');
+   if(el&&host.contains(el))act(el.dataset.sr);
+  });
+  host.addEventListener('change',ev=>{
+   if(scene!=='setup')return;
+   const field=ev.target.id;
+   if(field==='srChapter')selection.chapter=ev.target.value;
+   else if(field==='srIncl')selection.include=ev.target.checked;
+   else return;
+   setup(false,'#'+field);
+  });
+  host.addEventListener('cancel',ev=>{ev.preventDefault();close()});
+  host.addEventListener('close',()=>{if(!host.open&&openAs)release()});
+  host.addEventListener('keydown',ev=>{ev.stopPropagation();keys(ev)});
+ }
+ function open(from){
+  if(host?.open)return;
+  if(!host)init();
+  outside=from;openAs=srOwner();warn='';loadFailed=false;
+  selection={kind:'mix',chapter:'',include:false};limit=10;
+  host.showModal();
+  reload(false);
+ }
+ function wait(message){
+  scene='busy';host.dataset.scene=scene;
+  write('간격 복습','','<div class="sr-empty" role="status"><strong>'+message+'</strong></div>','');
+ }
+ function failure(){
+  if(openAs!==srOwner()){close();return;}
+  scene='error';host.dataset.scene=scene;
+  write('간격 복습','','<div class="sr-empty"><strong>자료를 불러오지 못했습니다.</strong>인터넷 연결을 확인하거나 저장된 단원을 다시 열어 주세요.</div>',b('refresh','다시 불러오기','sr-primary'));
+ }
+ async function reload(extra=false){
+  const ticket=++actionId;
+  aborter?.abort();aborter=new AbortController();const signal=aborter.signal;
+  wait(extra?'선택한 자료를 불러오는 중입니다.':'복습 자료를 확인하고 있습니다.');
+  notice('');session=null;heFetched=false;
+  try{
+   if(extra){
+    const list=absent.slice(),total=list.length;
+    let completed=0,failed=0;
+    async function take(){
+     while(list.length&&alive(ticket)){
+      const ch=list.shift();
+      try{
+       const ctrl=new AbortController(),stop=()=>ctrl.abort();
+       signal.addEventListener('abort',stop,{once:true});
+       const timeout=setTimeout(stop,22500);
+       try{if(!await srLoadExtra(ch,ctrl.signal))failed++;}
+       finally{clearTimeout(timeout);signal.removeEventListener('abort',stop);}
+      }catch(_){failed++;}
+      if(alive(ticket))pane.querySelector('strong').textContent='단원 불러오는 중 · '+(++completed)+' / '+total;
+     }
+    }
+    await Promise.all([take(),take()]);
+    if(!alive(ticket))return;
+    warn=failed?failed+'개 단원을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.':'';
+   }
+   const marks=SR_STUDY?progress:srOtherProgress();
+   const loaded=await srLoadPacks();
+   if(!alive(ticket))return;
+   packs=loaded;
+   const result=await Promise.allSettled([srQuestionCards(packs),srMaskCards(packs,marks)]);
+   if(!alive(ticket))return;
+   const [q,m]=result.map(r=>r.status==='fulfilled'?r.value:[]);
+   loadFailed=result.some(r=>r.status==='rejected');
+   all=[...q,...m];hiddenMasks=m.missing||0;
+   const ids=new Set(q.map(c=>c.id)),records=srSchedule();
+   absent=Array.from(new Set([...srAbsent(packs,marks,records),...(m.missingChapters||[])])).filter(c=>/^ch\d{2}$/.test(c));
+   const want=new Set(Object.keys(records).filter(k=>k.startsWith('q:')&&(records[k]?.p||records[k]?.w)));
+   for(const id of Object.keys(marks.wrongNotes||{}))want.add(srQKey(id,true));
+   const other=SR_STUDY?srOtherProgress():state.uData;
+   for(const id of Object.keys(other?.wrongNotes||{}))want.add(srQKey(id));
+   unavailable=Array.from(want).filter(id=>id&&!ids.has(id)).length;
+   if(selection.kind==='he')await blind();
+   else setup();
+  }catch(_){if(alive(ticket))failure();}
+ }
+ async function blind(){
+  selection.kind='he';selection.chapter='';
+  if(heFetched){setup();return;}
+  const ticket=++actionId;
+  wait('H&E 도판을 확인하고 있습니다.');
+  try{
+   const photos=await srHeCards(packs);
+   if(!alive(ticket))return;
+   all=all.filter(c=>c.kind!=='he').concat(photos);heFetched=true;
+   setup();
+  }catch(_){if(alive(ticket))failure();}
+ }
+ async function manager(){
+  const ticket=++actionId;
+  scene='manager';host.dataset.scene=scene;notice('');
+  write('H&E 도판 관리','', '<div class="sr-manage"></div>',b('heback','블라인드 설정으로'));
+  try{
+   await srHeManager(pane.firstElementChild,()=>{if(alive(ticket)){heFetched=false;blind();}},packs);
+  }catch(_){if(alive(ticket))notice('도판 목록을 불러오지 못했습니다. 다시 시도해 주세요.');}
+ }
+ function getList(){
+  const records=srSchedule();
+  const pool=srScoped(all,selection,records);
+  const due=selection.kind==='he'?pool:pool.filter(c=>srDue(c,records));
+  return {pool,due,records};
+ }
+ function setup(focus=true,selector=''){
+  if(!host.open||openAs!==srOwner()){close();return;}
+  session=null;scene='setup';host.dataset.scene=scene;
+  const pos=pane.scrollTop;
+  const he=selection.kind==='he',records=srSchedule(),filter={...selection,kind:he?'he':'mix',chapter:''};
+  const list=srScoped(all,filter,records);
+  const names=Array.from(new Set(list.map(c=>c.chapter).filter(Boolean))).sort();
+  if(!names.includes(selection.chapter))selection.chapter='';
+  const {pool,due}=getList(),k=selection.kind;
+  const q=due.filter(c=>c.kind==='q').length, m=due.filter(c=>c.kind==='mask').length;
+  const next=pool.reduce((n,c)=>{const d=records[c.id]?.d;return d>Date.now()?Math.min(d,n):n},Infinity);
+  const cta=he?'블라인드 시작':'복습 시작';
+  const tabs='<nav class="sr-tabs" aria-label="복습 방식">'+chip('regular','문제 · 가림막',!he)+chip('blind','H&amp;E 블라인드',he)+'</nav>';
+  const headline=he?'H&E 도판을 보고 진단을 떠올려 보세요.':'문제와 가림막을 한 번에 복습하세요.';
+  const desc=he?'사진을 먼저 보고 정답과 해설을 확인합니다. 미확인 사진은 직접 확인해 추가할 수 있습니다.':'오답과 직접 추가한 문제, 본문·표·도판 가림막이 포함됩니다. 기억한 항목은 1일, 3일, 7일, 14일, 30일 간격으로 다시 나옵니다.';
+  const summary=due.length?(he?'출제 가능 <strong>'+due.length+'장</strong>':'<strong>'+due.length+'개</strong> 복습 가능'+(k==='mix'?' <span>문제 '+q+' · 가림막 '+m+'</span>':'')):
+   pool.length?'예정된 복습을 마쳤습니다.':'';
+  const first=he?b('manage','도판 확인 및 관리','sr-manage-btn'):'<div class="sr-set"><h4>복습 대상</h4><div class="sr-switch">'+chip('kind-mix','함께',k==='mix')+chip('kind-q','문제',k==='q')+chip('kind-mask','가림막',k==='mask')+'</div></div>';
+  const filters='<div class="sr-set"><label for="srChapter">단원</label><select id="srChapter"><option value="">전체 단원</option>'+
+    names.map(c=>'<option value="'+srEscape(c)+'" '+(selection.chapter===c?'selected':'')+'>'+srEscape(srGetName(c))+'</option>').join('')+'</select></div>'+
+   '<div class="sr-set"><h4>복습 분량</h4><div class="sr-switch">'+[10,20,0].map(n=>chip('limit-'+n,n?n+'개':'전체',limit===n)).join('')+'</div></div>'+
+   (he||k==='mask'?'':'<label class="sr-option"><input id="srIncl" type="checkbox" '+(selection.include?'checked':'')+'>관심문항도 포함</label>');
+  const empty=he?'확인된 H&E 사진이 없습니다. 도판 관리에서 사진을 확인해 주세요.':k==='mask'?'학습사이트에서 본문이나 표, 도판에 가림막을 만들어 보세요.':'복습할 자료가 없습니다. 문제에서 ‘＋ 복습’을 누르거나 학습사이트에서 가림막을 만들어 보세요.';
+  let info='';
+  if(!he&&(hiddenMasks||unavailable||absent.length)){
+   const missing=[unavailable?'문제 '+unavailable+'개':'',hiddenMasks?'가림막 '+hiddenMasks+'개':''].filter(Boolean).join(' · ');
+   info='<div class="sr-unavailable">'+(missing?srEscape(missing)+'의 원자료를 찾지 못했습니다. ':'')+(absent.length?b('extra','관련 단원 '+absent.length+'개 불러오기','sr-link'):'같은 브라우저와 계정으로 '+(SR_STUDY?'CBT 문제은행':'병리 학습사이트')+'을 열고 자료를 동기화해 주세요.')+'</div>';
+  }
+  const availability='<div class="sr-stat">'+(summary||empty)+(!he&&isFinite(next)?'<small>다음 복습 · '+srDayLabel(next)+'</small>':'')+'</div>';
+  const body=tabs+'<h3>'+srEscape(headline)+'</h3><p class="sr-desc">'+srEscape(desc)+'</p>'+first+filters+availability+info+
+   '<div class="sr-meta"><span>'+(he?'도판 선택':'복습 일정')+'은 이 브라우저에 계정별로 저장됩니다.</span>'+b('refresh','새로고침','sr-link')+'</div>';
+  const row=(!he&&due.length<pool.length?b('free','일정 변경 없이 연습','sr-minor'):'')+b('go',cta+(due.length?' · '+Math.min(limit||due.length,due.length)+(he?'장':'개'):'')+' →','sr-primary',due.length?'':'disabled');
+  write('간격 복습','',body,row,focus);
+  notice(warn||(loadFailed?'일부 자료를 읽을 수 없어 확인된 항목만 표시합니다.':!SR_STUDY&&state.dbStatus==='loading'?'문제은행의 로딩이 끝나면 새로고침을 눌러 주세요.':''));
+  if(!focus){pane.scrollTop=pos;if(selector)pane.querySelector(selector)?.focus({preventScroll:true});}
+ }
+ function begin(practice){
+  const {pool,records}=getList();
+  const free=practice||selection.kind==='he';
+  const queue=srQueue(pool,records,limit||Infinity,free);
+  if(!queue.length){setup();return;}
+  session={queue,free,index:0,reveal:false,skip:0,again:0,correct:0};
+  scene='card';host.dataset.scene=scene;notice('');
+  render();
+ }
+ function render(){
+  const a=session,item=a.queue[a.index],he=item.kind==='he',r=a.reveal;
+  if(!r)item.reset?.();
+  const before=srSchedule()[item.id];
+  if(!r)a.stamp=before?.t;
+  const label=he?'H&E 블라인드':item.label;
+  const num=(a.index+1)+' / '+a.queue.length;
+  const heading=he?'H&E 블라인드':item.kind==='q'?'문제 복습':'가림막 복습';
+  const detail='<div class="sr-label"><span>'+srEscape(he&&!r?'H&E':srGetName(item.chapter))+'</span>'+(!he?'<small>'+srEscape(label)+'</small>':'')+'</div>';
+  const bar='<div class="sr-progress"><span style="width:'+100*(a.index+1)/a.queue.length+'%"></span></div>';
+  const format=r?item.back:item.front;
+  const html=bar+detail+'<article class="sr-content">'+value(format)+'</article>';
+  let row=b('home','목록','sr-quiet');
+  if(!r)row+=b('skip','건너뛰기','sr-minor')+b('reveal',he?'정답 · 해설 보기':item.kind==='mask'?'가림막 열기':'정답 확인','sr-primary');
+  else if(a.free)row+=b('next',a.index+1===a.queue.length?'마치기':'다음 →','sr-primary');
+  else{
+   const wrong=item.isCorrect?.()===false;
+   const days=srSteps[Math.min(srSteps.length-1,Math.max(0,before?.n||0))]||1;
+   row+=b('again','다시 <span>10분 뒤</span>','sr-minor')+
+    (wrong?b('tomorrow','내일 다시','sr-primary'):b('good','기억남 <span>'+days+'일 뒤</span>','sr-primary'));
+  }
+  write(heading,num+(a.free&&!he?' · 연습':''),html,row);
+  const target=pane.querySelector('.sr-content');
+  Promise.resolve(item.mount?.(target,r)).catch(()=>{if(target.isConnected)notice('일부 도판을 불러오지 못했습니다.')});
+ }
+ function finish(){
+  const a=session,n=a.queue.length-a.skip;
+  scene='done';host.dataset.scene=scene;
+  const results=[];
+  if(!a.free)results.push('다시 보기 '+a.again+'개','기억남 '+(n-a.again)+'개');
+  if(a.skip)results.push('건너뜀 '+a.skip+'개');
+  const msg=a.free?'복습 일정을 변경하지 않았습니다.':a.skip?'건너뛴 항목은 일정을 변경하지 않았습니다.':'응답에 따라 다음 복습일을 정했습니다.';
+  write('복습 결과','','<div class="sr-empty"><strong>'+n+'개를 확인했습니다.</strong><p>'+results.join(' · ')+'</p><p>'+msg+'</p></div>',b('close','닫기','sr-minor')+b('home','복습 설정으로','sr-primary'));
+  session=null;
+ }
+ function move(cmd){
+  const a=session,item=a.queue[a.index];
+  if(cmd==='skip'){a.skip++;}
+  else if(!a.free){
+   const store=srSchedule(),prev=store[item.id];
+   if(prev?.t!==a.stamp){
+    notice('다른 창에서 이 항목을 변경했습니다. 최신 일정을 유지했습니다.');
+    a.skip++;
+   }else{
+    store[item.id]=srNext(prev,cmd);
+    if(!srStoreSet('schedule',store))notice('저장 공간이 부족합니다. 이번 복습 일정은 이 창에서만 유지됩니다.');
+    if(cmd!=='good')a.again++;
+   }
+  }
+  a.index++;a.reveal=false;
+  if(a.index===a.queue.length)finish();else render();
+ }
+ function act(cmd){
+  if(!host.open||openAs!==srOwner()||cmd==='close'){close();return;}
+  if(cmd==='refresh'){warn='';reload();return}
+  if(cmd==='heback'){heFetched=false;blind();return;}
+  if(cmd==='home'){setup();return;}
+  if(scene==='setup'){
+   if(cmd==='extra'){reload(true);return}
+   if(cmd==='blind'){if(selection.kind!=='he')blind();return;}
+   if(cmd==='manage'){manager();return;}
+   if(cmd==='go'||cmd==='free'){begin(cmd==='free');return;}
+   if(cmd==='regular'){if(selection.kind==='he'){selection.kind='mix';selection.chapter='';}}
+   else if(cmd.startsWith('kind-'))selection.kind=cmd.slice(5);
+   else if(cmd.startsWith('limit-'))limit=Number(cmd.slice(6));
+   setup(false,'[data-sr="'+cmd+'"]');return;
+  }
+  if(scene!=='card'||!session)return;
+  if(cmd==='reveal'&&!session.reveal){session.reveal=true;render();return;}
+  if((!session.reveal&&cmd==='skip')||(session.reveal&&['good','tomorrow','again','next'].includes(cmd)))move(cmd);
+ }
+ document.addEventListener('click',ev=>{
+  const button=ev.target?.closest?.('button.sr-open');
+  if(button){ev.preventDefault();open(button);}
+ });
+ return {open,close};
+})();
+
+
+// Use the same unmodified illustration as the reader when showing a saved mask.
+async function loadDriveImage(imgEl,figKey,fig,onMissing){
+ const id=String(fig?.id||''),file=String(fig?.file||''),key=id||file||figKey;
+ const data=await srReadDb('RobbinsImgCacheDB','imgs',key);
+ function use(src){if(typeof src==='string'&&/^data:image\/(?:jpeg|jpg|png|gif|webp|avif|bmp);base64,/i.test(src)){imgEl.src=src;return true;}return false;}
+ if(use(data))return;
+ const url=StudyBank.endpoint;
+ if(url){
+  try{
+   const param=id?'id='+encodeURIComponent(id):'file='+encodeURIComponent(file||figKey+'.jpg');
+   const r=await fetch(url+(url.includes('?')?'&':'?')+'action=img&'+param);
+   const result=await r.json();
+   if(result.ok&&use(result.dataUrl))return;
+  }catch(_){}
+ }
+ if(/^[A-Za-z0-9_-]{12,220}$/.test(id)){
+  const earlier=imgEl.onerror;
+  imgEl.onerror=()=>{
+   if(!imgEl.src.includes('thumbnail'))imgEl.src='https://drive.google.com/thumbnail?id='+id+'&sz=w1800';
+   else{imgEl.onerror=null;onMissing?.();earlier?.call(imgEl)}
+  };
+  imgEl.src='https://lh3.googleusercontent.com/d/'+id+'=w1800';
+ }else onMissing?.();
+}
+
 
   /* Auto-unlock if access code hash is already saved on this device */
   if (portalGate.connect()) {
