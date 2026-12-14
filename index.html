@@ -195,8 +195,9 @@ h2{font:700 17px/1.48 var(--text)!important;letter-spacing:-.028em}
 .vol-hd:has(+.ch-grid)>button:first-child{color:var(--pri-d);font-weight:710!important}
 .ch-grid{padding:0 var(--pad) 16px;display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ch-item{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px 11px;width:100%;min-height:43px;border:1px solid var(--rule);color:var(--sub);text-align:left;background:var(--desk);min-width:0}
-.ch-item>span:first-child{font-size:13.7px!important;font-weight:530!important;line-height:1.47;white-space:normal!important;overflow-wrap:anywhere;min-width:0;padding-left:1.43em;text-indent:-1.43em}
-.ch-item>.bdg{flex:none;padding:0;background:none;color:var(--mut);font-size:12px;font-weight:530}
+.ch-item>span:first-child{flex:1 1 auto;font-size:13.7px!important;font-weight:530!important;line-height:1.47;white-space:normal!important;overflow-wrap:anywhere;min-width:0;padding-left:1.43em;text-indent:-1.43em}
+.ch-item>.mf-mark{flex:none;text-indent:0;white-space:nowrap}
+.ch-item>.bdg{flex:none;min-width:3ch;justify-content:flex-end;white-space:nowrap;padding:0;background:none;color:var(--mut);font-size:12px;font-weight:530}
 .ch-item.off{color:var(--mut)}
 .ch-item.on{background:var(--soft);color:var(--pri-d);border-color:var(--edge-blue)}
 .ch-item.on>span:first-child{font-weight:665!important}
@@ -3095,7 +3096,8 @@ const pencilNumber = (() => {
         var isOn = !!state.selChs[ch.id];
         if (isOn) vSel += cnt;
         chHtml += '<button type="button" class="ch-item ' + (isOn ? 'on' : (cnt === 0 ? 'off' : '')) + '" onclick="app.toggleCh(\'' + ch.id + '\')">' +
-          '<span style="font-size:12.2px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (isOn ? '☑ ' : '☐ ') + esc(ch.name) + (modeBank.chapters.get(ch.id)?.valid?' <small class="mf-mark">대조 완료</small>':'') + '</span>' +
+          '<span class="ch-name">' + (isOn ? '☑ ' : '☐ ') + esc(ch.name) + '</span>' +
+          (modeBank.chapters.get(ch.id)?.valid ? '<small class="mf-mark">대조 완료</small>' : '') +
           '<span class="bdg ' + (cnt > 0 ? 'b-pri' : 'b-mut') + '">' + cnt + '</span>' +
         '</button>';
       }
