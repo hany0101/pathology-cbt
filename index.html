@@ -1403,7 +1403,18 @@ body:has(#srDialog[open]){overflow:hidden!important}
 #srDialog .sr-round #srClock{margin-left:auto;color:var(--sr-blue);font-variant-numeric:tabular-nums;font-weight:620;white-space:nowrap}
 #srDialog .sr-ratings .sr-grade.sr-hard,#srDialog .sr-ratings .sr-grade.sr-hard :is(.sr-delay,strong),#srDialog .sr-round span.sr-hard{color:#382706;-webkit-text-fill-color:#382706}
 #srDialog .sr-foot [data-sr=free]{margin-right:auto;border:0;color:var(--sr-muted);padding-inline:0 4px}
-#srDialog .sr-foot :is([data-sr=go],[data-sr=early]){font-variant-numeric:tabular-nums}
+#srDialog .sr-foot [data-sr=go]{font-variant-numeric:tabular-nums}
+#srDialog .sr-meta{flex-wrap:wrap;column-gap:12px;row-gap:0}
+#srDialog .sr-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-left:auto}
+#srDialog .sr-tools .sr-link{min-height:40px}
+#srDialog .sr-tools [data-sr=reset]{color:var(--crimson,var(--err,#ac3347))}
+#srDialog .sr-reset-view p{font-size:14px;line-height:1.65;margin:14px 0;color:var(--sr-text)}
+#srDialog .sr-reset-view>small{display:block;font-size:13px;color:var(--sr-muted);border-top:1px solid var(--sr-line);padding-top:12px}
+#srDialog .sr-reset-view .sr-stat>div{font-weight:650;margin-bottom:5px}
+#srDialog .sr-confirm{color:#fff;background:#a5273f;border-color:#a5273f}
+#srDialog .sr-reset-notice{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px;padding:4px 12px;color:var(--sr-ink);background:var(--sr-soft);font-size:14px}
+#srDialog .sr-reset-notice .sr-link{min-height:40px}
+
 @media(max-width:400px){
  #srDialog .sr-time-row{font-size:12px;gap:5px;flex-wrap:wrap}
  #srDialog .sr-round{font-size:12px;gap:5px;flex-wrap:wrap}
@@ -6718,7 +6729,7 @@ const srWorkspace=(()=>{
  }
  function release(){
   actionId++;aborter?.abort();aborter=null;
-  session=null;all=[];packs=[];scene='';openAs='';clearTimeout(timer);
+  resetDraft=null;resetUndo=null;session=null;all=[];packs=[];scene='';openAs='';clearTimeout(timer);
   if(pane){pane.innerHTML='';foot.innerHTML=''}
   if(outside?.isConnected)outside.focus({preventScroll:true});
   outside=null;
@@ -6729,7 +6740,7 @@ const srWorkspace=(()=>{
  }
  function keys(e){
   if(!host?.open)return;
-  if(e.key==='Escape'){e.preventDefault();close();return;}
+  if(e.key==='Escape'){e.preventDefault();if(scene==='reset')setup();else close();return;}
   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   if(scene!=='card'||!session||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if(session.reveal){
@@ -6766,7 +6777,7 @@ const srWorkspace=(()=>{
     updateOptions();
    }
   });
-  host.addEventListener('cancel',ev=>{ev.preventDefault();close()});
+  host.addEventListener('cancel',ev=>{ev.preventDefault();if(scene==='reset')setup();else close()});
   host.addEventListener('close',()=>{if(!host.open&&openAs)release()});
   host.addEventListener('keydown',ev=>{ev.stopPropagation();keys(ev)});
  }
@@ -6844,7 +6855,7 @@ const srWorkspace=(()=>{
  }
  function setup(){
   if(!host.open||openAs!==srOwner()){close();return;}
-  clearTimeout(timer);session=null;scene='setup';host.dataset.scene=scene;
+  clearTimeout(timer);resetDraft=null;session=null;scene='setup';host.dataset.scene=scene;
   const text='<p class="sr-desc">‘다시’는 1분 뒤, ‘어려움’은 5분 뒤에 다시 나옵니다. 다른 카드가 없으면 바로 반복합니다. ‘알맞음’이나 ‘쉬움’을 누르면 해당 카드의 복습이 끝납니다.</p>';
   const targets='<div class="sr-set"><h4>복습 대상</h4><div class="sr-switch">'+
     chip('kind-mix','함께',selection.kind==='mix')+chip('kind-q','문제',selection.kind==='q')+chip('kind-mask','가림막',selection.kind==='mask')+'</div></div>';
@@ -6856,9 +6867,10 @@ const srWorkspace=(()=>{
    const missing=[unavailable?'문제 '+unavailable+'개':'',hiddenMasks?'가림막 '+hiddenMasks+'개':''].filter(Boolean).join(' · ');
    info='<div class="sr-unavailable">'+(missing?srEscape(missing)+'의 원자료를 찾지 못했습니다. ':'')+(absent.length?b('extra','관련 단원 '+absent.length+'개 불러오기','sr-link'):'같은 브라우저와 계정으로 '+(SR_STUDY?'CBT 문제은행':'병리 학습사이트')+'을 열고 자료를 동기화해 주세요.')+'</div>';
   }
-  const body=text+targets+filters+'<div class="sr-stat" aria-live="polite"></div>'+info+
-   '<div class="sr-meta"><span>복습 일정은 이 브라우저에 계정별로 저장됩니다.</span>'+b('refresh','새로고침','sr-link')+'</div>';
-  write('간격 복습','',body,b('free','기록 없이 연습','sr-minor','hidden')+b('early','지금 복습','sr-primary','hidden')+b('go','복습 시작','sr-primary','disabled'));
+  const undo=resetUndo?'<div class="sr-reset-notice"><span role="status">'+resetUndo.before.size+'개의 복습 기록을 초기화했습니다.</span>'+b('reset-undo','되돌리기','sr-link')+'</div>':'';
+  const body=undo+text+targets+filters+'<div class="sr-stat" aria-live="polite"></div>'+info+
+   '<div class="sr-meta"><span>복습 일정은 이 브라우저에 계정별로 저장됩니다.</span><div class="sr-tools">'+b('refresh','새로고침','sr-link')+b('reset','기록 초기화','sr-link')+'</div></div>';
+  write('간격 복습','',body,b('free','기록 없이 연습','sr-minor','hidden')+b('go','지금 복습 · 0개','sr-primary','disabled'));
   notice(warn||(loadFailed?'일부 자료를 읽을 수 없어 확인된 항목만 표시합니다.':!SR_STUDY&&state.dbStatus==='loading'?'문제은행이 준비되면 새로고침을 눌러 주세요.':''));
   updateOptions();
  }
@@ -6873,24 +6885,17 @@ const srWorkspace=(()=>{
   updateCounts();
  }
  // Never replace the native select or call focus() when its picker closes.
- function choicesNow(){
-  const view=getList(),{pool,due,records}=view;
-  const pending=pool.filter(c=>srRetryGrade(records[c.id]));
-  // Opening the reader is due-only when possible. An explicit early start
-  // picks short retries first, never mixing in cards due days from now.
-  return {...view,pending,eligible:due.length?due:pending.length?pending:pool};
- }
  function updateCounts(){
   if(scene!=='setup'||!host?.open)return;
   if(openAs!==srOwner()){close();return;}
-  const {pool,due,records,now,pending,eligible}=choicesNow();
-  const q=eligible.filter(c=>c.kind==='q').length,m=eligible.length-q;
+  const {pool,due,records,now}=getList();
+  const pending=pool.filter(c=>srRetryGrade(records[c.id]));
+  const q=due.filter(c=>c.kind==='q').length,m=due.length-q;
   const next=pool.reduce((min,c)=>{const d=records[c.id]?.d;return d>now?Math.min(min,d):min},Infinity);
   const empty=selection.kind==='mask'?'학습사이트에서 본문이나 표, 도판에 가림막을 만들어 보세요.':'복습할 자료가 없습니다. 문제에서 ‘＋ 복습’을 누르거나 학습사이트에서 가림막을 만들어 보세요.';
   let summary=empty;
   if(pool.length){
-   const line=due.length?'복습 가능':pending.length?'지금 이어서 복습 가능':'미리 복습 가능';
-   summary='<strong>'+eligible.length+'개</strong> '+line+(selection.kind==='mix'?'<span>문제 '+q+' · 가림막 '+m+'</span>':'');
+   summary='<strong>복습 가능 '+due.length+'개</strong>'+(selection.kind==='mix'?'<span>문제 '+q+' · 가림막 '+m+'</span>':'');
    const short=['again','hard'].map((key,i)=>{
     const rows=pending.filter(c=>srRetryGrade(records[c.id])===key);
     if(!rows.length)return '';
@@ -6903,25 +6908,21 @@ const srWorkspace=(()=>{
    else if(next<Infinity)summary+='<small>다음 예정 · '+srDayLabel(next)+'</small>';
   }
   pane.querySelector('.sr-stat').innerHTML=summary;
-  const go=foot.querySelector('[data-sr="go"]'),early=foot.querySelector('[data-sr="early"]');
-  const count=Math.min(limit||eligible.length,eligible.length);
-  const suffix=count?' · '+count+'개':'';
-  go.hidden=!!pool.length&&!due.length;go.disabled=!due.length;
-  go.textContent='복습 시작'+suffix+' →';
-  early.hidden=!!due.length||!pool.length;
-  early.textContent='지금 복습'+suffix+' →';
+  const go=foot.querySelector('[data-sr="go"]');
+  const count=Math.min(limit||Infinity,due.length);
+  go.disabled=count===0;
+  go.textContent='지금 복습 · '+count+'개'+(count?' →':'');
   foot.querySelector('[data-sr="free"]').hidden=!pool.length;
   atDue(next,updateCounts);
  }
  function begin(mode){
   // Re-evaluate at the click, including after waking from sleep.
-  const {pool,due,eligible,records,now}=choicesNow();
-  const free=mode==='free',limitCount=limit||Infinity;
-  const cards=free?srQueue(pool,records,limitCount,true,now):
-   due.length?srQueue(due,records,limitCount,false,now):
-   mode==='early'?srInterleave(eligible,records,limitCount,false,now):[];
+  const {pool,due,records,now}=getList();
+  const free=mode==='free';
+  const cards=srQueue(free?pool:due,records,limit||Infinity,free,now);
   if(!cards.length){updateCounts();return;}
   clearTimeout(timer);
+  if(!free)resetUndo=null;
   const queue=cards.map(item=>({item,stamp:records[item.id]?.t,grade:free?'':srRetryGrade(records[item.id])}));
   session={queue,total:queue.length,free,index:0,reveal:false,skip:0,current:null,
    ratings:{again:0,hard:0,good:0,easy:0},waiting:[]};
@@ -7040,13 +7041,89 @@ const srWorkspace=(()=>{
   a.current=null;
   present();
  }
+ // Reset only scheduling state. The question bank, annotations and source
+ // progress never participate in the write. Undo lives only in this dialog.
+ let resetDraft=null, resetUndo=null;
+ function resetIds(records,whole){
+  const scope=whole?null:new Set(srScoped(all,selection,records).map(card=>card.id));
+  return Object.keys(records).filter(id=>{
+   if(!/^(q|mask):/.test(id)||(scope&&!scope.has(id)))return false;
+   const v=records[id];
+   // A pin or a wrong-answer flag alone enrolls a new card, not a past review.
+   return v&&(v.d>0||v.n>0||v.days>0||v.ease>0||srRetryGrade(v));
+  }).sort();
+ }
+ function signature(records,ids){
+  return JSON.stringify(ids.map(id=>[id,records[id]]));
+ }
+ function resetView(whole,message=''){
+  clearTimeout(timer);
+  scene='reset';host.dataset.scene=scene;
+  const records=srSchedule(),ids=resetIds(records,whole);
+  resetDraft={whole,snapshot:signature(records,ids)};
+  const q=ids.filter(id=>id.startsWith('q:')).length;
+  const user=srMe(),account=user?.id?'@'+user.id:'게스트';
+  const kind={mix:'문제와 가림막',mask:'가림막',q:'문제'}[selection.kind];
+  const label=whole?'전체 단원 · 문제와 가림막':(selection.chapter?srGetName(selection.chapter):'전체 단원')+' · '+kind;
+  const detail=whole?'불러오지 않은 단원의 기록도 포함합니다.':'현재 필터에 맞는 카드 전체가 대상입니다. 복습 분량 제한은 적용되지 않습니다.';
+  const html='<div class="sr-reset-view"><div class="sr-switch">'+chip('reset-scope','현재 선택 범위',!whole)+chip('reset-all','전체 기록',whole)+'</div>'+
+   '<div class="sr-stat" aria-live="polite"><div>'+srEscape(label)+'</div><strong>초기화 대상 '+ids.length+'개</strong><span>문제 '+q+' · 가림막 '+(ids.length-q)+'</span><small>'+detail+'</small></div>'+
+   '<p>'+(ids.length?'선택한 카드의 평가 단계와 다음 복습일을 지웁니다. 해당 카드는 처음부터 다시 복습할 수 있습니다.':'이 범위에는 초기화할 복습 기록이 없습니다.')+'</p>'+
+   '<p>가림막·필기, 오답노트, 북마크, 직접 추가한 문제와 시험 성적은 유지됩니다.</p>'+
+   '<small>'+srEscape(account)+' · 이 브라우저의 병리 학습사이트와 CBT 문제은행에 함께 적용됩니다.</small></div>';
+  write('복습 기록 초기화','',html,b('reset-cancel','취소','sr-minor')+b('reset-confirm',ids.length+'개 초기화','sr-confirm',ids.length?'':'disabled'));
+  notice(message);
+ }
+ function resetApply(){
+  if(!resetDraft)return;
+  const records=srSchedule(),{whole,snapshot}=resetDraft;
+  const ids=resetIds(records,whole);
+  if(snapshot!==signature(records,ids)){
+   resetView(whole,'복습 기록이 변경됐습니다. 대상을 다시 확인해 주세요.');
+   return;
+  }
+  if(!ids.length)return;
+  const before=new Map();
+  for(const id of ids){
+   before.set(id,records[id]);
+   const keep={...records[id]};
+   for(const field of ['d','t','n','days','ease','repeat'])delete keep[field];
+   if(Object.keys(keep).length)records[id]=keep;
+   else delete records[id];
+  }
+  const saved=srStoreSet('schedule',records);
+  resetUndo={before,after:signature(records,ids)};
+  setup();
+  if(!saved)notice('브라우저 저장소에 쓸 수 없어 이 창에서만 초기화했습니다.');
+ }
+ function undoReset(){
+  if(!resetUndo)return;
+  const {before,after}=resetUndo,records=srSchedule();
+  if(signature(records,Array.from(before.keys()))!==after){
+   resetUndo=null;setup();
+   notice('카드에 새로운 기록이 있어 덮어쓰지 않았습니다.');
+   return;
+  }
+  for(const [id,entry] of before)records[id]=entry;
+  const saved=srStoreSet('schedule',records);
+  resetUndo=null;setup();
+  notice(saved?'초기화 전 복습 일정으로 되돌렸습니다.':'브라우저 저장소에 쓸 수 없어 이 창에서만 복원했습니다.');
+ }
  function act(cmd){
   if(!host.open||openAs!==srOwner()||cmd==='close'){close();return;}
+  if(scene==='reset'){
+   if(cmd==='reset-cancel')setup();
+   else if(cmd==='reset-all'||cmd==='reset-scope')resetView(cmd==='reset-all');
+   else if(cmd==='reset-confirm')resetApply();
+   return;
+  }
+  if(scene==='setup'&&cmd==='reset'){resetView(false);return;}
+  if(scene==='setup'&&cmd==='reset-undo'){undoReset();return;}
   if(cmd==='refresh'){warn='';reload();return}
   if(cmd==='home'){setup();return;}
   if(scene==='setup'){
    if(cmd==='extra'){reload(true);return}
-   if(['go','early','free'].includes(cmd)){begin(cmd);return;}
+   if(cmd==='go'||cmd==='free'){begin(cmd);return;}
    const kind=cmd.startsWith('kind-');
    if(kind)selection.kind=cmd.slice(5);
    else if(cmd.startsWith('limit-'))limit=Number(cmd.slice(6));
@@ -7064,6 +7141,9 @@ const srWorkspace=(()=>{
  document.addEventListener('click',ev=>{
   const button=ev.target?.closest?.('button.sr-open');
   if(button){ev.preventDefault();open(button);}
+ });
+ document.defaultView?.addEventListener('storage',ev=>{
+  if(host?.open&&scene==='setup'&&ev.key===srKey('schedule'))updateCounts();
  });
  document.addEventListener('visibilitychange',()=>{
   if(!host?.open||document.hidden)return;
