@@ -1456,6 +1456,75 @@ body:has(#srDialog[open]){overflow:hidden!important}
  #srDialog .sr-ratings .sr-grade .sr-delay{font-size:13px}
 }
 
+/* Reports use the same blue navigation and copper labels as the study tools. */
+button.qr-trigger,#srDialog button.qr-trigger {
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+ border:1px solid var(--border,var(--line));color:var(--bc-nav);background:var(--card);box-shadow:none;
+ padding:7px 10px;font:650 13px/1.4 var(--text);min-height:35px;cursor:pointer;touch-action:manipulation;
+}
+button.qr-trigger:hover,#srDialog button.qr-trigger:hover{border-color:var(--bc-nav)}
+.sr-qdesc:has(.qr-trigger){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sr-qdesc button.qr-trigger{margin-left:auto}
+#qrDialog{
+ --q-line:var(--border,var(--line));--q-dim:var(--muted,var(--mut));--q-soft:var(--bc-nav-bg,var(--bc-tint));
+ --q-blue:var(--bc-nav);--q-pad:clamp(15px,3vw,26px);--q-on:var(--bc-on-blue,var(--inverse));
+ color:var(--ink);background:var(--card);border:1px solid var(--q-line);margin:auto;inset:0;position:fixed;
+ width:min(540px,100vw - 24px);max-width:none;height:fit-content;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+ padding:0;overflow:hidden;box-shadow:0 24px 80px #06152b33;font:15px/1.6 var(--text);letter-spacing:-.018em;
+ word-break:keep-all;overflow-wrap:anywhere;border-radius:0;
+}
+body:has(#qrDialog[open]){overflow:hidden!important}
+#qrDialog[open]{display:flex;flex-direction:column}
+#qrDialog.qr-inbox{width:min(670px,100vw - 24px)}
+#qrDialog::backdrop{background:rgb(13 29 50 / .54);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#qrDialog [hidden],#qrInboxBtn[hidden]{display:none!important}
+#qrDialog *{box-sizing:border-box}
+#qrDialog :focus-visible{outline:2px solid var(--q-blue);outline-offset:2px}
+#qrDialog button{background:var(--card);border:1px solid var(--q-line);font:650 14px/1.35 var(--text);color:var(--ink);cursor:pointer;min-height:42px;padding:9px 16px;touch-action:manipulation;letter-spacing:inherit}
+#qrDialog button:disabled{cursor:wait;opacity:.65}
+#qrDialog :is(button:hover,textarea:focus,input:focus){border-color:var(--q-blue)}
+#qrDialog button.qr-primary{background:var(--q-blue);color:var(--q-on);border-color:var(--q-blue)}
+#qrDialog header,#qrDialog footer{flex:none;padding:15px var(--q-pad)}
+#qrDialog header,#qrDialog .qr-end,#qrDialog .qr-caption,#qrDialog h2{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#qrDialog header{border-bottom:1px solid var(--q-line);padding-block:10px}
+#qrDialog h2{font-size:19px;color:var(--ink);margin:0;letter-spacing:-.045em;outline:none}
+#qrDialog h2 svg{color:var(--q-blue);width:23px;height:23px}
+#qrDialog #qrClose{font-size:25px;border:0;color:var(--q-dim);padding:0;width:42px;margin-right:-9px}
+#qrDialog .qr-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px var(--q-pad)}
+#qrDialog .qr-info{padding:13px 15px;background:var(--q-soft);border-left:3px solid var(--q-blue)}
+#qrDialog .qr-info strong{color:var(--q-blue);display:block;font-size:16px}
+#qrDialog small,#qrDialog .qr-info span,#qrDialog .qr-end span,#qrDialog #qrStatus{font-size:13px;color:var(--q-dim);font-weight:500}
+#qrDialog .qr-info span,#qrDialog article small,#qrDialog #qrHelp{display:block;margin-top:4px}
+#qrDialog fieldset{min-width:0;margin:19px 0 17px;border:none;padding:0}
+#qrDialog legend,#qrDialog label{font-size:15px;font-weight:700;margin:0;padding:0}
+#qrDialog legend small{margin-left:6px}
+#qrDialog .qr-tags,#qrDialog .qr-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+#qrDialog :is(.qr-tabs,.qr-tags) button{padding:8px 3px}
+#qrDialog button[aria-pressed=true]{background:var(--q-soft);color:var(--q-blue);border-color:var(--q-blue);box-shadow:inset 0 -2px 0 var(--q-blue)}
+#qrDialog :is(textarea,input){display:block;resize:vertical;width:100%;background:var(--card);color:var(--ink);font:16px/1.55 var(--text);padding:11px 13px;border:1px solid var(--q-line);margin:8px 0;min-height:44px}
+#qrDialog footer{border-top:1px solid var(--q-line)}
+#qrDialog .qr-end{justify-content:flex-end;flex-wrap:wrap;gap:8px}
+#qrDialog .qr-end span{margin-right:auto;color:var(--q-blue);font-weight:650}
+#qrDialog #qrStatus{color:var(--q-blue);margin:0 0 9px}
+#qrDialog #qrStatus.qr-error{color:var(--crimson,var(--err))}
+#qrDialog .qr-tabs{position:sticky;top:0;background:var(--card);margin-top:-20px;padding:16px 0 4px}
+#qrDialog article{padding:17px 0;border-bottom:1px solid var(--q-line)}
+#qrDialog article:last-child{padding-bottom:0;border-bottom:0}
+#qrDialog article strong{color:var(--bc-pencil,var(--bc-copper))}
+#qrDialog article b{display:block;color:var(--q-blue);margin-top:6px}
+#qrDialog article p{white-space:pre-wrap;font-size:16px;padding:12px;background:var(--q-soft);margin:10px 0}
+#qrDialog article .qr-end,#qrDialog #qrVerify{margin-top:12px}
+#qrDialog .qr-empty{color:var(--q-dim);text-align:center;padding:32px 0}
+#qrDialog #qrMore{width:100%}
+@media(max-width:430px),(max-height:610px){
+ #qrDialog header,#qrDialog footer{padding-block:8px}
+ #qrDialog .qr-body{padding-block:14px}
+ #qrDialog .qr-tabs{margin-top:-14px}
+ #qrDialog textarea{height:86px}
+ #qrDialog fieldset{margin-block:12px}
+ #qrDialog button{padding-inline:11px}
+}
+
 /* The only controls outside the review reader are the small per-question pins. */
 button.sr-qpin{min-height:34px;white-space:nowrap;touch-action:manipulation}
 button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge,var(--bc-border));background:var(--bc-nav-bg,var(--bc-tint))}
@@ -2169,6 +2238,7 @@ const portalGate = (() => {
     }, 1000);
   }
   function lockApp(remote) {
+ questionReports.clearSession();
  if(document.getElementById('srDialog')?.open)srWorkspace.close();
     resumeFlush();state.session=null;
     stopExamTimer();
@@ -2715,6 +2785,7 @@ const examDay = (() => {
     if (isAdmin()) {
       admHtml =
         '<span class="bdg b-adm">🛠️ ADMIN</span>' +
+        '<button type="button" class="sbtn adm" data-qr-inbox>문항 신고함</button>' +
         '<button type="button" class="sbtn adm" onclick="app.openEditor(null)">+ 새 문항</button>' +
         '<button type="button" class="sbtn adm" onclick="app.openAdminServerModal()">⚙️ 편집서버 설정</button>';
     }
@@ -2779,7 +2850,7 @@ const examDay = (() => {
           '<span class="bdg b-mut">' + esc(CH_MAP[ex.chId] || ex.chId) + '</span>' +
           (ex.pageRef ? '<span class="bdg b-mut">' + esc(ex.pageRef) + '</span>' : '') +
         '</div>' +
-        '<div class="row">' + renderBookmarkBtn(ex.id) + renderAdminEditBtn(ex.id, 'E') + '</div>' +
+        '<div class="row">' + renderBookmarkBtn(ex.id) + questionReports.control(ex.id,'미복원·미확정',ex.chId,{number:idxLabel,part:ex.pageRef}) + renderAdminEditBtn(ex.id, 'E') + '</div>' +
       '</div>' +
       '<div class="q-stem">' + esc(ex.stem) + '</div>' +
       renderImgsHtml(ex.qImgs, '문항 제시 자료') +
@@ -2911,7 +2982,7 @@ const pencilNumber = (() => {
     return '<div class="card pad">' +
       '<div class="row" style="justify-content:space-between;margin-bottom:8px;">' +
         '<div class="row">' + badges + '</div>' +
-        '<div class="row">' + starBtn + (mode==='exam'&&!isSubmitted||q.invalidKey?'':srQPinButton(srQKey(q.id),'sbtn')) + renderBookmarkBtn(q.id) + renderAdminEditBtn(q.id, 'Q') + '</div>' +
+        '<div class="row">' + starBtn + (mode==='exam'&&!isSubmitted||q.invalidKey?'':srQPinButton(srQKey(q.id),'sbtn')) + renderBookmarkBtn(q.id) + questionReports.control(q.id,mode==='exam'?'모의고사':mode==='instant'?'즉시 채점':'학습',q.chId,{number:(qIdx+1)+'번',part:q.years,order,blind:blindPlan}) + renderAdminEditBtn(q.id, 'Q') + '</div>' +
       '</div>' +
       '<div class="q-stem">' + esc(q.stem) + '</div>' +
       renderImgsHtml(q.qImgs, '문항 제시 자료') +
@@ -3290,6 +3361,7 @@ function accountRestore(){
  if(prev?.isConnected&&prev.getClientRects?.().length)prev.focus({preventScroll:true});
 }
 document.addEventListener('keydown',function accountKeys(e){
+ if(document.getElementById('qrDialog')?.open)return;
  const dialog=accountEl('auDialog');
  if(!dialog||!dialog.getClientRects?.().length)return;
  if(e.key==='Escape'&&!e.isComposing){
@@ -3330,6 +3402,7 @@ document.addEventListener('keydown',function accountKeys(e){
         '<small>풀이 완료 '+Object.keys(state.uData.solved).length+'문항 · 오답 '+Object.keys(state.uData.wrongNotes).length+'문항 · 관심 '+state.uData.bookmarks.length+'문항</small>'+
         '<div class="au-note">'+esc(state.syncState||'동기화 상태 확인 중')+'</div></div>'+
         '<div class="row" style="justify-content:space-between;flex-wrap:wrap"><button type="button" class="au-back" onclick="app.openAuthModal(\'login\')">다른 계정으로 로그인</button>'+
+        (isAdmin()?'<button type="button" class="sbtn adm" data-qr-inbox>문항 신고함</button>':'')+
         '<button type="button" class="sbtn err" onclick="app.logout()">로그아웃</button></div>'+
         '<details class="au-tools"><summary>학습기록 백업</summary><div class="row">'+
         '<button type="button" class="sbtn" onclick="app.exportStudyJson()">JSON 내보내기</button>'+
@@ -4144,6 +4217,7 @@ document.addEventListener('keydown',function accountKeys(e){
       reader.readAsText(inp.files[0]);
     },
     logout: function() {
+      questionReports.clearSession();
       accountClearNotice();resumeReset();
       state.user = null;
       state.adminToken = '';
@@ -4571,6 +4645,7 @@ document.addEventListener('keydown',function accountKeys(e){
     resumeDirty=false;resumeBase=null;resumeRevision=0;resumeStorageFailed=false;
   }
   function resumeUseAccount(u,cloud) {
+    questionReports.clearSession();
     resumeReset();
     state.user=u;state.adminToken=u.adminToken||'';
     var cached=parseJsonSafe(safeGet('path_cbt_udata_'+u.id),null);
@@ -5784,7 +5859,7 @@ function xpRelated(id){
   const q=findItemById(id);if(!q)return;
   const list=xpRelatedList(q);
   const body=list.map(({z,weight},i)=>'<details class="xp-related"><summary><small>'+['','같은 절','같은 문단','같은 주제','중복 기출'][weight]+' · '+esc(z.years||z.id)+(z.isOutOfDate?' · 구판 기준':'')+(z.isRType?' · 정답 '+z.requiredCount+'개':'')+'</small>'+esc(z.stem)+'</summary>'+
-    '<div class="stack">'+renderImgsHtml(z.qImgs,'문항 제시 자료')+'<ol>'+z.options.map(o=>'<li>'+esc(o.t)+(o.r?' <small>복원 보완</small>':'')+'</li>').join('')+'</ol>'+
+    '<div class="stack">'+questionReports.control(z.id,'연관 문항',z.chId,{part:z.years})+renderImgsHtml(z.qImgs,'문항 제시 자료')+'<ol>'+z.options.map(o=>'<li>'+esc(o.t)+(o.r?' <small>복원 보완</small>':'')+'</li>').join('')+'</ol>'+
     '<details class="xp-info"><summary>정답과 해설 보기</summary><div><b>정답 '+z.answers.join(', ')+'</b></div><div class="xp-answer">'+esc(z.explanation||'')+'</div>'+
     (z.conceptsHtml?'<div class="concept-box">'+z.conceptsHtml+'</div>':'')+renderImgsHtml(z.expImgs,'해설 도판')+'</details></div></details>').join('');
   xpModal('연관 기출 '+list.length+'문항',body||'<p>같은 주제나 중복 문항으로 연결된 기출이 없습니다.</p>',true);
@@ -6235,6 +6310,231 @@ async function srLoadExtra(ch,signal){
 function srQText(value){
  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+/* Per-question reports. Only the explicit submit button sends a report. */
+const questionReports=(()=>{
+ const api='https://pathology-reports-ths-2612.compar1996.chatgpt.site/api/reports';
+ const topics=['문제 지문','선지','정답','해설','도판','기타'];
+ const icon='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 19H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6l-5 3z"/><path d="M12 7v4m0 3.5v.1"/></svg>';
+ const drafts=new Map(),pending=new Map();
+ const clean=(s,n=160)=>Array.from(String(s??'').replace(/[\u0000-\u001f\u007f\u2028-\u202e]+/g,' ').replace(/\s+/g,' ').trim()).slice(0,n).join('');
+ const hex=arr=>Array.from(new Uint8Array(arr),x=>x.toString(16).padStart(2,'0')).join('');
+ const title=site=>site==='study'?'병리 학습사이트':'CBT 문제은행';
+ const allowed=()=>SR_STUDY?currentUser?.id?.toLowerCase()==='admin':isAdmin();
+ let panel,active,trigger,owner,studyKey='',requestNo=0;
+ const get=id=>panel.querySelector('#qr'+id);
+ function control(id,mode,chapter='',opt={}){
+  if(!id)return '';
+  const info={ref:clean(id,240),mode:clean(mode,48),blind:!!opt.blind,unit:clean(chapter,96),part:clean(opt.part,90),number:clean(opt.number,32),
+   order:Array.isArray(opt.order)&&opt.order.some((x,i)=>x!==i+1)?opt.order.slice(0,12).map(Number):[]};
+  return '<button type="button" class="qr-trigger" aria-haspopup="dialog" data-qr-info="'+srQText(JSON.stringify(info))+'" title="문항 오류 신고">'+icon+'오류 신고</button>';
+ }
+ function setStudyKey(pw){
+  if(SR_STUDY&&allowed()&&pw)studyKey=sha256HexSync('QUESTION_REPORTS_V1:'+sha256HexSync('PATH_CBT_ADMIN_V1:'+pw));
+ }
+ function close(){
+  if(!panel?.open)return;
+  const back=trigger;
+  trigger=active=null;requestNo++;
+  panel.close();panel.replaceChildren();
+  if(back?.isConnected)back.focus({preventScroll:true});
+ }
+ function clearSession(){close();drafts.clear();pending.clear();studyKey='';owner=null}
+ function status(s='',error=false){
+  const el=get('Status');el.textContent=s;el.hidden=!s;el.classList.toggle('qr-error',error);
+ }
+ function start(button,state,heading,main,foot){
+  if(panel?.open)return;
+  if(owner!==srOwner()){drafts.clear();pending.clear()}
+  owner=srOwner();trigger=button;active=state;
+  if(!panel){
+   panel=document.createElement('dialog');panel.id='qrDialog';panel.setAttribute('aria-labelledby','qrHeading');
+   document.body.appendChild(panel);
+   panel.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Escape'&&!e.isComposing){e.preventDefault();close()}
+    else if(e.key==='Enter'&&e.target.id==='qrPassword'&&!e.isComposing){e.preventDefault();get('Verify').click()}
+   });
+   panel.addEventListener('cancel',e=>{e.preventDefault();close()});
+   panel.addEventListener('pointerdown',e=>e.stopPropagation());
+   panel.addEventListener('click',click);
+  }
+  panel.className=state.inbox?'qr-inbox':'';
+  panel.innerHTML='<header><h2 id="qrHeading" tabindex="-1">'+icon+heading+'</h2><button id="qrClose" type="button" aria-label="닫기">×</button></header>'+
+   '<div class="qr-body">'+main+'</div><footer><p id="qrStatus" role="status" aria-live="polite" hidden></p><div class="qr-end">'+foot+'</div></footer>';
+  panel.showModal();get('Heading').focus({preventScroll:true});
+ }
+ function open(button){
+  let info;
+  try{info=JSON.parse(button.dataset.qrInfo)}catch(_){return}
+  if(!info?.ref||!Array.isArray(info.order))return;
+  const {blind,ref,mode,unit,number,order,part}=info;
+  const site=SR_STUDY?'study':'cbt',key=JSON.stringify([ref,order]);
+  const meta={site,ref,mode,unit,part,number,order};
+  const top=[number,blind?'':ref].filter(Boolean).join(' · ')||'현재 문항';
+  const loc=[title(site),mode,blind?'':unit,blind?'':part].filter(Boolean).join(' · ');
+  start(button,{meta,key},'문항 오류 신고',
+   '<div class="qr-info"><strong>'+srQText(top)+'</strong><span>'+srQText(loc)+'</span></div>'+
+   '<fieldset><legend>오류 유형 <small>여러 개 선택 가능</small></legend><div class="qr-tags">'+
+    topics.map((s,i)=>'<button class="qr-tag" data-qr-topic="'+i+'" type="button" aria-pressed="false">'+s+'</button>').join('')+'</div></fieldset>'+
+   '<div class="qr-caption"><label for="qrMemo">상세 내용</label><small id="qrLimit"></small></div>'+
+   '<textarea id="qrMemo" rows="4" maxlength="400" aria-describedby="qrHelp" placeholder="예) ③번 선지와 해설의 설명이 서로 다릅니다."></textarea>'+
+   '<small id="qrHelp">문항 정보와 신고 내용은 관리자만 확인합니다. 환자 정보나 개인정보는 적지 마세요.</small>',
+   '<button type="button" data-qr-close>취소</button><button type="button" id="qrSend" class="qr-primary">신고 접수</button>');
+  const saved=drafts.get(key);
+  get('Memo').value=saved?.note||'';
+  for(const t of saved?.topics||[])panel.querySelector('[data-qr-topic="'+topics.indexOf(t)+'"]')?.setAttribute('aria-pressed','true');
+  get('Memo').addEventListener('input',update);update();
+  if(pending.has(key))lockForm(true);
+ }
+ function update(){
+  const v={note:get('Memo').value,topics:Array.from(panel.querySelectorAll('[data-qr-topic][aria-pressed=true]'),e=>topics[+e.dataset.qrTopic])};
+  get('Limit').textContent=v.note.length+' / 400';status();
+  const old=drafts.get(active.key);
+  if(old?.note===v.note&&String(old?.topics)===String(v.topics))return;
+  if(!v.note&&!v.topics.length)drafts.delete(active.key);
+  else drafts.set(active.key,v);
+ }
+ function lockForm(on){
+  for(const el of panel.querySelectorAll('.qr-tag,#qrSend,#qrMemo'))el.disabled=on;
+  get('Send').textContent=on?'접수 중…':'신고 접수';
+ }
+ async function post(body){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+  try{
+   const res=await fetch(api,{method:'POST',mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(body),signal:ac.signal});
+   if(!res.ok)throw {code:res.status};
+   const d=await res.json();if(d?.ok!==true)throw Error();return d;
+  }finally{clearTimeout(timer)}
+ }
+ async function send(){
+  const {meta,key}=active,draft=drafts.get(key);
+  if(!draft?.topics.length){status('오류 유형을 한 가지 이상 선택해 주세요.',true);return}
+  if(!draft.note.trim()&&draft.topics.length===1&&draft.topics[0]==='기타'){
+   status('확인할 내용을 적어 주세요.',true);get('Memo').focus();return;
+  }
+  if(pending.has(key))return;
+  pending.set(key,draft);status();lockForm(true);
+  try{
+   if(!draft.submission)draft.submission=hex(crypto.getRandomValues(new Uint8Array(16)));
+   await post({action:'create',...meta,topics:draft.topics,note:draft.note,submission:draft.submission});
+   if(pending.get(key)!==draft)return;
+   drafts.delete(key);
+   if(active?.key===key&&owner===srOwner()){
+    get('Heading').textContent='신고 접수 완료';
+    panel.querySelector('.qr-body').innerHTML='<div class="qr-info"><strong>관리자에게 전달했습니다.</strong><span>문제를 풀던 화면으로 돌아갈 수 있습니다.</span></div>';
+    panel.querySelector('.qr-end').innerHTML='<button type="button" class="qr-primary" data-qr-close>계속 풀기</button>';
+    panel.querySelector('.qr-primary').focus({preventScroll:true});
+   }
+  }catch(e){
+   if(pending.get(key)===draft&&active?.key===key){
+    lockForm(false);status(e.code===429?'신고가 많아 잠시 후 다시 시도해 주세요.':'접수를 확인하지 못했습니다. 입력한 내용은 유지됩니다. 다시 시도해 주세요.',true);
+   }
+  }finally{if(pending.get(key)===draft)pending.delete(key)}
+ }
+ function inbox(button){
+  if(!allowed())return;
+  start(button,{inbox:true,filter:0,rows:[]},'문항 신고함',
+   '<div class="qr-tabs">'+['미처리','처리 완료','전체'].map((t,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-qr-filter="'+[0,1,-1][i]+'">'+t+'</button>').join('')+'</div>'+
+   '<div id="qrList"></div>',
+   '<span id="qrCount"></span><button type="button" id="qrRefresh">새로고침</button><button type="button" class="qr-primary" data-qr-close>닫기</button>');
+  load();
+ }
+ async function signed(params){
+  if(!allowed())throw {code:403};
+  const secret=SR_STUDY?studyKey:sha256('QUESTION_REPORTS_V1:'+state.adminToken);
+  if(!secret)throw {code:403};
+  const encoder=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const data=JSON.stringify({...params,ts:Date.now()});
+  const sig=hex(await crypto.subtle.sign('HMAC',key,encoder.encode('inbox-v1:'+data)));
+  if(!allowed())throw {code:403};
+  return post({data,sig});
+ }
+ function listItem(r){
+  const loc=[title(r.site),r.mode,r.unit,r.part,r.number].filter(Boolean).join(' · ');
+  const ord=r.order.length?'<small>선지 순서 (화면 → 원본)  '+srQText(r.order.map((n,i)=>(i+1)+'→'+n).join(', '))+'</small>':'';
+  return '<article><div class="qr-caption"><strong>'+srQText(r.topics.join(' · '))+'</strong><small>'+srQText(new Date(r.created).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}))+'</small></div>'+
+    '<b>'+srQText(r.ref)+'</b><small>'+srQText(loc)+'</small>'+ord+
+    (r.note?'<p>'+srQText(r.note)+'</p>':'')+
+    '<div class="qr-end"><span>'+(r.done?'처리 완료':'미처리')+'</span><button type="button" data-qr-change="'+Number(r.seq)+'">'+(r.done?'미처리로 변경':'처리 완료')+'</button></div></article>';
+ }
+ function verifyPanel(invalid){
+  studyKey='';
+  get('List').innerHTML='<label for="qrPassword">관리자 비밀번호 확인</label><input type="password" id="qrPassword" autocomplete="current-password" placeholder="기존 관리자 비밀번호">'+
+   '<small>이 탭에서 신고함을 처음 열 때 한 번 확인합니다. 비밀번호는 신고 서버로 보내지 않습니다.</small><button id="qrVerify" type="button" class="qr-primary">신고함 열기</button>';
+  status(invalid?'인증되지 않았습니다. 비밀번호와 기기 시간을 확인해 주세요.':'',true);
+ }
+ async function load(more=false,change=null){
+  if(!active?.inbox||!allowed()){clearSession();return}
+  const st=active,seq=++requestNo;
+  const ok=()=>active===st&&seq===requestNo&&allowed()&&owner===srOwner();
+  if(SR_STUDY&&!studyKey)return verifyPanel(false);
+  status(change?'처리 상태 변경 중…':'신고를 불러오는 중…');
+  const list=get('List'),body=panel.querySelector('.qr-body'),scroll=body.scrollTop;
+  const toggle=b=>panel.querySelectorAll('[data-qr-filter],#qrRefresh,[data-qr-change],#qrMore,#qrVerify').forEach(n=>n.disabled=b);
+  toggle(true);
+  if(!more&&!change){list.replaceChildren();st.rows=[];get('Count').textContent=''}
+  try{
+   if(change){
+    await signed({action:'status',seq:change.seq,done:1-change.done});
+    if(!ok())return;
+    st.pending+=change.done===1?1:-1;
+    change.done=1-change.done;
+    if(st.filter!==-1)st.rows=st.rows.filter(x=>x!==change);
+    if(st.rows.length){
+     render();status('처리 상태를 변경했습니다.');return;
+    }
+   }
+   const d=await signed({action:'list',filter:st.filter,before:more?st.rows.at(-1)?.seq||0:0});
+   if(!ok())return;
+   st.rows=more?st.rows.concat(d.items):d.items;
+   st.pending=d.pending;st.more=d.more;render();status();
+  }catch(e){
+   if(!ok())return;
+   if(e.code===403){
+    st.rows=[];list.replaceChildren();get('Count').textContent='';
+    if(SR_STUDY)verifyPanel(true);else status('관리자 인증을 확인하지 못했습니다. 기기 시간을 확인하고 다시 로그인해 주세요.',true);
+   }else status('서버 연결을 확인한 뒤 새로고침해 주세요.',true);
+  }finally{if(ok())toggle(false)}
+  function render(){
+   get('Count').textContent='미처리 '+st.pending+'건';
+   list.innerHTML=(st.rows.map(listItem).join('')||'<p class="qr-empty">이 목록에 신고가 없습니다.</p>')+(st.more?'<button id="qrMore" type="button">더 보기</button>':'');
+   body.scrollTop=more||change?scroll:0;
+  }
+ }
+ function click(e){
+  e.stopPropagation();
+  if(!active||!panel.open)return;
+  if(owner!==srOwner()||(active.inbox&&!allowed())){clearSession();return}
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(b.id==='qrClose'||'qrClose' in d)return close();
+  if('qrTopic' in d){
+   b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));update();
+  }else if(b.id==='qrSend')send();
+  else if(b.id==='qrVerify'){
+   const pw=get('Password');if(!pw.value)return pw.focus();
+   setStudyKey(pw.value);pw.value='';load();
+  }else if(b.id==='qrRefresh')load();
+  else if(b.id==='qrMore')load(true);
+  else if('qrFilter' in d){
+   active.filter=+d.qrFilter;
+   panel.querySelectorAll('[data-qr-filter]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));load();
+  }else if('qrChange' in d){
+   const item=active.rows.find(r=>r.seq===+d.qrChange);if(item)load(false,item);
+  }
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('button[data-qr-info]')||e.target?.closest?.('button[data-qr-inbox]');
+  if(!b||panel?.open)return;
+  e.preventDefault();e.stopPropagation();
+  if('qrInbox' in b.dataset)inbox(b);else open(b);
+ },true);
+ if(typeof window!=='undefined')window.addEventListener?.('pagehide',()=>{if(active?.inbox)close()});
+ return {control,clearSession,setStudyKey};
+})();
+
 function srQRich(value){
  // None of the source markup is executable. Only reconstruct a few typography/table tags.
  return srQText(String(value??'').replace(/\[\[([^\]|]+)\|[a-z]+\]\]/gi,'$1'))
@@ -6362,7 +6662,7 @@ function srQCard(q,id,chapter,wrong,bookmark){
   const descriptor=multi?'R형 · '+answers.length+'개 선택':'한 개 선택';
   const explanation=[q.imageDescKo||q.image_desc_ko,q.explanation,q.currentNoteKo||q.current_note_ko].filter(Boolean).map(t=>'<p>'+srQRich(t)+'</p>').join('');
   const back=reveal?'<section class="sr-qex">'+explanation+srQMedia(srQImages(q,true),true,true)+(q.conceptsHtml?'<details><summary>관련 개념</summary><div>'+srQRich(q.conceptsHtml)+'</div></details>':'')+'</section>':'';
-  return '<article class="sr-qcard">'+result+'<div class="sr-qdesc">'+descriptor+(q.isOutOfDate?' · 구판 기준 주의':'')+(q.editionNote?' · '+srQText(q.editionNote):'')+'</div><div class="sr-qstem">'+srQText(q.stem)+'</div>'+srQMedia(srQImages(q,false),false,reveal)+'<div class="sr-qopts">'+choices+'</div>'+(!reveal&&multi?'<div class="sr-qcount" aria-live="polite">'+selected+' / '+answers.length+'개 선택</div>':'')+back+'</article>';
+  return '<article class="sr-qcard">'+result+'<div class="sr-qdesc">'+descriptor+(q.isOutOfDate?' · 구판 기준 주의':'')+(q.editionNote?' · '+srQText(q.editionNote):'') +questionReports.control(sourceQid,'간격 복습 · '+type,chapter)+'</div><div class="sr-qstem">'+srQText(q.stem)+'</div>'+srQMedia(srQImages(q,false),false,reveal)+'<div class="sr-qopts">'+choices+'</div>'+(!reveal&&multi?'<div class="sr-qcount" aria-live="polite">'+selected+' / '+answers.length+'개 선택</div>':'')+back+'</article>';
  }
  return {
   id,kind:'q',chapter:String(chapter||'').toLowerCase(),label:type+' · '+sourceQid.replace(/^PX:/,''),sourceQid,wrong:!!wrong,bookmark:!!bookmark,
