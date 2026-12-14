@@ -273,7 +273,7 @@ h2{font:700 17px/1.48 var(--text)!important;letter-spacing:-.028em}
 .q-grid:has(>.q-cell:nth-child(1000)) .q-cell.hold{font-size:10.5px}
 .bm-dot{position:absolute;width:7px;height:7px;top:2px;right:2px;background:var(--pin);border-radius:50%;box-shadow:0 0 0 1px var(--paper)}
 /* Answer review and source material */
-.reveal-toggle-btn,.ans-banner{display:block;width:100%;padding:14px 18px;background:var(--soft);border:1px solid var(--edge-blue);font:650 15px/1.62 var(--ui);color:var(--pri-d)}
+.ans-banner{display:block;width:100%;padding:14px 18px;background:var(--soft);border:1px solid var(--edge-blue);font:650 15px/1.62 var(--ui);color:var(--pri-d)}
 .ans-banner{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-bd);border-left:3px solid var(--ok)}
 .exp-wrap{margin-top:20px;background:var(--paper);border:1px solid var(--line)}
 .exp-top{padding:13px var(--pad);font:665 15px/1.57 var(--ui);color:var(--sub);background:var(--surface);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px}
@@ -1623,11 +1623,22 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .ms-source .ms-option[aria-pressed=true]{color:var(--bc-title);border-color:var(--bc-border);background:var(--bc-tint);box-shadow:inset 3px 0 var(--bc-nav)}
 .ms-source .ms-option:disabled,.ms-source .q-stem i{font-weight:500;color:var(--mut);background:var(--desk);opacity:1}
 .ms-source .ms-option i,.ms-source .q-stem i{font-style:normal}
-.ms-source .ms-reveal{border-block:1px solid var(--line);margin:18px 0 6px}
+.ms-source .ms-reveal{margin:18px 0 6px}
 .ms-reveal summary,.ms-after summary{cursor:pointer;min-height:40px;padding:8px 0;font:620 14px/1.62 var(--ui);color:var(--bc-nav)}
-.ms-source .ms-reveal>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;background:var(--bc-selected);padding:12px 16px;color:var(--bc-title);font-size:15px;min-height:48px}
+.ms-source .ms-reveal>summary,button.reveal-toggle-btn{
+ display:flex;align-items:center;justify-content:center;gap:12px;width:fit-content;max-width:100%;
+ min-height:44px;padding:10px 18px;margin:0 auto;list-style:none;cursor:pointer;
+ border:1px solid var(--bc-nav);border-radius:0;background:var(--bc-nav);color:var(--inverse);
+ font:700 15px/1.4 var(--ui);touch-action:manipulation;user-select:none;-webkit-user-select:none
+}
 .ms-source .ms-reveal>summary::-webkit-details-marker{display:none}
-.ms-source .ms-reveal>summary span+span{flex:none;font-size:14px}
+.ms-source .ms-reveal>summary::after,button.reveal-toggle-btn::after{
+ content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)
+}
+.ms-source .ms-reveal[open]>summary{color:var(--bc-nav);background:var(--bc-selected);border-color:var(--bc-border)}
+.ms-source .ms-reveal[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.ms-source .ms-reveal>summary:focus-visible,button.reveal-toggle-btn:focus-visible{outline:2px solid var(--bc-nav);outline-offset:3px}
+.ms-source .ms-reveal>summary:active,button.reveal-toggle-btn:active{filter:brightness(.89)}
 .ms-reveal:not([open]) .ms-hide,.ms-reveal[open] .ms-show{display:none}
 .ms-reveal .ms-content,.ms-after{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 0}
 .ms-content section,.ms-after section{min-width:0}
@@ -1655,7 +1666,6 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
  .ms-source .ms-row,.ms-source .ms-source-link{gap:5px 10px}
  .ms-source .ms-link{padding-block:6px}
  .ms-source .ms-row{margin-bottom:12px}
- .ms-source .ms-reveal>summary{padding:11px 10px}
  .ms-source .ms-option{padding-inline:10px}
  .ms-key{grid-template-columns:minmax(0,1fr)}
  .ms-source-link small{flex-basis:100%}
@@ -1788,7 +1798,6 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
   <div class="lb-bar">
     <span id="lbTitle">도판 확대 보기</span>
     <div class="row">
-      <a id="lbOpenLink" href="#" target="_blank" rel="noopener" class="sbtn">Drive 원본 열기 ↗</a>
       <button type="button" class="sbtn err" onclick="app.closeLightbox()">✕ 닫기</button>
     </div>
   </div>
@@ -2128,10 +2137,8 @@ window.onerror = function(msg, src, line, col) {
     var bg = document.getElementById('lbBg');
     var im = document.getElementById('lbImg');
     var tt = document.getElementById('lbTitle');
-    var lk = document.getElementById('lbOpenLink');
     if (!bg || !im) return;
     tt.textContent = '🔍 ' + (label || '원본 도판 확대');
-    lk.href = 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view';
     im.style.display = 'block';
     im.setAttribute('data-fid', fid);
     im.setAttribute('data-step', '0');
@@ -2150,16 +2157,14 @@ window.onerror = function(msg, src, line, col) {
       var fid = list[i].id;
       var lbl = list[i].label || (titlePrefix || '원본 도판');
       var u1 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w2000';
-      var openUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view';
       html += '<div class="plate-card">' +
         '<div class="plate-hd"><span>🖼️ ' + esc(lbl) + '</span>' +
         '<div class="row">' +
           '<button type="button" class="sbtn" style="padding:2px 7px;font-size:11px;" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '">🔍 확대</button>' +
-          '<a href="' + esc(openUrl) + '" target="_blank" rel="noopener" style="color:#4338ca;text-decoration:none;">원본 열기 ↗</a>' +
         '</div></div>' +
         '<div class="plate-body">' +
         '<img class="plate-img" referrerpolicy="no-referrer" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '" data-fid="' + esc(fid) + '" data-step="0" src="' + esc(u1) + '" alt="' + esc(lbl) + '" onerror="window.handleDriveImgErr(this)">' +
-        '<div style="display:none;padding:12px;color:#be123c;font-size:12px;font-weight:700;">이미지를 불러오지 못했습니다. 우측 상단 [원본 열기]를 눌러 확인해 주세요.</div>' +
+        '<div style="display:none;padding:12px;color:#be123c;font-size:12px;font-weight:700;">도판을 불러오지 못했습니다. 잠시 후 확대 버튼으로 다시 시도해 주세요.</div>' +
         '</div></div>';
     }
     return html;
@@ -2920,10 +2925,10 @@ const examDay = (() => {
     var answerAndExpHtml = '';
     if (isHidden) {
       answerAndExpHtml =
-        '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">👁️ 정답 · 해설 및 참조 도판 확인하기 (클릭)</button>';
+        '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">답 · 해설 보기</button>';
     } else {
       var hideAgainBtn = (allowStudyHide && state.studyHideAns)
-        ? '<div class="row" style="justify-content:flex-end;"><button type="button" class="sbtn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">🙈 정답·해설 다시 가리기</button></div>'
+        ? '<div class="row" style="justify-content:flex-end;"><button type="button" class="sbtn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">답 · 해설 접기</button></div>'
         : '';
       answerAndExpHtml =
         hideAgainBtn +
@@ -3032,7 +3037,7 @@ const pencilNumber = (() => {
 
     var expHtml = '';
     if (studyHidden) {
-      expHtml = '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">👁️ 정답 · 해설 및 도판 확인하기 (클릭)</button>';
+      expHtml = '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">답 · 해설 보기</button>';
     } else if (reveal) {
       var dispAnsNums = [];
       for (var a = 0; a < q.answers.length; a++) {
@@ -3045,7 +3050,7 @@ const pencilNumber = (() => {
         ? (modeValid(q)?'답　'+dispAnsNums.join(', ')+'번':'답　미확정')
         : (sItem.isOk ? ('🎉 정답입니다! (답: ' + dispAnsNums.join(', ') + '번)') : ('❌ 오답입니다 (답: ' + dispAnsNums.join(', ') + '번)'));
       var hideBtnHtml = (mode === 'study' && allowStudyHide && state.studyHideAns)
-        ? '<button type="button" class="sbtn" style="padding:2px 8px;font-size:11px;" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">🙈 다시 가리기</button>'
+        ? '<button type="button" class="sbtn" style="padding:2px 8px;font-size:11px;" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">답 · 해설 접기</button>'
         : '<span>' + esc(q.id) + '</span>';
 
       expHtml = '<div class="exp-wrap">' +
@@ -8463,7 +8468,7 @@ const modeOriginal = (() => {
       (s.questionImageRequired&&!entry.qImgs?.length?'<p class="ms-trace">원본 문제 도판 누락</p>':'')+
       (rows?'<div class="choice-list">'+rows+'</div>':'')+
       '<details class="ms-reveal"'+(open?' open':'')+(preview?' data-ms-preview':'')+'>'+
-      '<summary><span>답 · 해설</span><span class="ms-show">보기</span><span class="ms-hide">접기</span></summary>'+
+      '<summary><span class="ms-show">답 · 해설 보기</span><span class="ms-hide">답 · 해설 접기</span></summary>'+
       '<div class="ms-content">'+(open?reveal(entry,preview):'')+'</div></details>'+(navFooterHtml||'')+'</div>';
   }
   function after(q,entry,order) {
