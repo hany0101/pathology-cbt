@@ -1111,6 +1111,34 @@ function srcGrid(lines){
  const parts=lines.map(([px,py,l,s,f,t])=>'<text x="'+px+'" y="'+py+'" style="--svg-size:'+s+'px" textLength="'+l+'" lengthAdjust="spacingAndGlyphs"'+((f&1)?' font-weight="700"':'')+((f&2)?' data-ink="1"':'')+((f&4)?' font-style="italic"':'')+'>'+esc(t)+'</text>');
  return '<div class="src-grid" tabindex="0" aria-label="원문 표와 주석"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[x,y,w,h].join(' ')+'" style="width:'+width+'px;min-width:min(100%,560px);height:auto">'+parts.join('')+'</svg></div>';
 }
+// Structured notes retain merged cells and the order of text and figures.
+function srcNoteTable(block,label){
+ const {widths,head,rows,kind,minEm}=block;
+ const columns=widths.map(n=>'<col style="width:'+n+'%">').join('');
+ const row=(cells,isHead)=>'<tr>'+cells.map((cell,i)=>{
+  const {text,colSpan=1,rowSpan=1}=typeof cell==='string'?{text:cell}:cell;
+  const rowTitle=!isHead&&i===0&&kind!=='plain'&&colSpan===1;
+  const tag=isHead||rowTitle?'th':'td';
+  const scope=isHead?(colSpan>1?'colgroup':'col'):rowTitle?'row':'';
+  const value=esc(text).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+  return '<'+tag+(scope?' scope="'+scope+'"':'')+(colSpan>1?' colspan="'+colSpan+'"':'')+
+   (rowSpan>1?' rowspan="'+rowSpan+'"':'')+'>'+value+'</'+tag+'>';
+ }).join('')+'</tr>';
+ const name=esc(label);
+ return '<div class="src-table-wrap" tabindex="0" role="region" aria-label="'+name+'">'+
+  '<table class="src-table src-table-'+kind+'" aria-label="'+name+'" style="min-width:'+minEm+'em">'+
+  '<colgroup>'+columns+'</colgroup>'+(head.length?'<thead>'+head.map(r=>row(r,true)).join('')+'</thead>':'')+
+  '<tbody>'+rows.map(r=>row(r,false)).join('')+'</tbody></table></div>';
+}
+function srcNoteBlocks(page,r){
+ let label='원본 슬라이드 '+page.slice(1)+'쪽 표';
+ return r.blocks.map(b=>{
+  if(typeof b==='string')return '<div class="src-line">'+esc(b)+'</div>';
+  if(b.heading){label=b.heading;return '<div class="src-subhead">'+esc(label)+'</div>'}
+  if(b.image)return srcPicture(page,r.b);
+  return srcNoteTable(b,label);
+ }).join('');
+}
 function srcNotes(id){
  const g=sourceGuide[id];if(!g)return '';
  const pages=g.pages;
@@ -1118,7 +1146,8 @@ function srcNotes(id){
   const r=sourcePages[page];
   if(!r)return '';
   let text='',tag=n?'<small class="src-page-tag">추가 자료 · '+page.slice(1)+'쪽</small>':'';
-  if(r.t){
+  if(r.blocks)text=srcNoteBlocks(page,r);
+  else if(r.t){
    let margin=Math.min(...r.t.map(v=>v[0]).filter(x=>x>=220));
    if(!Number.isFinite(margin))margin=Math.min(...r.t.map(v=>v[0]));
    text=r.t.map(([x,t])=>{
@@ -1126,7 +1155,7 @@ function srcNotes(id){
     return '<div class="src-line'+(/^(?:<b>)?\d+[.)]/.test(t)?' src-item':'')+'" style="--indent:'+indent+'">'+t+'</div>';
    }).join('');
   }else if(r.m)text=srcGrid(r.m);
-  if(r.b)text+=srcPicture(page,r.b);
+  if(!r.blocks&&r.b)text+=srcPicture(page,r.b);
   return text?'<div class="src-notes">'+tag+text+'</div>':'';
  }).join('');
  const originals=pages.map((page,n)=>'<small class="src-caption">'+(n?'추가 자료':'기출')+' · '+(({G:'총론',S:'각론 I',K:'각론 II',E:'각론 III'})[page[0]]||'각론')+' '+page.slice(1)+'쪽</small>'+srcPicture(page)).join('');

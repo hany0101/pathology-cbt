@@ -324,6 +324,39 @@ function modeRebuild(){
 
 // Chapter files contain no credentials or learner state. Prepare the full set before swapping it in.
 let publishedNotes={guide:{},pages:{}};
+function validNoteBlocks(page){
+ if(page.blocks==null)return true;
+ const positive=n=>Number.isInteger(n)&&n>0;
+ return Array.isArray(page.blocks)&&page.blocks.length>0&&page.blocks.every(b=>{
+  if(typeof b==='string')return true;
+  if(!b||typeof b!=='object')return false;
+  if(b.image===true)return !!page.b;
+  if(b.heading)return typeof b.heading==='string';
+  const {widths,head,rows,minEm,kind}=b;
+  if(!Array.isArray(widths)||!widths.every(positive)||widths.reduce((x,y)=>x+y,0)!==100||
+     !positive(minEm)||minEm>140||!['numbers','plain','row'].includes(kind)||
+     !Array.isArray(head)||!Array.isArray(rows)||!rows.length)return false;
+  // A cell spanning rows reserves its columns through the last covered row.
+  return [head,rows].every(group=>{
+   const occupied=Array(widths.length).fill(0);
+   return group.every((row,y)=>{
+    if(!Array.isArray(row))return false;
+    let x=0;
+    for(const c of row){
+     while(occupied[x]>y)x++;
+     const {text,colSpan=1,rowSpan=1}=typeof c==='string'?{text:c}:c||{};
+     if(typeof text!=='string'||!positive(colSpan)||!positive(rowSpan)||
+        x+colSpan>widths.length||y+rowSpan>group.length)return false;
+     for(let j=0;j<colSpan;j++){
+      if(occupied[x]>y)return false;
+      occupied[x++]=y+rowSpan;
+     }
+    }
+    return occupied.every(end=>end>y);
+   });
+  });
+ });
+}
 function validateChapterFile(file,chapter) {
  const {pack,guide,pages,archive=[]}=file;
  if(!pack?.productionEnabled||pack.chapter!==chapter||!Array.isArray(archive)||
@@ -331,6 +364,7 @@ function validateChapterFile(file,chapter) {
  const keys=new Set(pack.records.map(r=>r.sourceId));
  if(!guide||!pages||Object.keys(guide).some(k=>!keys.has(k)))throw Error(chapter+' · 해설 ID 오류');
  for(const [key,p] of Object.entries(pages)){
+  if(!validNoteBlocks(p))throw Error(chapter+' · '+key+' 표의 행과 열을 확인하세요.');
   if(!/^[A-Z]+\d+$/.test(key)||!/^[-\w]{12,220}$/.test(p.a?.[0])||!Number.isInteger(p.a?.[1]))throw Error(chapter+' · 도판 정보 오류');
   if(p.t?.some(([x,t])=>!Number.isFinite(x)||typeof t!=='string'||t.replace(/<\/?(?:b|em|u|i)>/g,'').includes('<'))||
      p.m?.some(row=>!row.slice(0,5).every(Number.isFinite))||

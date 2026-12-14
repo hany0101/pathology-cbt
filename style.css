@@ -1616,6 +1616,26 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .src-grid svg{display:block;max-width:none;fill:currentColor;font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:text;-webkit-user-select:text}
 .src-grid svg text{font-size:var(--svg-size)!important}
 .src-grid svg text[data-ink]{fill:var(--err)}
+.src-subhead{margin:13px 0 5px;color:var(--bc-title);font-weight:750;line-height:1.45}
+.src-subhead:first-child{margin-top:2px}
+.src-table-wrap{max-width:100%;min-width:0;overflow-x:auto;margin:12px 0 16px;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.src-table-wrap:focus-visible{outline:2px solid var(--bc-nav);outline-offset:1px}
+.src-notes .src-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:.92em;line-height:1.45;color:var(--txt);text-align:left;white-space:normal;border-block-start:2px solid var(--bc-nav);font-variant-numeric:tabular-nums}
+.src-table :is(th,td){border:0;border-block-end:1px solid var(--line);border-inline-end:1px solid var(--line);background:var(--card);padding:.62em .68em;vertical-align:top;overflow-wrap:anywhere;word-break:normal;text-align:left}
+.src-table tr>:last-child{border-inline-end:0}
+.src-table thead th{color:var(--bc-title);background:var(--bc-tint);text-align:center;font-weight:750;vertical-align:middle}
+.src-table tbody th{font-weight:650;color:var(--txt);background:var(--desk)}
+.src-table tbody th,.src-table:not(.src-table-plain) thead tr:first-child th:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 var(--line)}
+.src-table-numbers tbody th{background:var(--card);font-weight:450}
+.src-table-numbers tbody td:not([colspan]){text-align:center;vertical-align:middle;font-weight:550}
+.src-table-numbers tbody tr:has(th b)>*{background:var(--bc-selected);color:var(--bc-title)}
+.src-table-numbers td[colspan]{line-height:1.65}
+.src-table tbody tr:last-child>:is(th,td){border-block-end-color:var(--bc-border)}
+@media(max-width:600px){
+ .src-notes .src-table{font-size:.86em}
+ .src-table :is(th,td){padding:.56em .48em}
+ .src-table-numbers thead th{padding-inline:.22em}
+}
 .src-fold{margin:8px 0 12px;border:1px solid var(--line);background:var(--paper)}
 .src-fold>summary,.ms-reveal .src-fold>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:10px 14px;min-height:44px;background:var(--bc-selected);font:650 14px/1.5 var(--ui);color:var(--bc-title)}
 .src-fold>summary::-webkit-details-marker{display:none}
