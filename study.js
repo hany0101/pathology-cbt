@@ -1191,11 +1191,7 @@ function srcReason(entry,q,order){
 }
 function cbtExtras(entry,form){
   const id=entry?.sourceId||form?.id;
-  if(sourceGuide[id]){
-   const pics=cbtSupplements(entry,form).photos.filter(o=>!o.label?.match(/Q[0-9]{4}/)||o.label.includes(id));
-   const also=pics.length?'<details class="src-fold src-more"><summary>분책 보충 도판<small>'+pics.length+'장</small></summary>'+renderImgsHtml(pics,'보충 도판').replaceAll('<img ','<img loading="lazy" ')+'</details>':'';
-   return srcNotes(id)+also;
-  }
+  if(sourceGuide[id])return srcNotes(id);
   const {photos,concepts}=cbtSupplements(entry,form);
   return renderImgsHtml(photos,'해설 도판')+(concepts?'<section class="cbt-concepts"><h4>관련 개념</h4><div class="concept-box">'+srQRich(concepts)+'</div></section>':'');
 }
