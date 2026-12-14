@@ -1213,7 +1213,8 @@ function srcReason(entry,q,order){
     if(t)parts+=row(i+1,t);
    });
   }
-  return section('오답 해설',parts);
+  const answer=g.showCorrectReason===true&&g.key?section('정답 해설','<div class="cbt-why">'+esc(g.key)+'</div>'):'';
+  return answer+section('오답 해설',parts);
  }
  const reason=g.key||(study?entry.review?.readerText||entry.study.explanation:q.explanation)||'';
  return section(held?'보충 설명':'정답 해설',reason?'<div class="cbt-why">'+esc(reason)+'</div>':'');
