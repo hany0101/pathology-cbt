@@ -1,3 +1,4 @@
+import { conceptLayout } from './concept-layout.js';
 import { applyLectureLinks } from './lecture-links.js';
 import {
   XP, byId, filterPool, findItemById, getChapterCounts, isSelectionComplete, modeAliasLabel,
@@ -1125,20 +1126,98 @@ function cbtSupplements(entry,form){
 }
 // Original text is encoded at build time from verified slide pages. Clinical notes live separately.
 
-function srcPicture(page,box){
+function srcPicture(page,box,corner){
  const [fid,j]=sourcePages[page].a;
  const [x,y,w,h]=box||[0,0,720,540];
  const desc=(box?'관련 도판':'원본 슬라이드')+' '+page.slice(1)+'쪽';
  const width=1440*100/w,height=1080*100/h,left=-(x+720*(j%2))*100/w,top=-(y+540*Math.floor(j/2))*100/h;
+ // A few captions on the source slide overlap an empty corner of a figure.
+ const margin=corner?'<span aria-hidden="true" style="position:absolute;top:0;left:0;background:#fff;width:'+corner[0]+'%;height:'+corner[1]+'%"></span>':'';
  const img='<img alt="'+esc(desc)+'" data-src-plate="'+fid+'" width="3456" height="2592" style="width:'+width+'%;height:'+height+'%;left:'+left+'%;top:'+top+'%" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="https://lh3.googleusercontent.com/d/'+fid+'=s0">';
- return '<div class="src-slide"><button type="button" aria-pressed="false" aria-busy="true" aria-label="'+esc(desc)+' 확대" class="src-view" style="--ratio:'+w+'/'+h+';--natural:'+Math.max(320,Math.round(w*2.4))+'px;--zoom:'+Math.max(960,Math.round(w*3))+'px">'+img+'</button></div>';
+ return '<div class="src-slide"><button type="button" aria-pressed="false" aria-busy="true" aria-label="'+esc(desc)+' 확대" class="src-view" style="--ratio:'+w+'/'+h+';--natural:'+Math.max(320,Math.round(w*2.4))+'px;--zoom:'+Math.max(960,Math.round(w*3))+'px">'+img+margin+'</button></div>';
 }
 function srcGrid(lines){
  const x=Math.min(...lines.map(a=>a[0]))-3,y=Math.min(...lines.map(a=>a[1]-a[3]))-3;
  const w=Math.ceil(Math.max(...lines.map(a=>a[0]+a[2]))-x+4),h=Math.ceil(Math.max(...lines.map(a=>a[1]+a[3]*.36))-y+4);
  const width=Math.min(1350,Math.round(w*15/Math.max(7,lines.map(a=>a[3]).sort((a,b)=>a-b)[Math.floor(lines.length*.45)])));
  const parts=lines.map(([px,py,l,s,f,t])=>'<text x="'+px+'" y="'+py+'" style="--svg-size:'+s+'px" textLength="'+l+'" lengthAdjust="spacingAndGlyphs"'+((f&1)?' font-weight="700"':'')+((f&2)?' data-ink="1"':'')+((f&4)?' font-style="italic"':'')+'>'+esc(t)+'</text>');
- return '<div class="src-grid" tabindex="0" aria-label="원문 표와 주석"><svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[x,y,w,h].join(' ')+'" style="width:'+width+'px;min-width:min(100%,560px);height:auto">'+parts.join('')+'</svg></div>';
+ // Retain merged cells as a single scalable region. Start fitted, zoom on tap.
+ return '<div class="src-slide src-grid"><button type="button" class="src-view" aria-label="원문 표 확대" aria-pressed="false" '+
+  'style="--ratio:'+w+'/'+h+';--natural:100%;--zoom:max(145%,'+Math.max(960,Math.ceil(width*1.25))+'px)">'+
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[x,y,w,h].join(' ')+'">'+parts.join('')+'</svg></button></div>';
+}
+// Text and side notes use ordinary flow. Only list levels retain an indent.
+function srcParagraphs(lines,layout){
+ const {side=[],only,cuts={},join=[]}=layout||{};
+ const ids=only||lines.map((_,i)=>i);
+ const column=indices=>{
+  if(!indices.length)return '';
+  const start=Math.min(...indices.map(i=>lines[i][0]));
+  const rows=[];
+  for(const i of indices){
+   const [x,raw]=lines[i];
+   const t=cuts[i]?Array.from(raw).filter((c,j)=>!(/\s/.test(c)&&cuts[i].includes(j))).join(''):raw;
+   if(rows.length&&(join.includes(-i)||join.includes(i))){
+    const prev=rows[rows.length-1];
+    prev.html+=(join.includes(-i)?'':' ')+t;
+    continue;
+   }
+   const list=/^(?:\s|<[^>]+>)*(?:[▪■●•◆◼–▶]|\(?\d+[.)])/.test(t);
+   rows.push({html:t,indent:list?Math.min(2,Math.round((x-start)/24)):0});
+  }
+  return '<div class="src-group">'+rows.map(({html,indent})=>{
+   const numbered=/^(?:\s|<[^>]+>)*\d+[.)]/.test(html);
+   return '<div class="src-line'+(numbered?' src-item':'')+'" style="--indent:'+indent+'">'+html+'</div>';
+  }).join('')+'</div>';
+ };
+ return column(ids.filter(i=>!side.includes(i)))+column(side);
+}
+
+// Each run comes from the same private source as the original slide. Preserve
+// emphasis without treating a font change as a new paragraph or a new word.
+function srcRuns(lines,indices,layout){
+ let prev='';
+ return indices.map(i=>{
+  const [,,,,flags,raw]=lines[i];
+  const t=raw.trim();
+  if(!t)return '';
+  const tight=!prev||layout.tight?.includes(i)||/^[,.;:!?)\]}%]/.test(t)||/[(\[{/-]$/.test(prev);
+  const sep=prev&&(layout.br?.includes(i)||/^[•·]$/.test(t))?'<br>':tight?'':' ';
+  let value=esc(t);
+  if(flags&1)value='<b>'+value+'</b>';
+  if(flags&2)value='<em>'+value+'</em>';
+  if(flags&4)value='<i>'+value+'</i>';
+  prev=t;
+  return sep+value;
+ }).join('');
+}
+function srcFlowTable(rows,layout,render){
+ const headers=rows[0].map(render);
+ const cols=headers.map((_,i)=>'<col style="width:'+(layout.widths?.[i]||100/headers.length)+'%">').join('');
+ const paired=!!layout.sections;
+ const body=rows.slice(1).map((row,n)=>{
+  if(layout.sections?.includes(n+1))return '<tr><th colspan="'+headers.length+'">'+render(row[0])+'</th></tr>';
+  return '<tr>'+row.map((cell,i)=>{
+   const label=(i||paired)&&headers[i]?'<span class="src-cell-label" aria-hidden="true">'+headers[i]+'</span>':'';
+   return i||paired?'<td>'+label+render(cell)+'</td>':'<th scope="row">'+render(cell)+'</th>';
+  }).join('')+'</tr>';
+ }).join('');
+ return '<div class="src-flow-wrap"><table class="src-table src-flow-table"><colgroup>'+cols+
+  '</colgroup><thead><tr>'+headers.map(t=>'<th scope="col">'+t+'</th>').join('')+
+  '</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+function srcFlow(page,r,layout){
+ const render=indices=>srcRuns(r.m,indices,layout);
+ return layout.flow.map(([kind,part,corner])=>{
+  if(kind==='f')return srcPicture(page,part||r.b,corner);
+  if(kind==='v')return srcGrid(part.map(i=>r.m[i]));
+  if(kind==='t')return srcFlowTable(part,layout,render);
+  return '<div class="src-group">'+part.map(indices=>{
+   const first=r.m[indices[0]][5].trim();
+   const cls=/^\d+[.)]/.test(first)?' src-item':/^[▪■●•]$/.test(first)?' src-bullet':'';
+   return '<div class="src-line'+cls+'">'+render(indices)+'</div>';
+  }).join('')+'</div>';
+ }).join('');
 }
 // Structured notes retain merged cells and the order of text and figures.
 function srcNoteTable(block,label){
@@ -1175,16 +1254,14 @@ function srcNotes(id){
   const r=sourcePages[page];
   if(!r)return '';
   let text='',tag=n?'<small class="src-page-tag">추가 자료 · '+page.slice(1)+'쪽</small>':'';
+  const layout=conceptLayout(page,r);
   if(r.blocks)text=srcNoteBlocks(page,r);
-  else if(r.t){
-   let margin=Math.min(...r.t.map(v=>v[0]).filter(x=>x>=220));
-   if(!Number.isFinite(margin))margin=Math.min(...r.t.map(v=>v[0]));
-   text=r.t.map(([x,t])=>{
-    const indent=Math.min(5,Math.max(0,Math.round((x-margin)/24)));
-    return '<div class="src-line'+(/^(?:<b>)?\d+[.)]/.test(t)?' src-item':'')+'" style="--indent:'+indent+'">'+t+'</div>';
-   }).join('');
-  }else if(r.m)text=srcGrid(r.m);
-  if(!r.blocks&&r.b)text+=srcPicture(page,r.b);
+  else if(layout?.flow)text=srcFlow(page,r,layout);
+  else{
+   if(r.t)text=srcParagraphs(r.t,layout);
+   else if(r.m)text=srcGrid(r.m);
+   if(r.b)text+=srcPicture(page,layout?.box||r.b);
+  }
   return text?'<div class="src-notes">'+tag+text+'</div>':'';
  }).join('');
  const originals=pages.map((page,n)=>'<small class="src-caption">'+(n?'추가 자료':'기출')+' · '+(({G:'총론',S:'각론 I',K:'각론 II',E:'각론 III'})[page[0]]||'각론')+' '+page.slice(1)+'쪽</small>'+srcPicture(page)).join('');
@@ -1209,7 +1286,7 @@ document.addEventListener('click',ev=>{
  if(btn.dataset.fail){delete btn.dataset.fail;btn.setAttribute('aria-busy','true');img.dataset.step='0';img.src='https://lh3.googleusercontent.com/d/'+img.dataset.srcPlate+'=s0';return}
  const box=btn.parentElement,old=btn.getBoundingClientRect(),large=btn.getAttribute('aria-pressed')!=='true';
  const x=ev.detail?(ev.clientX-old.left)/old.width:.5,y=ev.detail?(ev.clientY-old.top)/old.height:.5;
- btn.setAttribute('aria-pressed',String(large));btn.setAttribute('aria-label',img.alt+(large?' 축소':' 확대'));
+ btn.setAttribute('aria-pressed',String(large));btn.setAttribute('aria-label',(img?.alt||'원문 표')+(large?' 축소':' 확대'));
  box.scrollLeft=large?Math.max(0,btn.offsetWidth*x-box.clientWidth/2):0;
  const dy=(btn.getBoundingClientRect().height-old.height)*y;
  if(Math.abs(dy)>2){

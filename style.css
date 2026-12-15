@@ -1604,7 +1604,7 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .src-section .src-title small{margin-inline-start:auto}
 .src-notes{font-size:calc(16px * var(--reading-scale,1));line-height:1.57;overflow-wrap:anywhere;word-break:normal;min-width:0}
 .src-notes+.src-notes{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
-.src-notes .src-line{padding-inline-start:calc(var(--indent)*1.04em);margin:3px 0;white-space:normal}
+.src-notes .src-line{padding-inline-start:calc(var(--indent,0)*.86em);margin:3px 0;white-space:normal}
 .src-notes .src-line.src-item{margin-top:9px}
 .src-notes .src-line:first-child{margin-top:0}
 .src-notes b{font-weight:750}
@@ -1612,7 +1612,11 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .src-notes u{text-underline-offset:3px}
 .src-page-tag{display:block;margin:0 0 6px}
 .src-grid{overflow:auto;overscroll-behavior-inline:contain;padding:6px 0;-webkit-overflow-scrolling:touch}
-.src-grid svg{display:block;max-width:none;fill:currentColor;font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:text;-webkit-user-select:text}
+.src-group+.src-group{margin-top:.92em;padding-top:.75em;border-top:1px solid var(--line)}
+.src-group .src-bullet{--indent:1}
+.src-group .src-bullet:first-child{--indent:0}
+.src-grid.src-slide .src-view{background:var(--card);color:var(--txt)}
+.src-grid svg{display:block;width:100%;height:auto;max-width:none;fill:currentColor;font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:text;-webkit-user-select:text}
 .src-grid svg text{font-size:var(--svg-size)!important}
 .src-grid svg text[data-ink]{fill:var(--err)}
 .src-subhead{margin:13px 0 5px;color:var(--bc-title);font-weight:750;line-height:1.45}
@@ -1634,6 +1638,18 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
  .src-notes .src-table{font-size:.86em}
  .src-table :is(th,td){padding:.56em .48em}
  .src-table-numbers thead th{padding-inline:.22em}
+}
+/* On narrow cards keep each row together, with visible field names. */
+.src-flow-wrap{container-type:inline-size;margin:.8em 0;min-width:0}
+.src-flow-table .src-cell-label{display:none}
+@container (max-width:32em){
+ .src-flow-table,.src-flow-table tbody,.src-flow-table tr{display:block}
+ .src-flow-table colgroup{display:none}
+ .src-flow-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .src-flow-table tbody tr>:is(th,td){display:block;position:static;border-inline-end:0;box-shadow:none}
+ .src-flow-table tbody tr>th{background:var(--bc-tint);color:var(--bc-title)}
+ .src-flow-table tbody td:empty,.src-flow-table tbody th:empty{display:none}
+ .src-flow-table .src-cell-label{display:block;font-size:.92em;color:var(--mut);font-weight:650;margin-bottom:.2em}
 }
 .src-fold{margin:8px 0 12px;border:1px solid var(--line);background:var(--paper)}
 .src-fold>summary,.ms-reveal .src-fold>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:10px 14px;min-height:44px;background:var(--bc-selected);font:650 14px/1.5 var(--ui);color:var(--bc-title)}
@@ -1657,7 +1673,7 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .src-reasons .src-reason span+span{padding-top:1px}
 .src-reasons+.cbt-comment{margin-top:6px}
 .src-empty{color:var(--mut);font-size:14px;line-height:1.7}
-@media(max-width:600px){.src-notes .src-line{padding-inline-start:calc(var(--indent)*.67em)}.src-section .src-title small{margin:0}.src-grid{font-size:14px}}
+@media(max-width:600px){.src-notes .src-line{padding-inline-start:calc(var(--indent,0)*.67em)}.src-section .src-title small{margin:0}.src-grid{font-size:14px}}
 
 /* Study source and graded-form provenance. No color effects are applied to plates. */
 .ms-source,.ms-after{min-width:0;overflow-wrap:anywhere}
