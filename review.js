@@ -566,18 +566,10 @@ function modeSourceURL(e){
  return url?url.split('#')[0]+'#page='+page:'';
 }
 function modeStrip(){
- const total=[...modeBank.chapters.values()].filter(c=>c.valid).length;
- return '<div class="mf-strip"><span><b>원본 대조 '+total+' / '+Object.keys(CH_MAP).length+'단원</b><span>실전 승인 '+modeBank.exam.size+'문항</span>'+
- (modeLocalOwner?'<strong>이 탭에만 적용</strong>':'')+(modeBank.errors.length?'<strong>자료 확인 필요</strong>':'')+
- '</span><button type="button" class="sbtn" onclick="app.modeTools()">'+(isAdmin()?'단원 검수 자료 관리':'단원별 검수 현황')+'</button></div>';
-}
-function modeStatus(){
- if(state.mode==='study')return '';
- const count=Object.keys(CH_MAP).filter(k=>state.selChs[k]&&modeBank.chapters.get(k)?.valid).length;
- const msg=state.mode==='exam'?'검수 대기 문항은 제외합니다. 세트와 중복 조건에 따라 출제 수가 줄어들 수 있습니다.':
-  state.mode==='study'?'원본 대조 전인 단원에는 기존 편집본을 표시합니다. 학습 완료 표시는 점수에 반영되지 않습니다.':
-  '원본 대조 전인 단원의 기존 편집본은 연습 전용입니다. 정답이 없거나 불명확한 경우는 제외합니다.';
- return '<p class="mf-help"><b>선택한 단원 중 '+count+'개 대조 완료</b><br>'+msg+'</p>';
+ const notes=[];
+ if(modeLocalOwner)notes.push('이 탭에만 적용');
+ if(modeBank.errors.length)notes.push('자료 확인 필요');
+ return notes.length?'<div class="mf-strip" role="status"><strong>'+notes.join(' · ')+'</strong></div>':'';
 }
 function modeSave(data,type,name){
  const href=URL.createObjectURL(new Blob([data],{type}));
@@ -750,6 +742,6 @@ const modeGuide="# 병리과 전문의시험 문제은행 · 챕터별 검수 JS
 
 export {
   installRelease, modeArchive, modeBank, modeDropLocal, modeIdentity, modeLocalOwner, modePast,
-  modeRebuild, modeSourceURL, modeStatus, modeStrip, modeTools, modeVersion, prepareRelease,
+  modeRebuild, modeSourceURL, modeStrip, modeTools, modeVersion, prepareRelease,
   sourceGuide, sourcePages
 };

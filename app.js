@@ -293,8 +293,8 @@ import {
     tab: 'quiz',         // quiz | notes | excluded
     notesSub: 'wrong',   // wrong | bm | stats
     openVols: { 1: true, 2: false, 3: false, 4: false, 5: false, 6: false },
-    selChs: { ch01: true, ch02: true },
-    mode: 'instant',     // study | instant | exam
+    selChs: {},
+    mode: null,          // selected explicitly on the setup screen
     studyView: 'card',   // card | list
     studyHideAns: true, // false: 정답·해설 항상 펼치기 | true: 정답·해설 가리기(클릭해 확인)
     studyRevealed: {},   // { [qid]: true } when studyHideAns === true
@@ -311,6 +311,11 @@ import {
     uData: { wrongNotes: {}, bookmarks: [], solved: {}, studyRead:{}, modeHistory:{}, adminQbApiUrl: DEFAULT_ADMIN_QB_API_URL, localOverrides: {} },
     ed: null             // active admin editor draft
   };
+
+  function clearQuizSelection() {
+    state.selChs = {};
+    state.mode = null;
+  }
 
   function isAdmin() {
     return !!(state.user && state.user.id.toLowerCase() === 'admin' && state.adminToken);
@@ -497,7 +502,7 @@ const portalGate = (() => {
  modeDropLocal();
  questionReports.clearSession();
  if(document.getElementById('srDialog')?.open)srWorkspace.close();
-    resumeFlush();state.session=null;
+    resumeFlush();state.session=null;clearQuizSelection();
     stopExamTimer();
     portalGate.lock(remote===true);
     document.getElementById('mainApp').style.display = 'none';
@@ -636,6 +641,7 @@ const examDay = (() => {
         '<span class="bdg b-adm">🛠️ ADMIN</span>' +
         '<button type="button" class="sbtn adm" data-qr-inbox>문항 신고함</button>' +
         '<button type="button" class="sbtn adm" onclick="app.openEditor(null)">+ 새 문항</button>' +
+        '<button type="button" class="sbtn adm" onclick="app.modeTools()">단원 자료 관리</button>' +
         '<button type="button" class="sbtn adm" onclick="app.openAdminServerModal()">⚙️ 편집서버 설정</button>';
     }
     var userBtn = state.user
@@ -647,7 +653,7 @@ const examDay = (() => {
 
     var dbColor = state.dbStatus === 'ok' ? '#059669' : (state.dbStatus === 'error' ? '#be123c' : '#4f46e5');
     sb.innerHTML =
-      '<div class="row"><span style="font-weight:800;color:' + dbColor + ';">' + esc(state.dbMsg) + '</span>' +
+      '<div class="row">' + (state.dbMsg ? '<span role="status" style="font-weight:800;color:' + dbColor + ';">' + esc(state.dbMsg) + '</span>' : '') +
       '<button type="button" class="sbtn" style="padding:2px 7px;font-size:11px;" onclick="app.reloadDb()">🔄 새로고침</button></div>' +
       '<div style="color:#64748b;font-weight:700;">' + esc(state.syncState) + '</div>';
   }
@@ -964,7 +970,7 @@ document.addEventListener('keydown',function accountKeys(e){
 
   /* ===== PUBLIC APP CONTROLLER ===== */
   window.app = {
-    goHome: function() { XP.route='free'; resumeFlush(); stopExamTimer(); state.tab = 'quiz'; state.session = null; renderAll(); },
+    goHome: function() { XP.route='free'; resumeFlush(); stopExamTimer(); state.tab = 'quiz'; state.session = null; clearQuizSelection(); renderAll(); },
     lockGate: lockApp,
     reloadDb: loadQuestionBank,
     closeLightbox: closeLightbox,
@@ -987,7 +993,7 @@ document.addEventListener('keydown',function accountKeys(e){
       for (var cid in CH_MAP) if (CH_MAP.hasOwnProperty(cid)) state.selChs[cid] = flag;
       renderMain();
     },
-    setMode: function(m) { state.mode = m; renderMain(); },
+    setMode: function(m) { state.mode = state.mode === m ? null : m; renderMain(); },
     setStudyView: function(v) { state.studyView = v; renderMain(); resumeKeep(); },
     setStudyHideAns: function(hideFlag) {
       state.studyHideAns = !!hideFlag;
@@ -1004,7 +1010,7 @@ document.addEventListener('keydown',function accountKeys(e){
     setQCount: function(c) { state.qCount = String(c || '30'); renderMain(); },
     togOpt: function(k) { state[k] = !state[k]; renderMain(); },
     start: function() { startSession(); },
-    exitSession: function() { resumeFlush(); stopExamTimer(); state.session = null; renderMain(); },
+    exitSession: function() { resumeFlush(); stopExamTimer(); state.session = null; clearQuizSelection(); renderMain(); },
 
     pickOption: function(qIdx, origNum) {
       var ses = state.session;

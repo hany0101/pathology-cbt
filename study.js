@@ -8,7 +8,7 @@ import {
   safeGet, safeSet, showToast, state, temporaryAccess
 } from './app.js';
 import {
-  modeBank, modeSourceURL, modeStatus, sourceGuide, sourcePages
+  modeBank, modeSourceURL, sourceGuide, sourcePages
 } from './review.js';
 import {
   questionReports, srQKey, srQPinButton, srQRich, srReadDb
@@ -230,13 +230,12 @@ const pencilNumber = (() => {
       var chHtml = '';
       for (var c = 0; c < vo.chapters.length; c++) {
         var ch = vo.chapters[c];
-        var cnt = (counts.q[ch.id] || 0) + (state.mode === 'study' ? (counts.e[ch.id] || 0) : 0);
+        var cnt = (counts.q[ch.id] || 0) + (!state.mode || state.mode === 'study' ? (counts.e[ch.id] || 0) : 0);
         vTotal += cnt;
         var isOn = !!state.selChs[ch.id];
         if (isOn) vSel += cnt;
-        chHtml += '<button type="button" class="ch-item ' + (isOn ? 'on' : (cnt === 0 ? 'off' : '')) + '" onclick="app.toggleCh(\'' + ch.id + '\')">' +
+        chHtml += '<button type="button" class="ch-item ' + (isOn ? 'on' : (cnt === 0 ? 'off' : '')) + '" aria-pressed="' + isOn + '" onclick="app.toggleCh(\'' + ch.id + '\')">' +
           '<span class="ch-name">' + (isOn ? '☑ ' : '☐ ') + esc(ch.name) + '</span>' +
-          (modeBank.chapters.get(ch.id)?.valid ? '<small class="mf-mark">대조 완료</small>' : '') +
           '<span class="bdg ' + (cnt > 0 ? 'b-pri' : 'b-mut') + '">' + cnt + '</span>' +
         '</button>';
       }
@@ -251,16 +250,20 @@ const pencilNumber = (() => {
       '</div>';
     }
 
+    var hasChapters = Object.values(state.selChs).some(Boolean);
     var availCnt = filterPool().length;
+    var startLabel = !state.mode && !hasChapters ? '단원과 풀이 모드를 선택해 주세요' :
+      !state.mode ? '풀이 모드를 선택해 주세요' : !hasChapters ? '출제 단원을 선택해 주세요' :
+      availCnt ? '시작하기 · ' + availCnt + '문항' : '조건에 맞는 문항이 없습니다';
     var modes = [
       { id: 'study', icon: '📖', title: '학습 모드', desc: '기출 문제를 읽고 답과 해설 도판을 확인합니다.' },
-      { id: 'instant', icon: '⚡', title: '즉시 채점 모드', desc: '검수한 단원은 승인본으로, 대조 전 단원은 기존 편집본으로 연습합니다.' },
-      { id: 'exam', icon: '📝', title: '실전 모의고사 모드', desc: '검수 승인된 출제본만 사용합니다. 공통보기형은 세트 전체가 출제됩니다.' }
+      { id: 'instant', icon: '⚡', title: '즉시 채점 모드', desc: '한 문제씩 풀고 바로 정답과 해설을 확인합니다.' },
+      { id: 'exam', icon: '📝', title: '실전 모의고사 모드', desc: '모든 문제를 푼 뒤 제출하면 점수와 해설을 확인할 수 있습니다.' }
     ];
     var modeHtml = '';
     for (var m = 0; m < modes.length; m++) {
       var md = modes[m];
-      modeHtml += '<button type="button" class="mode-card ' + (state.mode === md.id ? 'on' : '') + '" onclick="app.setMode(\'' + md.id + '\')">' +
+      modeHtml += '<button type="button" class="mode-card ' + (state.mode === md.id ? 'on' : '') + '" aria-pressed="' + (state.mode === md.id) + '" onclick="app.setMode(\'' + md.id + '\')">' +
         '<div style="font-size:18px;">' + md.icon + '</div>' +
         '<div><div style="font-weight:900;font-size:13.5px;">' + esc(md.title) + '</div>' +
         '<div style="font-size:11.8px;color:var(--mut);margin-top:2px;">' + esc(md.desc) + '</div></div>' +
@@ -297,9 +300,10 @@ const pencilNumber = (() => {
       '<div class="stack">' +
         '<div class="card pad stack">' +
           '<h2 style="margin:0;font-size:14.5px;font-weight:900;">2. 풀이 / 학습 모드</h2>' +
-          modeHtml + modeStatus() +
+          modeHtml +
         '</div>' +
         '<div class="card pad stack">' +
+          (state.mode ?
           '<h2 style="margin:0;font-size:14.5px;font-weight:900;">3. 문항 필터 및 옵션</h2>' +
           '<div class="row">' + fHtml + '</div>' +
           (state.mode !== 'study' ? (
@@ -321,8 +325,8 @@ const pencilNumber = (() => {
               '<button type="button" class="sbtn ' + (!state.studyHideAns ? 'on' : '') + '" onclick="app.setStudyHideAns(false)">📖 정답·해설 항상 펼치기</button>' +
               '<button type="button" class="sbtn ' + (state.studyHideAns ? 'on' : '') + '" onclick="app.setStudyHideAns(true)">🙈 정답·해설 가리기(클릭해 확인)</button>' +
             '</div>'
-          )) +
-          '<button type="button" class="cta-btn" '+(availCnt?'':'disabled')+' onclick="app.start()">'+(availCnt?'시작하기 · '+availCnt+'문항':state.mode==='exam'?'선택 범위에 승인 문항이 없습니다':'조건에 맞는 문항이 없습니다')+'</button>' +
+          )) : '') +
+          '<button type="button" class="cta-btn" '+(availCnt?'':'disabled')+' onclick="app.start()">'+startLabel+'</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -460,7 +464,7 @@ const pencilNumber = (() => {
           var acc = solvedCnt ? Math.round((okCnt / solvedCnt) * 100) : 0;
           rows += '<div class="card pad stack">' +
             '<div class="row" style="justify-content:space-between;">' +
-              '<span style="font-weight:900;">' + esc(ch.name) + (modeBank.chapters.get(ch.id)?.valid?' <small class="mf-mark">대조 완료</small>':'') + '</span>' +
+              '<span style="font-weight:900;">' + esc(ch.name) + '</span>' +
               '<span style="font-size:12px;font-weight:800;color:var(--sub);">풀이 ' + solvedCnt + '/' + qs.length + ' (' + pct + '%) · 정답률 ' + acc + '% · 오답노트 ' + wrCnt + '</span>' +
             '</div>' +
             '<div class="prog-track"><div class="prog-bar" style="width:' + pct + '%;"></div></div>' +

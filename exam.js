@@ -20,6 +20,14 @@ import {
 
   function startSession(overrideList, forcedMode) {
     var useMode = forcedMode || state.mode;
+    if (!['study','instant','exam'].includes(useMode)) {
+      showToast('풀이 모드를 선택해 주세요.');
+      return;
+    }
+    if (!overrideList && !Object.values(state.selChs).some(Boolean)) {
+      showToast('출제 단원을 선택해 주세요.');
+      return;
+    }
     var rawList = modeBuildList(overrideList || filterPool(),useMode);
     if(rawList.length && !state.session && state.uData.cbtResume && !state.uData.cbtResume.deleted &&
        !window.confirm('새 풀이를 시작하면 저장해 둔 이전 풀이는 사라집니다. 새로 시작할까요?'))return;
@@ -612,7 +620,7 @@ function xpPlanScreen(){
   const p=xpMakePlan();
   return '<div class="xp-columns"><section class="card pad xp-control">'+
     '<div class="xp-lead">2027 · 제70차 출제계획</div><h2>실전 모의고사</h2>'+
-    '<p class="xp-tip">검수 승인된 기출과 Robbins 예상문제 중 25개 분야의 정원을 충족한 경우에만 140문항을 출제합니다. 출처와 해설은 제출 후 공개합니다.</p>'+
+    '<p class="xp-tip">기출과 Robbins 예상문제로 25개 분야의 정원을 채우면 총 140문항을 출제합니다. 출처와 해설은 제출 후 공개합니다.</p>'+
     '<div class="xp-hr"><div id="xpRatio">'+xpRatioLabels()+'</div>'+
     '<input aria-label="기출 비율" type="range" min="0" max="100" step="1" value="'+XP.pct+'" id="xpRange" oninput="app.plusRatio(this.value)">'+
     '<div class="xp-presets">'+[100,90,80,70,50].map(v=>'<button class="sbtn" id="xpP'+v+'" aria-pressed="'+(v===XP.pct)+'" onclick="app.plusRatio('+v+')">'+v+' / '+(100-v)+'</button>').join('')+'</div></div>'+
@@ -622,7 +630,7 @@ function xpPlanScreen(){
     '<div class="xp-hr"><div id="xpBank" role="status">'+xpStatus()+'</div>'+
     '<div class="row"><button class="sbtn" id="xpRefresh" '+(XP.busy?'disabled':'')+' onclick="app.plusLoad()">다시 동기화</button>'+
     '<button class="sbtn" id="xpFileBtn" '+(XP.busy?'disabled':'')+' onclick="document.getElementById(\'xpFile\').click()">강의 JSON 열기</button><input id="xpFile" type="file" hidden multiple accept=".json,application/json" onchange="app.plusFiles(this)"></div></div>'+
-    '<details class="xp-info"><summary>문항 선정 기준</summary>기출은 검수 승인을 받은 출제본만 사용하며 구판은 제외합니다. 공통보기형은 한 분야 안에서 세트 전체를 배정하고, 중복 문항은 한 번만 출제합니다. Ch 01과 Ch 29는 검수자가 분야를 지정한 문항만 포함합니다. 문항 수는 선택 비율에 가장 가까운 정수로 계산하고, 한 문항을 두 분야에 중복 배정하지 않습니다. 단원과 주제 태그, 지문의 단서를 바탕으로 분야를 분류하므로 실제 시험 분류와 차이가 날 수 있습니다. 비율 조정을 허용해도 각 분야 정원은 유지합니다.</details>'+
+    '<details class="xp-info"><summary>문항 선정 기준</summary>구판 기출은 제외합니다. 공통보기형은 한 분야 안에서 세트 전체를 배정하고, 중복 문항은 한 번만 출제합니다. Ch 01과 Ch 29는 분야가 지정된 문항만 포함합니다. 문항 수는 선택 비율에 가장 가까운 정수로 계산하고, 한 문항을 두 분야에 중복 배정하지 않습니다. 단원과 주제 태그, 지문의 단서를 바탕으로 분야를 분류하므로 실제 시험 분류와 차이가 날 수 있습니다. 비율 조정을 허용해도 각 분야 정원은 유지합니다.</details>'+
     '</section><section class="card xp-sheet"><div class="pad"><h2>분야별 출제표</h2><p class="xp-tip">배정은 이번 모의고사에 들어갈 문항 수입니다. 보유는 해당 분야에서 선택할 수 있는 문항 수입니다.</p>'+
     '<details class="xp-info"><summary>수준별 목표　암기 24 · 판단 95 · 해결 21</summary><p>문항별 수준 태그가 없어 아래 수치는 출제계획의 목표로만 표시합니다.</p>'+
     '<table class="xp-table"><thead><tr><th>분야</th><th>암기</th><th>판단</th><th>해결</th></tr></thead><tbody>'+
@@ -660,7 +668,7 @@ function xpRatio(v){
 }
 function xpRun(list,extra,mode,shuffle,info){
   if(!list.length||state.dbStatus!=='ok'||state.session)return;
-  if(extra?.type==='plan'&&modeBuildList(list,'exam').length!==140){showToast('배정 가능한 승인 문항 수가 변경됐습니다. 다시 확인해 주세요.');return}
+  if(extra?.type==='plan'&&modeBuildList(list,'exam').length!==140){showToast('출제 가능한 문항 수가 바뀌었습니다. 다시 확인해 주세요.');return}
   const old=state.shuffleOpt;state.shuffleOpt=!!shuffle;
   try{startSession(list,mode);}finally{state.shuffleOpt=old;}
   if(!state.session)return;
@@ -721,7 +729,7 @@ function xpYearScreen(){
   if(!map.has(XP.year))XP.year=years[0]||0;
   const items=xpYearList(map.get(XP.year));
   return '<div class="xp-columns"><section class="card pad xp-control"><div class="xp-lead">기출 복원</div><h2>연도별 모의고사</h2>'+
-    '<p class="xp-tip">교시와 원문 번호 순으로 풉니다. 검수 승인된 기출만 포함하며 연도 표기가 없으면 마지막 기출 연도를 사용합니다. 번호 미상은 끝에 배치합니다. 선지는 저장된 순서로 표시합니다.</p>'+
+    '<p class="xp-tip">교시와 원문 번호 순으로 풉니다. 연도 표기가 없으면 마지막 기출 연도를 사용합니다. 번호 미상은 끝에 배치합니다. 선지는 저장된 순서로 표시합니다.</p>'+
     '<div class="xp-years">'+years.map(y=>'<button class="sbtn" aria-pressed="'+(y===XP.year)+'" onclick="app.plusYear('+y+')"><b>'+y+'년</b><small>'+map.get(y).length+'문항</small></button>').join('')+'</div>'+
     '<label class="xp-check"><input type="checkbox" onchange="app.plusOld(this.checked)" '+(XP.old?'checked':'')+'> 구판 기준 문항 포함</label>'+
     '<button class="cta-btn" onclick="app.plusStartYear()" '+(items.length?'':'disabled')+'>'+(items.length?XP.year+'년 '+items.length+'문항 시작하기':'출제할 문항 없음')+'</button></section>'+
@@ -876,13 +884,14 @@ function modeBuildList(list,type){
 }
 function modeCount(){
  const q={},e={};
- for(const row of modeRows(state.mode)){
+ for(const row of modeRows(state.mode || 'study')){
   const map=row.kind==='E'?e:q;
   map[row.chId]=(map[row.chId]||0)+1;
  }
  return {q,e};
 }
 function modeFilter(){
+ if(!state.mode || !Object.values(state.selChs).some(Boolean))return [];
  const study=state.mode==='study',list=modeRows(state.mode).filter(q=>{
   if(!state.selChs[q.chId]||(!study&&state.hideOutdated&&q.isOutOfDate))return false;
   const s=modeBank.study.get(q.id);

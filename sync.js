@@ -821,9 +821,8 @@ function activate(data,msg){
  installRelease(data.release);
  state.modeSheetIncomplete=false;
  rebuildWithOverrides();
- if(!Object.values(state.selChs).some(Boolean))for(const q of QUESTIONS)state.selChs[q.chId]=true;
  state.dbStatus='ok';
- state.dbMsg=msg+' · 검수 '+modeBank.chapters.size+'개 단원 · 학습 '+modeBank.study.size+'문항 · 실전 '+modeBank.exam.size+'문항';
+ state.dbMsg=msg;
  renderAll();
  srCacheBoard(modeRows('instant'));
 }
@@ -841,7 +840,7 @@ function loadQuestionBank(){
 }
 async function refreshBank(){
  state.dbStatus='loading';state.modeSheetIncomplete=true;
- state.dbMsg='문제은행과 단원별 검수 자료 확인 중…';renderHeader();
+ state.dbMsg='문제은행을 불러오는 중…';renderHeader();
  const db=await openBankCache();
  try{
   const last=await readCache(db,'last-good');
@@ -860,7 +859,7 @@ async function refreshBank(){
    if(state.session){
     state.dbMsg='기존 문항으로 풀이 중 · 완료 후 새로고침 가능';renderHeader();
    }else if(!modeLocalOwner){
-    activate(data,(data.changes.size?'단원 '+data.changes.size+'개 갱신':'최신 자료')+(saved?'':' · 기기 저장 불가'));
+    activate(data,saved?'':'기기에 저장하지 못했습니다.');
    }
   }catch(err){
    console.warn('CBT sync',err);
