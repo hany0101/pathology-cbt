@@ -1704,8 +1704,8 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
  grid-row:1;z-index:1;width:min(100%,112px);min-height:46px;
  padding:8px 3px;font-size:14px;white-space:nowrap;touch-action:manipulation;
 }
-.study-controls>.sbtn:first-child{grid-column:1;justify-self:end}
-.study-controls>.sbtn:last-child{grid-column:3;justify-self:start}
+.study-controls>.sbtn:first-child{grid-column:1;justify-self:start}
+.study-controls>.sbtn:last-child{grid-column:3;justify-self:end}
 .ms-source .study-controls>details.ms-reveal{grid-area:1 / 1 / 2 / -1;margin:0;min-width:0}
 .ms-source .study-controls>.ms-reveal>summary,.study-controls>button.reveal-toggle-btn{
  width:var(--toggle-width);min-height:46px;padding:8px 4px;gap:8px;white-space:nowrap;
