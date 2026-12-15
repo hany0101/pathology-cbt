@@ -1,3 +1,4 @@
+import { applyLectureLinks } from './lecture-links.js';
 import {
   XP, byId, filterPool, findItemById, getChapterCounts, isSelectionComplete, modeAliasLabel,
   modeFallbackBadge, modeHasRead, modeItem, modeLegacyBanner, modeMarkRead, modeNav, modeRows,
@@ -634,6 +635,12 @@ const pencilNumber = (() => {
       }
       return item;
     }
+    // Board explanations can be opened before IndexedDB hydration finishes.
+    applyLectureLinks(refIndex, packs, byId);
+    linkedCount = Array.from(refIndex.keys()).filter(k=>!k.startsWith('PX:')).length;
+    window.addEventListener('storage',event=>{
+      if(event.key==='robbins_manifest_v1')applyLectureLinks(refIndex, packs, byId);
+    });
     function reindex() {
       byId.clear(); refIndex.clear();
       skipped=review=duplicates=linkedCount=0;
@@ -701,6 +708,9 @@ const pencilNumber = (() => {
           q.studyMeta=refIndex.get(code)[0];
         }
       }
+      // Cached figure references and repeated section headings must not
+      // replace a verified paragraph, even after a manual import or refresh.
+      applyLectureLinks(refIndex, packs, byId);
       for(const k of conflicts){if(byId.delete(k))skipped++;refIndex.delete(k);}
       for(const k of refIndex.keys())if(!k.startsWith('PX:'))linkedCount++;
     }
@@ -976,12 +986,14 @@ function xpReaderLink(q){
     }
     return base+'#cbt-link?'+p.toString();
   };
-  const first=meta.find(m=>m.cardId&&m.chapterId===ch)||meta.find(m=>m.cardId)||meta[0];
+  const first=meta.find(m=>m.curated)||meta.find(m=>m.cardId&&m.chapterId===ch)||meta.find(m=>m.cardId)||meta[0];
   const href=link(first);
   if(!href)return '<button type="button" class="sbtn" '+xpAct('plusStudy',id)+'>관련 강의 보기 ↗</button>';
   const key=' target="'+open+'" rel="noopener noreferrer"';
-  const more=meta.filter(m=>m!==first).map(m=>'<a class="xp-target" href="'+esc(link(m))+'"'+key+'>'+esc(m.title||m.partTitle||m.packId)+' ↗</a>').join('');
-  return '<a class="sbtn xp-direct" href="'+esc(href)+'"'+key+'>관련 강의 보기 ↗</a>'+
+  const caption=m=>[m.label,m.title||m.partTitle||m.packId].filter(Boolean).join(' · ');
+  const hint=first?.curated?' title="'+esc(caption(first))+'"':'';
+  const more=meta.filter(m=>m!==first).map(m=>'<a class="xp-target" href="'+esc(link(m))+'"'+key+'>'+esc(caption(m))+' ↗</a>').join('');
+  return '<a class="sbtn xp-direct" href="'+esc(href)+'"'+key+hint+'>관련 강의 보기 ↗</a>'+
     (more?'<details class="xp-more"><summary>다른 관련 강의</summary>'+more+'</details>':'');
 }
 function xpLinks(q){
@@ -1003,7 +1015,7 @@ function xpTargets(q,base){
     const p=new URLSearchParams({chapter:m.chapterId,pack:m.packId,qid:q.id});
     if(m.cardId){p.set('card',m.cardId);p.set('page',String(m.pageIndex));}
     return link(base+'#cbt-link?'+p.toString(),m.title||m.partTitle||m.packId,
-      (m.cardId?'연결 문단 · ':'연결 절 · ')+(m.partTitle||m.packId));
+      (m.label?m.label+' · ':m.cardId?'연결 문단 · ':'연결 절 · ')+(m.partTitle||m.packId));
   }).join('');
   if(/^ch\d{2}$/.test(q.chId))return link(base+'#cbt-link?chapter='+encodeURIComponent(q.chId)+'&qid='+encodeURIComponent(q.id),
     CH_MAP[q.chId]||q.chId,'지정된 문단을 찾지 못해 단원 목차를 엽니다.');
