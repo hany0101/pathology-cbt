@@ -1592,8 +1592,8 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .cbt-comment b{display:block;color:var(--bc-copper);margin-bottom:4px}
 .cbt-concepts{overflow-wrap:anywhere}
 .cbt-concepts .concept-box{overflow:auto}
-.ms-source:has(>details.ms-reveal[open]) .ms-option[data-key-match]{border-color:var(--ok-bd);color:var(--ok);background:var(--ok-bg);box-shadow:none}
-.ms-source:has(>details.ms-reveal[open]) .ms-option[data-key-match] .ms-option-label{color:var(--ok)}
+.ms-source:has(details.ms-reveal[open]) .ms-option[data-key-match]{border-color:var(--ok-bd);color:var(--ok);background:var(--ok-bg);box-shadow:none}
+.ms-source:has(details.ms-reveal[open]) .ms-option[data-key-match] .ms-option-label{color:var(--ok)}
 .ms-source .ms-row:empty{display:none}
 
 /* Original slide notes and independent answer commentary */
@@ -1689,11 +1689,37 @@ button.sr-qpin[aria-pressed=true]{color:var(--bc-nav);border-color:var(--bc-edge
 .ms-source .ms-reveal>summary::after,button.reveal-toggle-btn::after{
  content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)
 }
-.ms-source .ms-reveal[open]>summary{color:var(--bc-nav);background:var(--bc-selected);border-color:var(--bc-border)}
-.ms-source .ms-reveal[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.ms-source .ms-reveal[open]>summary,button.reveal-toggle-btn[aria-expanded=true]{color:var(--bc-nav);background:var(--bc-selected);border-color:var(--bc-border)}
+.ms-source .ms-reveal[open]>summary::after,button.reveal-toggle-btn[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .ms-source .ms-reveal>summary:focus-visible,button.reveal-toggle-btn:focus-visible{outline:2px solid var(--bc-nav);outline-offset:3px}
 .ms-source .ms-reveal>summary:active,button.reveal-toggle-btn:active{filter:brightness(.89)}
 .ms-reveal:not([open]) .ms-hide,.ms-reveal[open] .ms-show{display:none}
+/* Keep the native summary centered. Its explanation still spans the full card. */
+.study-controls {
+ --toggle-width:clamp(110px,42%,166px);
+ display:grid;grid-template-columns:minmax(0,1fr) var(--toggle-width) minmax(0,1fr);
+ align-items:start;column-gap:clamp(4px,1.5%,12px);margin:18px 0 6px;
+}
+.study-controls>.sbtn {
+ grid-row:1;z-index:1;width:min(100%,112px);min-height:46px;
+ padding:8px 3px;font-size:14px;white-space:nowrap;touch-action:manipulation;
+}
+.study-controls>.sbtn:first-child{grid-column:1;justify-self:end}
+.study-controls>.sbtn:last-child{grid-column:3;justify-self:start}
+.ms-source .study-controls>details.ms-reveal{grid-area:1 / 1 / 2 / -1;margin:0;min-width:0}
+.ms-source .study-controls>.ms-reveal>summary,.study-controls>button.reveal-toggle-btn{
+ width:var(--toggle-width);min-height:46px;padding:8px 4px;gap:8px;white-space:nowrap;
+}
+.study-controls>button.reveal-toggle-btn{grid-area:1 / 2;width:100%}
+.grid-quiz .card>.study-controls:has(>details.ms-reveal:not([open]))+.row{display:none}
+@media(max-width:480px){
+ .study-controls>.sbtn{font-size:13px}
+ .ms-source .study-controls>.ms-reveal>summary,.study-controls>button.reveal-toggle-btn{font-size:14px;gap:6px}
+}
+@media(max-width:360px){
+ .study-controls>.sbtn{font-size:12.5px}
+ .ms-source .study-controls>.ms-reveal>summary,.study-controls>button.reveal-toggle-btn{font-size:13px}
+}
 .ms-reveal .ms-content,.ms-after{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 0}
 .ms-content section,.ms-after section{min-width:0}
 .ms-content section+section,.ms-after section+section,.ms-trace,.ms-after .ms-trace-open{padding-top:14px;border-top:1px solid var(--rule)}

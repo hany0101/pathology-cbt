@@ -989,8 +989,12 @@ function modeResult(it,q){
 function modeAliasLabel(a){
  return '<div class="card pad mf-alias"><b>'+esc(a.id)+' · '+esc(a.text)+'</b> 원본 제목으로 분류했습니다. 기존 기록은 유지됩니다.<br>연결 문항 '+a.childIds.map(esc).join(' · ')+renderBookmarkBtn(a.id)+renderWrongReleaseBar(a.id)+'</div>';
 }
-function modeNav(i,n){
- return '<div class="row mf-nav"><button class="sbtn" type="button" '+(!i?'disabled':'')+' onclick="app.moveIdx('+(i-1)+')">이전 문항</button><button type="button" class="sbtn on" '+(i>=n-1?'disabled':'')+' onclick="app.moveIdx('+(i+1)+')">다음 문항</button></div>';
+function modeNav(i,n,center=''){
+ const cls=center?'study-controls':'row mf-nav';
+ return '<div class="'+cls+'">'+
+   '<button class="sbtn" type="button" '+(!i?'disabled':'')+' onclick="app.moveIdx('+(i-1)+')">이전 문항</button>'+
+   center+
+   '<button type="button" class="sbtn on" '+(i>=n-1?'disabled':'')+' onclick="app.moveIdx('+(i+1)+')">다음 문항</button></div>';
 }
 
 export {

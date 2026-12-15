@@ -38,6 +38,18 @@ import {
       '<button type="button" class="sbtn ok" onclick="app.releaseWrong(\'' + esc(id) + '\')">✓ 오답노트에서 해제</button></div>';
   }
 
+  // Only single-question study sessions have a current item to move from.
+  function studyControls(center) {
+    const session=state.session;
+    return state.tab==='quiz' && session?.mode==='study' && state.studyView==='card'
+      ? modeNav(session.idx,session.items.length,center) : center;
+  }
+
+  function studyToggle(id,hidden) {
+    return studyControls('<button type="button" class="reveal-toggle-btn" aria-expanded="'+(!hidden)+
+      '" onclick="app.toggleStudyReveal(\''+esc(id)+'\')">답 · 해설 '+(hidden?'보기':'접기')+'</button>');
+  }
+
   /* Excluded card: qImgs ABOVE green answer box, expImgs BELOW explanation; respects studyHideAns */
   function renderExcludedCard(ex, idxLabel, allowStudyHide, navFooterHtml) {
     if(modeBank.aliases.has(ex.id))return modeAliasLabel(modeBank.aliases.get(ex.id));
@@ -46,12 +58,13 @@ import {
     var isHidden = !!(allowStudyHide && state.studyHideAns && !state.studyRevealed[ex.id]);
     var answerAndExpHtml = '';
     if (isHidden) {
-      answerAndExpHtml =
-        '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">답 · 해설 보기</button>';
+      answerAndExpHtml = studyToggle(ex.id,true);
     } else {
-      var hideAgainBtn = (allowStudyHide && state.studyHideAns)
-        ? '<div class="row" style="justify-content:flex-end;"><button type="button" class="sbtn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">답 · 해설 접기</button></div>'
-        : '';
+      var hideAgainBtn = '';
+      if (allowStudyHide && state.studyHideAns) {
+        hideAgainBtn = navFooterHtml ? studyToggle(ex.id,false)
+          : '<div class="row" style="justify-content:flex-end;"><button type="button" class="sbtn" onclick="app.toggleStudyReveal(\'' + esc(ex.id) + '\')">답 · 해설 접기</button></div>';
+      }
       answerAndExpHtml =
         hideAgainBtn +
         '<div class="ans-banner">✓ 답: ' + esc(ex.answerText || '미상') + '</div>' +
@@ -73,7 +86,7 @@ import {
       '<div class="q-stem">' + esc(ex.stem) + '</div>' +
       renderImgsHtml(ex.qImgs, '문항 제시 자료') +
       answerAndExpHtml +
-      (navFooterHtml || '') +
+      (isHidden ? '' : navFooterHtml || '') +
     '</div>';
   }
 
@@ -159,7 +172,7 @@ const pencilNumber = (() => {
 
     var expHtml = '';
     if (studyHidden) {
-      expHtml = '<button type="button" class="reveal-toggle-btn" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">답 · 해설 보기</button>';
+      expHtml = studyToggle(q.id,true);
     } else if (reveal) {
       var dispAnsNums = [];
       for (var a = 0; a < q.answers.length; a++) {
@@ -171,12 +184,12 @@ const pencilNumber = (() => {
       var bannerTxt = (mode === 'study')
         ? (modeValid(q)?'답　'+dispAnsNums.join(', ')+'번':'답　미확정')
         : (sItem.isOk ? ('🎉 정답입니다! (답: ' + dispAnsNums.join(', ') + '번)') : ('❌ 오답입니다 (답: ' + dispAnsNums.join(', ') + '번)'));
-      var hideBtnHtml = (mode === 'study' && allowStudyHide && state.studyHideAns)
-        ? '<button type="button" class="sbtn" style="padding:2px 8px;font-size:11px;" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">답 · 해설 접기</button>'
-        : '<span>' + esc(q.id) + '</span>';
-
-      expHtml = '<div class="exp-wrap">' +
-        '<div class="exp-top ' + bannerCls + '"><span>' + esc(bannerTxt) + '</span>' + hideBtnHtml + '</div>' +
+      const toggle = mode === 'study' && allowStudyHide && state.studyHideAns;
+      const inlineToggle = toggle && state.studyView === 'card';
+      const bannerEnd = !toggle ? '<span>' + esc(q.id) + '</span>' : inlineToggle ? ''
+        : '<button type="button" class="sbtn" style="padding:2px 8px;font-size:11px;" onclick="app.toggleStudyReveal(\'' + esc(q.id) + '\')">답 · 해설 접기</button>';
+      expHtml = (inlineToggle ? studyToggle(q.id,false) : '') + '<div class="exp-wrap">' +
+        '<div class="exp-top ' + bannerCls + '"><span>' + esc(bannerTxt) + '</span>' + bannerEnd + '</div>' +
         renderWrongReleaseBar(q.id) +
         '<div class="pad stack">' +
           (q.modeForm&&sourceGuide[q.id]?srcReason(sItem._original||modeBank.study.get(q.id),q,order):q.explanation ? '<div style="font-size:13.8px;line-height:1.65;white-space:pre-wrap;">' + esc(q.explanation) + '</div>' : '') +
@@ -188,7 +201,7 @@ const pencilNumber = (() => {
     }
 
     var actionRow = '';
-    if (mode !== 'study' || (allowStudyHide && state.studyView === 'card')) {
+    if (mode !== 'study' || (allowStudyHide && state.studyView === 'card' && !studyHidden)) {
       var gradeBtn = '';
       if (mode === 'instant' && !sItem.graded && !state.session?.prior) {
         gradeBtn = '<button type="button" class="sbtn on" style="padding:9px 16px;font-size:13px;" onclick="app.gradeInstant(' + qIdx + ')">✓ 정답 확인</button>';
@@ -1437,6 +1450,9 @@ const modeOriginal = (() => {
         (mark?' data-key-match':'')+(!text.trim()?' disabled':'')+'><span class="ms-option-label">'+(origLabel?esc(origLabel):'·')+'</span><span>'+
         (text.trim()?esc(text):preview?'<i>원문 공란</i>':'<i>—</i>')+'</span></button>';
     }).join('');
+    const disclosure='<details class="ms-reveal"'+(open?' open':'')+(preview?' data-ms-preview':'')+'>'+
+      '<summary><span class="ms-show">답 · 해설 보기</span><span class="ms-hide">답 · 해설 접기</span></summary>'+
+      '<div class="ms-content">'+(open?reveal(entry,preview):'')+'</div></details>';
     return '<div class="card pad ms-source" data-ms-source="'+esc(id)+'">'+
       '<div class="row ms-top"><div class="row">'+badges+'</div>'+tools+'</div>'+
       '<div class="ms-row">'+(preview?source(entry):'<button type="button" data-ms-read="'+esc(id)+'" class="sbtn" aria-pressed="'+read+'">'+(read?'✓ 학습 완료':'학습 완료 표시')+'</button>')+'</div>'+
@@ -1445,9 +1461,7 @@ const modeOriginal = (() => {
       renderImgsHtml(entry.qImgs||[],'문제 도판')+
       (s.questionImageRequired&&!entry.qImgs?.length?'<p class="ms-trace">원본 문제 도판 누락</p>':'')+
       (rows?'<div class="choice-list">'+rows+'</div>':'')+
-      '<details class="ms-reveal"'+(open?' open':'')+(preview?' data-ms-preview':'')+'>'+
-      '<summary><span class="ms-show">답 · 해설 보기</span><span class="ms-hide">답 · 해설 접기</span></summary>'+
-      '<div class="ms-content">'+(open?reveal(entry,preview):'')+'</div></details>'+(navFooterHtml||'')+'</div>';
+      (navFooterHtml ? studyControls(disclosure) : disclosure)+(navFooterHtml||'')+'</div>';
   }
   function after(q,entry,order) {
     const f=q.modeForm;
