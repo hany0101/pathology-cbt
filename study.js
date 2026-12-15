@@ -1195,11 +1195,14 @@ function srcFlowTable(rows,layout,render){
  const headers=rows[0].map(render);
  const cols=headers.map((_,i)=>'<col style="width:'+(layout.widths?.[i]||100/headers.length)+'%">').join('');
  const paired=!!layout.sections;
+ // Keep a shared response label across distinct mechanism/example pairs.
  const body=rows.slice(1).map((row,n)=>{
   if(layout.sections?.includes(n+1))return '<tr><th colspan="'+headers.length+'">'+render(row[0])+'</th></tr>';
+  const span=layout.rowSpans?.[n+1]||1;
   return '<tr>'+row.map((cell,i)=>{
+   if(cell===null)return '';
    const label=(i||paired)&&headers[i]?'<span class="src-cell-label" aria-hidden="true">'+headers[i]+'</span>':'';
-   return i||paired?'<td>'+label+render(cell)+'</td>':'<th scope="row">'+render(cell)+'</th>';
+   return i||paired?'<td>'+label+render(cell)+'</td>' :'<th '+(span>1?'scope="rowgroup" rowspan="'+span+'"':'scope="row"')+'>'+render(cell)+'</th>';
   }).join('')+'</tr>';
  }).join('');
  return '<div class="src-flow-wrap"><table class="src-table src-flow-table"><colgroup>'+cols+
@@ -1249,8 +1252,13 @@ function srcNoteBlocks(page,r){
 }
 function srcNotes(id){
  const g=sourceGuide[id];if(!g)return '';
- const pages=g.pages;
- const notes=pages.map((page,n)=>{
+ // Keep original slides available when a duplicated question has a clearer
+ // explanation in a different source volume. Local previews may omit it.
+ const pages=[...new Set([...g.pages,...(g.extraSlides||[]).filter(p=>sourcePages[p])])];
+ const sources=g.conceptPages?.length&&g.conceptPages.every(p=>sourcePages[p])?g.conceptPages:g.pages;
+ const volume=p=>({G:'총론',S:'각론 I',K:'각론 II',E:'각론 III'})[p[0]]||'각론';
+ const origin=sources===g.pages?'기출 슬라이드 원문':volume(sources[0])+' 원문';
+ const notes=sources.map((page,n)=>{
   const r=sourcePages[page];
   if(!r)return '';
   let text='',tag=n?'<small class="src-page-tag">추가 자료 · '+page.slice(1)+'쪽</small>':'';
@@ -1264,8 +1272,8 @@ function srcNotes(id){
   }
   return text?'<div class="src-notes">'+tag+text+'</div>':'';
  }).join('');
- const originals=pages.map((page,n)=>'<small class="src-caption">'+(n?'추가 자료':'기출')+' · '+(({G:'총론',S:'각론 I',K:'각론 II',E:'각론 III'})[page[0]]||'각론')+' '+page.slice(1)+'쪽</small>'+srcPicture(page)).join('');
- return '<section class="src-section"><div class="src-title">관련 개념<small>기출 슬라이드 원문 · '+pages[0].slice(1)+'쪽</small></div>'+
+ const originals=pages.map((page,n)=>'<small class="src-caption">'+(n?'추가 자료':'기출')+' · '+volume(page)+' '+page.slice(1)+'쪽</small>'+srcPicture(page)).join('');
+ return '<section class="src-section"><div class="src-title">관련 개념<small>'+origin+' · '+sources[0].slice(1)+'쪽</small></div>'+
   (notes||'<div class="src-empty">원본 슬라이드에 별도 개념 설명이 없습니다.</div>')+'</section>'+
   '<details class="src-fold"><summary>원본 슬라이드<small>'+pages.length+'장</small></summary>'+originals+'</details>';
 }

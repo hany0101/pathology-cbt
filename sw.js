@@ -1,6 +1,6 @@
 // Only public, same-directory interface files. Never intercept Sheets, credentials or user activity.
 const prefix='pathology-cbt-ui-';
-const version=prefix+'20261215-concept-layout1';
+const version=prefix+'20261215-cbt-key-table1';
 const root=self.registration.scope;
 const paths=['','index.html','app.js','admin.js','study.js','concept-layout.js','lecture-links.js','sync.js','exam.js','recall.js','review.js','style.css',
  'assets/micrograph.webp','assets/colon.webp','assets/correct.svg','assets/incorrect.svg','assets/icons.woff'];
