@@ -1007,7 +1007,7 @@ function xpReaderLink(q){
   const caption=m=>[m.label,m.title||m.partTitle||m.packId].filter(Boolean).join(' · ');
   const hint=first?.curated?' title="'+esc(caption(first))+'"':'';
   const more=meta.filter(m=>m!==first).map(m=>'<a class="xp-target" href="'+esc(link(m))+'"'+key+'>'+esc(caption(m))+' ↗</a>').join('');
-  return '<a class="sbtn xp-direct" href="'+esc(href)+'"'+key+hint+'>관련 강의 보기 ↗</a>'+
+  return '<a class="sbtn xp-direct" href="'+esc(href)+'"'+key+hint+'>'+(first?.background?'배경 강의 보기':'관련 강의 보기')+' ↗</a>'+
     (more?'<details class="xp-more"><summary>다른 관련 강의</summary>'+more+'</details>':'');
 }
 function xpLinks(q){
