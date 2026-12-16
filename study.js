@@ -984,6 +984,16 @@ function xpBase(){
 }
 function xpAct(fn,id){return 'onclick="app.'+fn+'('+esc(JSON.stringify(String(id||'')))+')"';}
 // Let the reader resolve the Q number even when this tab has no cached lecture index.
+function lectureAddress(base,params,meta){
+  const url=new URL(base);
+  if(url.origin===location.origin && /^\/robbins-study\/(?:index\.html)?$/.test(url.pathname)){
+    // Avoid reusing a reader page cached before the paragraph-link update.
+    url.searchParams.set('reader','2');
+    if(Number.isInteger(meta?.titleHash) && params.has('card'))params.set('sig',String(meta.titleHash));
+  }
+  url.hash='cbt-link?'+params.toString();
+  return url.href;
+}
 function xpReaderLink(q){
   const id=String(q.id||''),ch=String(q.chId||modeBank.study.get(id)?.chapter||'');
   const open=temporaryAccess()?'_self':'_blank';
@@ -998,7 +1008,7 @@ function xpReaderLink(q){
       p.set('pack',m.packId);
       if(valid(m.cardId)){p.set('card',m.cardId);if(Number.isInteger(m.pageIndex)&&m.pageIndex>=0&&m.pageIndex<100000)p.set('page',m.pageIndex)}
     }
-    return base+'#cbt-link?'+p.toString();
+    return lectureAddress(base,p,m);
   };
   const first=meta.find(m=>m.curated)||meta.find(m=>m.cardId&&m.chapterId===ch)||meta.find(m=>m.cardId)||meta[0];
   const href=link(first);
@@ -1028,7 +1038,7 @@ function xpTargets(q,base){
   if(links.length)return links.map(m=>{
     const p=new URLSearchParams({chapter:m.chapterId,pack:m.packId,qid:q.id});
     if(m.cardId){p.set('card',m.cardId);p.set('page',String(m.pageIndex));}
-    return link(base+'#cbt-link?'+p.toString(),m.title||m.partTitle||m.packId,
+    return link(lectureAddress(base,p,m),m.title||m.partTitle||m.packId,
       (m.label?m.label+' · ':m.cardId?'연결 문단 · ':'연결 절 · ')+(m.partTitle||m.packId));
   }).join('');
   if(/^ch\d{2}$/.test(q.chId))return link(base+'#cbt-link?chapter='+encodeURIComponent(q.chId)+'&qid='+encodeURIComponent(q.id),

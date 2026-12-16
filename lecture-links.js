@@ -2078,6 +2078,20 @@ function currentOutline(packs) {
   return byTitle;
 }
 
+// Used by Robbins to recover links from tabs opened before a chapter update.
+// Use the requested alternate when it still exists, then the preferred reading.
+export function lookupLectureLink(qid, packId, cardId) {
+  const targets=destinations[qid];
+  if (!Array.isArray(targets)) return null;
+  const refs=targets.map(n=>{
+    const page=n%100-1;
+    const [pack,,,cards]=sections[Math.floor(n/100)];
+    const [card,sig]=cards[page];
+    return {chapter:pack.slice(0,4),pack,card,page,sig};
+  });
+  return refs.find(r=>r.pack===packId && r.card===cardId) || refs[0];
+}
+
 export function applyLectureLinks(index, packs, questions) {
   const live = currentOutline(packs);
   const paragraphs = new Map();
@@ -2096,7 +2110,7 @@ export function applyLectureLinks(index, packs, questions) {
     const label = Number(chapterId.slice(2)) + '단원 · ' + section + '절 · ' + (preceding + pageIndex + 1) + '문단';
     const title = current?.title || topic[n] || (summary ? 'Key Concepts · ' : '') + heading;
     const meta = {chapterId, packId:current?.packId || packId, cardId:current?.cardId || cardId,
-      pageIndex, partTitle:coords ? heading : current?.partTitle || heading, title, label, curated:true};
+      pageIndex, titleHash:hash, partTitle:coords ? heading : current?.partTitle || heading, title, label, curated:true};
     paragraphs.set(n, meta);
     return meta;
   }
