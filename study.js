@@ -1,5 +1,5 @@
 import { conceptLayout } from './concept-layout.js';
-import { applyLectureLinks } from './lecture-links.js';
+import { applyLectureLinks } from './lecture-links.js?reader=3';
 import {
   XP, byId, filterPool, findItemById, getChapterCounts, isSelectionComplete, modeAliasLabel,
   modeFallbackBadge, modeHasRead, modeItem, modeLegacyBanner, modeMarkRead, modeNav, modeRows,
@@ -988,7 +988,7 @@ function lectureAddress(base,params,meta){
   const url=new URL(base);
   if(url.origin===location.origin && /^\/robbins-study\/(?:index\.html)?$/.test(url.pathname)){
     // Avoid reusing a reader page cached before the paragraph-link update.
-    url.searchParams.set('reader','2');
+    url.searchParams.set('reader','3');
     if(Number.isInteger(meta?.titleHash) && params.has('card'))params.set('sig',String(meta.titleHash));
   }
   url.hash='cbt-link?'+params.toString();
