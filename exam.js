@@ -41,7 +41,7 @@ import {
       const shared=it.modeForm?.optionSetId;
       const order=(it.options||[]).map((_,i)=>i+1);
       if(shared&&orders.has(shared))order.splice(0,order.length,...orders.get(shared));
-      else if(state.shuffleOpt&&useMode!=='study')modeShuffle(order);
+      else if(state.shuffleOpt&&useMode!=='study'&&!it.lockChoiceOrder)modeShuffle(order);
       if(shared)orders.set(shared,order);
       return modeAttach({refId:it.id,kind:it.kind,optOrder:order,picked:[],graded:false,isOk:false,flagged:false},it,modeBank.study.get(it.id));
     });
@@ -515,7 +515,8 @@ const BoardPlan = (function () {
 
 
 /* CBT · 출제 설정, 보관함, 출제계획 */
-const XP={route:'free',pct:90,adjust:false,shuffle:false,year:0,old:false,plan:null,busy:null,msg:'',synced:false,weakN:20};
+const xpOrigins={expected:'직접 만든 예상문제',review:'Robbins Review',ksp:'학회 자가평가'};
+const XP={route:'free',pct:90,include:{expected:true,review:true,ksp:true},adjust:false,shuffle:false,year:0,old:false,plan:null,busy:null,msg:'',synced:false,weakN:20};
 const px=id=>String(id).startsWith('PX:');
 const byId=id=>document.getElementById(id);
 function xpValid(q){
@@ -537,15 +538,35 @@ function xpInit(){
     else if(!XP.busy)xpRefresh();
   }).catch(()=>{});
 }
+const xpPastOnly=()=>!Object.values(XP.include).some(Boolean);
+const xpEffectivePct=()=>xpPastOnly()?100:XP.pct;
+function xpSource(key,enabled){
+  if(!Object.prototype.hasOwnProperty.call(xpOrigins,key))return;
+  XP.include[key]=!!enabled;
+  xpRatio(XP.pct);
+}
+function xpSourceControls(){
+  const {sources}=StudyBank.status();
+  return '<fieldset class="xp-hr" style="min-width:0;border:0;padding:0;margin:16px 0">'+
+    '<legend style="font-size:14px;font-weight:800;padding:0">예상문제 출처</legend>'+
+    Object.entries(xpOrigins).map(([key,label])=>'<label class="xp-check"><input type="checkbox" data-source="'+key+'" '+
+      (XP.include[key]?'checked ':'')+'onchange="app.plusSource(this.dataset.source,this.checked)">'+label+
+      ' <small id="xpCount-'+key+'">'+sources[key].toLocaleString()+'문항</small></label>').join('')+
+    '<div class="xp-tip">선택한 출처에서 분야별로 섞어 뽑습니다. 모두 해제하면 기출만 출제합니다.</div></fieldset>';
+}
 function xpStatus(){
   const s=StudyBank.status();
-  return '<strong>Robbins 예상문제 '+s.count.toLocaleString()+'개</strong>'+
+  return '<strong>전체 예상문제 '+s.count.toLocaleString()+'개</strong>'+
     (s.total?' · '+s.loaded+'/'+s.total+'단원':'')+
     (s.missing.length?' · 미수신 '+s.missing.length+'단원':'')+(s.stale.length?' · 이전 자료 '+s.stale.length+'단원':'')+
     (s.offline||s.error?' · 서버 연결 불가':'')+
-    '<div class="xp-tip">'+esc(XP.msg||'Review 번역 문항은 제외합니다.')+'</div>';
+    '<div class="xp-tip">'+esc(XP.msg||'출처별 문항 수는 동기화 후 갱신됩니다.')+'</div>';
 }
 function xpSyncUI(){
+  const {sources}=StudyBank.status();
+  for(const k of Object.keys(xpOrigins)){
+    const count=byId('xpCount-'+k);if(count)count.textContent=sources[k].toLocaleString()+'문항';
+  }
   const el=byId('xpBank');if(el)el.innerHTML=xpStatus();
   const input=byId('xpFile');if(input)input.disabled=!!XP.busy;
   const fileBtn=byId('xpFileBtn');if(fileBtn)fileBtn.disabled=!!XP.busy;
@@ -562,7 +583,7 @@ async function xpLoad(force=false){
       }});
       XP.synced=!s.error&&!s.offline&&!s.missing.length;
       XP.msg=s.error||s.offline?'불러온 자료만 사용합니다. 다시 동기화하거나 강의 JSON을 열어 주세요.':
-        'Review '+s.review+'개 제외'+(s.skipped?' · 형식 미충족 '+s.skipped+'개':'')+(s.cached?' · 이 기기에 보관':' · 현재 화면에서 사용');
+        '동기화 완료'+(s.skipped?' · 학습 전용 등 '+s.skipped+'개 제외':'')+(s.cached?' · 이 기기에 보관':' · 현재 화면에서 사용');
     }catch(e){XP.msg='서버에 연결할 수 없습니다. 저장된 자료로 진행하거나 JSON을 열어 주세요.';}
     finally{XP.busy=null;xpSyncUI();xpRefresh();}
   })();
@@ -578,7 +599,7 @@ async function xpFiles(inp){
       n+=result.imported||0;failed+=result.rejected||0;
     }catch(e){failed++;}
   }
-  XP.msg='강의 자료 '+n+'개 반영'+(failed?' · 형식 불일치 '+failed+'개':'')+' · Review 제외';
+  XP.msg='강의 자료 '+n+'개 반영'+(failed?' · 형식 불일치 '+failed+'개':'');
   inp.value='';xpRefresh();xpSyncUI();showToast(XP.msg);
 }
 async function prepareResumeBank(ids){
@@ -606,13 +627,13 @@ function xpModes(){
 }
 function xpMakePlan(){
   // Keep candidate groups stable while the ratio slider moves. Sampling stays random.
-  const past=modeExamPool(),pred=StudyBank.questions();
+  const past=modeExamPool(),pred=StudyBank.questions().filter(q=>XP.include[q.sourceOrigin]===true);
   const changed=(a,b)=>!b||a.length!==b.length||a.some((q,i)=>q!==b[i]);
   if(!XP.inventory||changed(past,XP.past)||changed(pred,XP.pred)){
     XP.past=past.slice();XP.pred=pred.slice();
     XP.inventory=BoardPlan.prepare(past,pred);
   }
-  XP.plan=BoardPlan.make(null,null,XP.pct,
+  XP.plan=BoardPlan.make(null,null,xpEffectivePct(),
     {inventory:XP.inventory,strictSources:!XP.adjust,preventDup:true,shuffle:true});
   return XP.plan;
 }
@@ -620,13 +641,14 @@ function xpPlanScreen(){
   const p=xpMakePlan();
   return '<div class="xp-columns"><section class="card pad xp-control">'+
     '<div class="xp-lead">2027 · 제70차 출제계획</div><h2>실전 모의고사</h2>'+
-    '<p class="xp-tip">기출과 Robbins 예상문제로 25개 분야의 정원을 채우면 총 140문항을 출제합니다. 출처와 해설은 제출 후 공개합니다.</p>'+
+    '<p class="xp-tip">기출과 선택한 예상문제로 25개 분야의 정원을 채우면 총 140문항을 출제합니다. 출처와 해설은 제출 후 공개합니다.</p>'+
+    xpSourceControls()+
     '<div class="xp-hr"><div id="xpRatio">'+xpRatioLabels()+'</div>'+
-    '<input aria-label="기출 비율" type="range" min="0" max="100" step="1" value="'+XP.pct+'" id="xpRange" oninput="app.plusRatio(this.value)">'+
-    '<div class="xp-presets">'+[100,90,80,70,50].map(v=>'<button class="sbtn" id="xpP'+v+'" aria-pressed="'+(v===XP.pct)+'" onclick="app.plusRatio('+v+')">'+v+' / '+(100-v)+'</button>').join('')+'</div></div>'+
+    '<input aria-label="기출 비율" type="range" min="0" max="100" step="1" value="'+xpEffectivePct()+'" '+(xpPastOnly()?'disabled ':'')+'id="xpRange" oninput="app.plusRatio(this.value)">'+
+    '<div class="xp-presets">'+[100,90,80,70,50].map(v=>'<button class="sbtn" id="xpP'+v+'" aria-pressed="'+(v===xpEffectivePct())+'" '+(xpPastOnly()?'disabled ':'')+'onclick="app.plusRatio('+v+')">'+v+' / '+(100-v)+'</button>').join('')+'</div></div>'+
     '<div id="xpReady" aria-live="polite">'+xpReady(p)+'</div>'+
     '<label class="xp-check"><input type="checkbox" '+(XP.adjust?'checked':'')+' onchange="app.plusAdjust(this.checked)"> 부족한 경우에만 출처 비율 조정 허용</label>'+
-    '<label class="xp-check"><input type="checkbox" '+(XP.shuffle?'checked':'')+' onchange="app.plusShuffle(this.checked)"> 선지 순서 섞기</label>'+
+    '<label class="xp-check"><input type="checkbox" '+(XP.shuffle?'checked':'')+' onchange="app.plusShuffle(this.checked)"> 선지 순서 섞기 <small>리뷰북·학회는 원문 순서 유지</small></label>'+
     '<div class="xp-hr"><div id="xpBank" role="status">'+xpStatus()+'</div>'+
     '<div class="row"><button class="sbtn" id="xpRefresh" '+(XP.busy?'disabled':'')+' onclick="app.plusLoad()">다시 동기화</button>'+
     '<button class="sbtn" id="xpFileBtn" '+(XP.busy?'disabled':'')+' onclick="document.getElementById(\'xpFile\').click()">강의 JSON 열기</button><input id="xpFile" type="file" hidden multiple accept=".json,application/json" onchange="app.plusFiles(this)"></div></div>'+
@@ -638,7 +660,7 @@ function xpPlanScreen(){
     '<div id="xpTable">'+xpTable(p)+'</div></section></div>';
 }
 function xpRatioLabels(){
-  return '<div class="xp-ratio"><b>기출 '+XP.pct+'%</b><b>예상 '+(100-XP.pct)+'%</b></div>';
+  return '<div class="xp-ratio"><b>기출 '+xpEffectivePct()+'%</b><b>예상 '+(100-xpEffectivePct())+'%</b></div>';
 }
 function xpReady(p){
   const ok=!(XP.busy&&p.pred>0)&&!p.missing&&(p.exact||XP.adjust)&&state.dbStatus==='ok'&&p.items.length===140;
@@ -661,8 +683,10 @@ function xpUpdatePlan(){
 function xpRatio(v){
   XP.pct=Math.min(100,Math.max(0,Math.round(Number(v)||0)));
   if(byId('xpRange')){
-    byId('xpRange').value=XP.pct;byId('xpRatio').innerHTML=xpRatioLabels();
-    [100,90,80,70,50].forEach(n=>byId('xpP'+n).setAttribute('aria-pressed',String(n===XP.pct)));
+    byId('xpRange').disabled=xpPastOnly();byId('xpRange').value=xpEffectivePct();byId('xpRatio').innerHTML=xpRatioLabels();
+    [100,90,80,70,50].forEach(n=>{
+      const button=byId('xpP'+n);button.disabled=xpPastOnly();button.setAttribute('aria-pressed',String(n===xpEffectivePct()));
+    });
   }
   xpUpdatePlan();
 }
@@ -687,7 +711,7 @@ function xpStartPlan(){
     xpUpdatePlan();showToast('문항 자료가 변경됐습니다. 배정 내역을 다시 확인해 주세요.');return;
   }
   if(!p||p.missing||!p.exact&&!XP.adjust||p.items.length!==140||XP.route!=='plan'||(XP.busy&&p.pred>0))return;
-  xpRun(p.items.map(it=>it.q),{type:'plan',pct:XP.pct,past:p.past,pred:p.pred},'exam',XP.shuffle,p.items);
+  xpRun(p.items.map(it=>it.q),{type:'plan',pct:xpEffectivePct(),past:p.past,pred:p.pred,include:{...XP.include}},'exam',XP.shuffle,p.items);
 }
 
 
@@ -1002,6 +1026,6 @@ export {
   modeAttach, modeFallbackBadge, modeFromRow, modeGrade, modeGuard, modeHasRead, modeItem,
   modeLegacyBanner, modeMarkRead, modeNav, modePractice, modeRequired, modeReuse, modeRows,
   modeSetHeader, modeStudyPick, modeValid, prepareResumeBank, px, recordGrading, startSession,
-  xpFiles, xpInit, xpLoad, xpMissing, xpModes, xpRatio, xpReport, xpRoute, xpStartPlan,
+  xpFiles, xpInit, xpLoad, xpMissing, xpModes, xpRatio, xpReport, xpRoute, xpSource, xpStartPlan,
   xpStartYear, xpTop, xpUpdatePlan, xpValid, xpWeak
 };

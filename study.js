@@ -195,7 +195,7 @@ const pencilNumber = (() => {
         '<div class="pad stack">' +
           (q.modeForm&&sourceGuide[q.id]?srcReason(sItem._original||modeBank.study.get(q.id),q,order):q.explanation ? '<div style="font-size:13.8px;line-height:1.65;white-space:pre-wrap;">' + esc(q.explanation) + '</div>' : '') +
           (q.modeForm?cbtExtras(sItem._original||modeBank.study.get(q.id),q):
-            (q.conceptsHtml ? '<div class="concept-box">' + q.conceptsHtml + '</div>' : '')+renderImgsHtml(q.expImgs,'해설 도판'))+
+            (q.conceptsHtml ? '<div class="concept-box">' + q.conceptsHtml + '</div>' : '')+renderImgsHtml(q.expImgs,'해설 도판',q.source==='pred'))+
           xpLinks(q) +
           (q.rawText ? '<details class="raw-box"><summary>기존 편집 자료 보기</summary><div>' + esc(q.rawText) + '</div></details>' : '') +
         '</div></div>';
@@ -224,8 +224,8 @@ const pencilNumber = (() => {
         '<div class="row">' + starBtn + (mode==='exam'&&!isSubmitted||q.invalidKey?'':srQPinButton(srQKey(q.id),'sbtn')) + renderBookmarkBtn(q.id) + questionReports.control(q.id,mode==='exam'?'모의고사':mode==='instant'?'즉시 채점':'학습',q.chId,{number:(qIdx+1)+'번',part:q.years,order,blind:blindPlan}) + (mode==='exam'&&!isSubmitted?'':renderAdminEditBtn(q.id, q.modeForm?findItemById(q.id)?.kind||'Q':'Q')) + '</div>' +
       '</div>' +
       modeSetHeader(q,sItem)+
-      '<div class="q-stem">' + esc(q.stem) + '</div>' +
-      renderImgsHtml(q.qImgs, '문항 제시 자료') +
+      '<div class="q-stem">' + kspStem(q) + '</div>' +
+      renderImgsHtml(q.qImgs, '문항 제시 자료',q.source==='pred') +
       (q.modeForm?.optionSetId?'<b class="mf-options">공통 보기</b>':'')+optsHtml +
       expHtml +
       actionRow +
@@ -531,6 +531,16 @@ const pencilNumber = (() => {
   function renderAll() { renderHeader(); renderMain(); }
 
 
+function kspStem(q){
+ let value=esc(q.stem);
+ if(q.sourceOrigin==='ksp')for(const part of q.emphasis||[]){
+  if(part.tag!=='u'||!part.value)continue;
+  const term=esc(part.value);
+  if(value.split(term).length===2)value=value.replace(term,()=>'<u>'+term+'</u>');
+ }
+ return value;
+}
+
   // Read only textbook content. CBT account/profile data never enter this cache.
   const StudyBank = (function () {
     const endpoint = 'https://script.google.com/macros/s/AKfycbx1tftsEbakcByBhCIp9NS8wa7iL_l9JiAK9Yc9R_ie3ysZktnzPHGulo1UM3vfgns/exec';
@@ -556,7 +566,7 @@ const pencilNumber = (() => {
     const keyFor = value => id(value).toUpperCase();
     let catalog=[], loading=null, reading=null, saving=Promise.resolve(), storeReady=false;
     let offline=false, error='', database=null, lastChecked=0;
-    let skipped=0, review=0, duplicates=0, linkedCount=0;
+    let skipped=0, duplicates=0, linkedCount=0;
     let lastFailure=new Set(), progressFns=new Set(), progress=[0,0];
     function photoList(input, fallback) {
       const result=[], seen=new Set();
@@ -590,7 +600,7 @@ const pencilNumber = (() => {
         (!/^[1-8]$/.test(text(q.requiredCount))||Number(q.requiredCount)!==result.length))return null;
       return result.sort((a,b)=>a-b);
     }
-    function prepareQuestion(q, chapterId, qid) {
+    function prepareQuestion(q, chapterId, qid, origin) {
       const stem=plain(q.stem), raw=asArray(q.options);
       if(!qid || !stem || raw.length<2 || raw.length>8)return null;
       const options=raw.map(o=>({t:plain(o&&typeof o==='object'?(o.t||o.text):o),r:false}));
@@ -608,9 +618,11 @@ const pencilNumber = (() => {
       if((q.qImgs!=null&&!Array.isArray(q.qImgs))||
           (images.length||enabled(q.hasImage)||enabled(q.has_image))&&!qImgs.length||
           images.some(obj=>!photoList([obj],'').length))return null;
-      const explanation=[q.imageDescKo||q.image_desc_ko,q.explanation].map(plain).filter(Boolean).join('\n\n');
+      const explanation=[q.imageDescKo||q.image_desc_ko,q.explanation,q.currentNoteKo||q.current_note_ko].map(plain).filter(Boolean).join('\n\n');
       return {kind:'Q',id:'PX:'+qid,source:'pred',sourceType:'expected',qid,vol:vol(chapterId),chId:chapterId,
-        years:'Robbins 예상',latestYear:0,isRType:answers.length>1,requiredCount:answers.length,
+        sourceOrigin:origin,lockChoiceOrder:origin!=='expected'||enabled(q.lockChoiceOrder),
+        emphasis:origin==='ksp'?asArray(q.emphasis).filter(e=>e?.tag==='u'&&text(e.value)).map(e=>({tag:'u',value:text(e.value)})):[],
+        years:origin==='ksp'?'학회 자가평가 · '+plain(q.section):origin==='review'?'Robbins Review':'직접 만든 예상문제',latestYear:0,isRType:answers.length>1,requiredCount:answers.length,
         isOutOfDate:enabled(q.isOutOfDate),dupGroup:id(q.dupGroup),relGroup:plain(q.relGroup).slice(0,160),
         stem,options,answers,explanation,conceptsHtml:'',qImgs,expImgs,rawText:'',
         planId:id(q.planId),level:['recall','judgement','solution'].includes(q.level)?q.level:'',
@@ -635,16 +647,21 @@ const pencilNumber = (() => {
       }
       const item={packId:id(p.packId),chapterId,partTitle:plain(p.partTitle),packOrder:parseInt(p.packOrder,10)||0,
         cards,figureLinks:figures,linkedIds:Array.from(board),questions:[],
-        review:fromCache?Number(p.review)||0:0,skipped:fromCache?Number(p.skipped)||0:0};
+        sourceSchema:fromCache?p.sourceSchema:2,skipped:fromCache?Number(p.skipped)||0:0};
       const knownPast=new Set(item.linkedIds.map(keyFor));
       for(const q of asArray(p.questions)) {
         if(!q||typeof q!=='object'){item.skipped++;continue;}
         const qid=id(q.qid||q.id), type=text(q.sourceType), tag=type+' '+text(q.sourceBadge);
-        if(/^RC4[_:-]/i.test(qid) || /review|리뷰|리뷰북/i.test(tag) || enabled(q.isReview)) {item.review++;continue;}
-        if(!qid || (type && !/^(?:expected|predicted|prediction|예상|예상문제)$/i.test(type)) ||
+        const origin=/^KSP_/i.test(qid)||q.sourceOrigin==='ksp'?'ksp':
+          /^RC4[_:-]/i.test(qid)||q.sourceOrigin==='review'||/review|리뷰/i.test(tag)||enabled(q.isReview)?'review':'expected';
+        if(q.examHoldReasons?.length || (q.reviewedAnswer!=null && text(q.reviewedAnswer) &&
+            String(answerNumbers({answer:q.reviewedAnswer},asArray(q.options)))!==String(answerNumbers(q,asArray(q.options))))) {
+          item.skipped++;continue;
+        }
+        if(!qid || (type && !/^(?:expected|predicted|prediction|예상|예상문제|review|ksp)$/i.test(type)) ||
           knownPast.has(keyFor(qid)) || /기출|\b(?:past|board|excluded|cbt)\b/i.test(tag) ||
           /^Q\d{4,}$/i.test(qid) || q.kind==='E' || enabled(q.isBoard)) {item.skipped++;continue;}
-        const result=prepareQuestion(q,chapterId,qid);
+        const result=prepareQuestion(q,chapterId,qid,origin);
         if(result)item.questions.push(result);else item.skipped++;
       }
       return item;
@@ -657,12 +674,12 @@ const pencilNumber = (() => {
     });
     function reindex() {
       byId.clear(); refIndex.clear();
-      skipped=review=duplicates=linkedCount=0;
+      skipped=duplicates=linkedCount=0;
       const seen=new Map(), identities=new Map(), conflicts=new Set();
       const sorted=[...packs.values()].map(v=>v.pack).sort((a,b)=>a.packOrder-b.packOrder||a.packId.localeCompare(b.packId));
       for (const p of sorted) {
         const {packId,chapterId,partTitle}=p;
-        skipped+=p.skipped;review+=p.review;
+        skipped+=p.skipped;
         const board=new Map(), known=new Set(p.linkedIds.map(keyFor));
         const byFigure=new Map(p.figureLinks);
         const link=(key,i)=>{
@@ -752,7 +769,7 @@ const pencilNumber = (() => {
     function outdated(m) {
       if(missingItem(m))return true;
       const v=packs.get(m.packId);
-      return !v.version || v.version!==m.version;
+      return v.pack.sourceSchema!==2 || !v.version || v.version!==m.version;
     }
     function status(){
       const chapters=Array.from(new Set(Array.from(packs.values(),v=>v.pack.chapterId))).sort();
@@ -762,10 +779,10 @@ const pencilNumber = (() => {
         if(list.some(missingItem))missing.push(c);
         if(missing.indexOf(c)<0 && (lastFailure.has(c)||list.some(outdated)))stale.push(c);
       });
-      const counts={};
-      byId.forEach(q=>{counts[q.chId]=(counts[q.chId]||0)+1;});
+      const counts={},sources={expected:0,review:0,ksp:0};
+      byId.forEach(q=>{counts[q.chId]=(counts[q.chId]||0)+1;sources[q.sourceOrigin]++;});
       return {count:byId.size,chapters,counts,loaded:total-missing.length,total,missing,stale,
-        skipped,review,duplicates,linkedCount,packCount:packs.size,cached:storeReady,
+        skipped,sources,duplicates,linkedCount,packCount:packs.size,cached:storeReady,
         loading:!!loading,offline,error};
     }
     function openCache(name, own){

@@ -512,7 +512,7 @@ function srQRich(value){
   .replace(/&lt;&lt;([^<>\n]*?)&gt;&gt;/g,'$1');
 }
 function srQKey(qid,fromPack=false){
- const raw=String(qid??'').trim();
+ const raw=String(qid??'').trim().replace(/^PX:(?=RC4[_:-])/i,'');
  if(!raw||raw.length>240||/[\x00-\x1f]/.test(raw))return '';
  return 'q:'+(fromPack&&!/^(?:RC4[_:-]|PX:|Q\d{4,}$)/i.test(raw)?'PX:':'')+raw;
 }
@@ -585,7 +585,7 @@ function srQMountPhotos(root){
    btn.setAttribute('aria-expanded',String(large));btn.setAttribute('aria-label',el.alt+(large?' 축소':' 확대'));
    cap.querySelector('span').textContent=large?'눌러서 축소':'눌러서 확대';
   });
-  if(SR_STUDY){loadDriveImage(el,id,{id},missing).catch(missing);}
+  if(SR_STUDY||el.closest('[data-study-photo]')){loadDriveImage(el,id,{id},missing).catch(missing);}
   else{
    const urls=['https://lh3.googleusercontent.com/d/'+id+'=w2000','https://drive.google.com/thumbnail?id='+id+'&sz=w2000','https://drive.google.com/uc?export=view&id='+id];
    el.onerror=()=>{if(urls.length)el.src=urls.shift();else missing()};
@@ -610,7 +610,7 @@ function srQCard(q,id,chapter,wrong,bookmark){
  const details=srQDecode(q);
  if(!details||!id)return null;
  const {answers,opts}=details,sourceQid=id.slice(2),multi=answers.length>1;
- const type=sourceQid.startsWith('PX:')?'Robbins 예상':/^RC4[_:-]/i.test(sourceQid)?'Robbins Review':'CBT';
+ const type=/^(?:PX:)?KSP_/i.test(sourceQid)?'학회 자가평가':/^RC4[_:-]/i.test(sourceQid)?'Robbins Review':sourceQid.startsWith('PX:')?'직접 만든 예상문제':'CBT';
  const picked=[];
  const isCorrect=()=>!picked.length?null:picked.length===answers.length&&answers.every(a=>picked.includes(a));
  function draw(reveal){
@@ -625,7 +625,7 @@ function srQCard(q,id,chapter,wrong,bookmark){
   const explanation=[q.imageDescKo||q.image_desc_ko,q.explanation,q.currentNoteKo||q.current_note_ko].filter(Boolean).map(t=>'<p>'+srQRich(t)+'</p>').join('');
   const reviewed=type==='CBT'&&sourceGuide[sourceQid]&&modeBank.exam.get(sourceQid);
   const back=reveal?'<section class="sr-qex">'+(reviewed?srcReason(modeBank.study.get(sourceQid),reviewed)+srcNotes(sourceQid):explanation+srQMedia(srQImages(q,true),true,true)+(q.conceptsHtml?'<section><h4>관련 개념</h4><div>'+srQRich(q.conceptsHtml)+'</div></section>':''))+'</section>':'';
-  return '<article class="sr-qcard">'+result+'<div class="sr-qdesc">'+descriptor+(q.isOutOfDate?' · 구판 기준 주의':'')+(q.editionNote?' · '+srQText(q.editionNote):'') +questionReports.control(sourceQid,'간격 복습 · '+type,chapter)+'</div><div class="sr-qstem">'+srQText(q.stem)+'</div>'+srQMedia(srQImages(q,false),false,reveal)+'<div class="sr-qopts">'+choices+'</div>'+(!reveal&&multi?'<div class="sr-qcount" aria-live="polite">'+selected+' / '+answers.length+'개 선택</div>':'')+back+'</article>';
+  return '<article class="sr-qcard"'+(type==='CBT'?'':' data-study-photo')+'>'+result+'<div class="sr-qdesc">'+descriptor+(q.isOutOfDate?' · 구판 기준 주의':'')+(q.editionNote?' · '+srQText(q.editionNote):'') +questionReports.control(sourceQid,'간격 복습 · '+type,chapter)+'</div><div class="sr-qstem">'+srQText(q.stem)+'</div>'+srQMedia(srQImages(q,false),false,reveal)+'<div class="sr-qopts">'+choices+'</div>'+(!reveal&&multi?'<div class="sr-qcount" aria-live="polite">'+selected+' / '+answers.length+'개 선택</div>':'')+back+'</article>';
  }
  return {
   id,kind:'q',chapter:String(chapter||'').toLowerCase(),label:type+' · '+sourceQid.replace(/^PX:/,''),sourceQid,wrong:!!wrong,bookmark:!!bookmark,
@@ -723,7 +723,7 @@ async function srQuestionCards(packs=SR_STUDY?state.packs:[]){
  }
  function enter(q,id,chapter){
   if(!id||rows.has(id)||omit.has(id))return;
-  const boardKey=id.slice(2),link=boardKey.replace(/^PX:/,'');
+  const link=id.slice(2).replace(/^PX:/,''),boardKey=/^RC4[_:-]/i.test(link)?'PX:'+link:id.slice(2);
   const wrong=board.wrongNotes?.[boardKey]||reader.wrongNotes?.[link];
   const starred=boardBm.has(boardKey)||readerBm.has(link);
   const item=srQCard(q,id,chapter,wrong,starred);

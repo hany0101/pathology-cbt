@@ -11,12 +11,12 @@ import {
   questionReports, srCacheBoard, srWorkspace
 } from './recall.js';
 import {
-  StudyBank, renderAll, renderMain, xpRelated, xpSetURL, xpStudy
+  StudyBank, loadDriveImage, renderAll, renderMain, xpRelated, xpSetURL, xpStudy
 } from './study.js';
 import {
   XP, isSelectionComplete, modeGrade, modeGuard, modeItem, modeRequired, modeReuse, modeRows,
   modeStudyPick, modeValid, px, recordGrading, startSession, xpFiles, xpInit, xpLoad, xpRatio,
-  xpRoute, xpStartPlan, xpStartYear, xpUpdatePlan, xpWeak
+  xpRoute, xpSource, xpStartPlan, xpStartYear, xpUpdatePlan, xpWeak
 } from './exam.js';
 import {
   buildSheetRow, cloneImgList, handleDelegatedImgAction, openAdminServerModal, openEditor,
@@ -256,16 +256,44 @@ import {
     im.style.display = 'block';
     im.setAttribute('data-fid', fid);
     im.setAttribute('data-step', '0');
-    im.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w2000';
+    const shown=Array.from(document.querySelectorAll('img[data-study-plate]')).find(el=>el.dataset.fid===fid);
+    if(shown?.naturalWidth)im.src=shown.src;
+    else if(shown)mountStudyPlate(im,fid);
+    else im.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fid) + '=w2000';
     bg.classList.add('show');
   }
   function closeLightbox() {
     var bg = document.getElementById('lbBg');
     if (bg) bg.classList.remove('show');
   }
-  function renderImgsHtml(imgs, titlePrefix) {
+  const studyPlates=new Map();
+  function mountStudyPlate(el,fid){
+    const fail=()=>{el.style.display='none';if(el.nextElementSibling)el.nextElementSibling.style.display='block';};
+    let request=studyPlates.get(fid);
+    if(!request){
+      const image=new Image();
+      image.referrerPolicy='no-referrer';
+      request=new Promise((resolve,reject)=>{
+        image.onload=()=>resolve(image.src);
+        loadDriveImage(image,fid,{id:fid},reject).catch(reject);
+      });
+      studyPlates.set(fid,request);
+      if(studyPlates.size>6)studyPlates.delete(studyPlates.keys().next().value);
+    }
+    request.then(src=>{if(el.dataset.fid===fid)el.src=src;},()=>{
+      studyPlates.delete(fid);if(el.dataset.fid===fid)fail();
+    });
+  }
+  function mountStudyPlates(){
+    for(const el of document.querySelectorAll('img[data-study-plate="pending"]')){
+      el.dataset.studyPlate='loading';
+      mountStudyPlate(el,el.dataset.fid);
+    }
+  }
+  function renderImgsHtml(imgs, titlePrefix, fromStudy=false) {
     var list = normalizeImgs(imgs);
     if (!list.length) return '';
+    if(fromStudy)queueMicrotask(mountStudyPlates);
     var html = '';
     for (var i = 0; i < list.length; i++) {
       var fid = list[i].id;
@@ -277,7 +305,7 @@ import {
           '<button type="button" class="sbtn" style="padding:2px 7px;font-size:11px;" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '">🔍 확대</button>' +
         '</div></div>' +
         '<div class="plate-body">' +
-        '<img class="plate-img" referrerpolicy="no-referrer" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '" data-fid="' + esc(fid) + '" data-step="0" src="' + esc(u1) + '" alt="' + esc(lbl) + '" onerror="window.handleDriveImgErr(this)">' +
+        '<img class="plate-img" referrerpolicy="no-referrer" data-zoom-fid="' + esc(fid) + '" data-zoom-lbl="' + esc(lbl) + '" data-fid="' + esc(fid) + '" data-step="0" alt="' + esc(lbl) + '" ' + (fromStudy?'data-study-plate="pending"':'src="' + esc(u1) + '" onerror="window.handleDriveImgErr(this)"') + '>' +
         '<div style="display:none;padding:12px;color:#be123c;font-size:12px;font-weight:700;">도판을 불러오지 못했습니다. 잠시 후 확대 버튼으로 다시 시도해 주세요.</div>' +
         '</div></div>';
     }
@@ -1411,7 +1439,7 @@ document.addEventListener('keydown',function accountKeys(e){
   };
 
 Object.assign(window.app,{
-  plusRoute:xpRoute,plusLoad:()=>xpLoad(true),plusFiles:xpFiles,plusRatio:xpRatio,
+  plusRoute:xpRoute,plusLoad:()=>xpLoad(true),plusFiles:xpFiles,plusRatio:xpRatio,plusSource:xpSource,
   plusAdjust:v=>{XP.adjust=!!v;xpUpdatePlan();},plusShuffle:v=>{XP.shuffle=!!v;},
   plusStartPlan:xpStartPlan,plusYear:y=>{XP.year=+y;renderMain();},plusStartYear:xpStartYear,
   plusOld:v=>{XP.old=!!v;renderMain();},plusWeak:xpWeak,plusWeakN:v=>{XP.weakN=+v||0;},
